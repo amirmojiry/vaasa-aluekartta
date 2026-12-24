@@ -217,7 +217,7 @@ test('suggests the building when the exact address is unknown', async ({ page })
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify(
-        query === 'Test street 3, Vaasa' ? [{ ...found, address: { house_number: '3' } }] : [],
+        query === 'Test street 3' ? [{ ...found, address: { house_number: '3' } }] : [],
       ),
     })
   })

@@ -5,7 +5,7 @@ import { searchAddressCandidates } from './addressSearch'
 import { fetchMunicipalities, locate } from './finlandData'
 import { searchPhoton, uniqueAddresses, type PhotonPlace } from './photonSearch'
 
-const MAX_SUGGESTIONS = 5
+const MAX_SUGGESTIONS = 8
 
 export interface StreetQuery {
   street: string
@@ -85,8 +85,8 @@ export async function lookupAddress(
 ): Promise<AddressLookup> {
   const municipalities = await fetchMunicipalities()
   const { municipality: named, rest: query } = municipalityInQuery(input, municipalities)
-  const viewbox =
-    (named ?? municipalities.find(({ code }) => code === preferred))?.bbox.join(',') ?? null
+  // Nominatim all but limits itself to a viewbox, so send one only for a named town.
+  const viewbox = named?.bbox.join(',') ?? null
   const search = (text: string) => searchAddressCandidates(text, language, viewbox)
   const suffix = named ? `, ${named.names.fi}` : ''
 
@@ -111,7 +111,14 @@ export async function lookupAddress(
   if (exact.length && new Set(exact.map((item) => item.municipality)).size === 1)
     return { kind: 'found', address: exact[0]! }
 
-  let places = exact
+  // Several businesses can share an address; one choice per town is enough.
+  // The plain address reads better than whichever business happens to be listed.
+  const plain = (item: GeocodedAddress) => Number(/^\d/.test(item.displayName))
+  let places = [
+    ...new Map(
+      [...exact].sort((a, b) => plain(a) - plain(b)).map((item) => [item.municipality, item]),
+    ).values(),
+  ].sort((a, b) => Number(b.municipality === preferred) - Number(a.municipality === preferred))
   if (!places.length && number) places = await place(await search(`${street} ${number}${suffix}`))
   if (!places.length) places = local
   if (!places.length) places = await place(await search(`${street}${suffix}`))

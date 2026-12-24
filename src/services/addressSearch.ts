@@ -87,7 +87,7 @@ export async function searchAddressCandidates(
     q: normalizedQuery,
     format: 'jsonv2',
     // Without a town in the query the same street can be in several.
-    limit: '10',
+    limit: '40',
     addressdetails: '1',
     countrycodes: 'fi',
     'accept-language': language,
