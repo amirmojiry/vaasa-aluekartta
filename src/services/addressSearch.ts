@@ -10,6 +10,7 @@ interface NominatimSearchResult {
   display_name?: string
   lat?: string
   lon?: string
+  address?: { house_number?: string }
 }
 
 function delay(milliseconds: number): Promise<void> {
@@ -104,7 +105,8 @@ export async function searchAddressCandidates(
     const lat = Number(item.lat)
     const lon = Number(item.lon)
     if (!item.display_name || !Number.isFinite(lat) || !Number.isFinite(lon)) return []
-    return [{ query: normalizedQuery, displayName: item.display_name, lat, lon }]
+    const houseNumber = item.address?.house_number
+    return [{ query: normalizedQuery, displayName: item.display_name, lat, lon, houseNumber }]
   })
   requestCache.set(cacheKey, results)
   return results

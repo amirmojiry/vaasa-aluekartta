@@ -208,6 +208,55 @@ test('opens a page about a searched address', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('City centre 1')
 })
 
+test('suggests the building when the exact address is unknown', async ({ page }) => {
+  await page.route('https://nominatim.openstreetmap.org/search**', (route) => {
+    const query = new URL(route.request().url()).searchParams.get('q')
+    const found = { display_name: '3, Test street, Vaasa', lat: '63.095', lon: '21.620' }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(
+        query === 'Test street 3, Vaasa' ? [{ ...found, address: { house_number: '3' } }] : [],
+      ),
+    })
+  })
+
+  await page.goto('/vaasa-aluekartta/?lang=en')
+  await page.getByRole('searchbox', { name: 'Search address' }).fill('Test street 3 B')
+  await page.getByRole('button', { name: 'Search' }).click()
+  await page.getByRole('link', { name: '3, Test street, Vaasa' }).click()
+  await expect(page).toHaveURL(/view=address/)
+})
+
+test('saves addresses under custom names and compares them', async ({ page }) => {
+  const open = async (lat: string, label: string, name: string) => {
+    await page.goto(
+      `/vaasa-aluekartta/?view=address&addressLat=${lat}&addressLon=21.62&addressLabel=${label}&lang=en`,
+    )
+    await page.getByLabel('Name for this address').fill(name)
+    await page.getByRole('button', { name: 'Save address' }).click()
+    await expect(page.getByText('Saved in this browser.')).toBeVisible()
+  }
+  await open('63.095', 'First', 'Home option')
+  await open('63.097', 'Second', 'Near work')
+
+  await page
+    .getByRole('link', { name: /Saved addresses and comparison/ })
+    .first()
+    .click()
+  await page.getByRole('checkbox', { name: 'Home option' }).check()
+  await page.getByRole('checkbox', { name: 'Near work' }).check()
+  await page.getByRole('link', { name: 'Compare 2 addresses' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Everyday life from this door' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Home option/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Near work/ })).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+  ).toBe(true)
+})
+
 test('restores a shared major-area URL', async ({ page }) => {
   await page.goto('/vaasa-aluekartta/?area=keskusta&lang=en')
   await expect(page).toHaveURL(/area=keskusta/)

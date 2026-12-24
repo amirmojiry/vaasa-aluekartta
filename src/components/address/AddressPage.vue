@@ -2,108 +2,38 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import L, { type Map } from 'leaflet'
 
-import { ADDRESS_MESSAGES, type InsightMetric } from '@/addressI18n'
+import SaveAddress from '@/components/address/SaveAddress.vue'
 import AddressSearch from '@/components/map/AddressSearch.vue'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
-import { AREAS } from '@/config/areas'
-import { TILE_LAYER, VAASA_CENTER } from '@/config/map'
-import type { AreaBoundary, PienalueBoundary } from '@/domain/areas'
-import type {
-  ElectionEvent,
-  ElectionStatisticsDatabase,
-  ResolvedElectionDataset,
-} from '@/domain/elections'
-import { LIVING_METRICS, type PostalCodeArea, type PostalCodeCollection } from '@/domain/postal'
-import type { CompactAreaStatisticRecord } from '@/domain/statistics'
-import { localeForLanguage, localizeAreaName, useI18n } from '@/i18n'
-import {
-  compareAmong,
-  distanceMetres,
-  MIN_MINOR_AREA_POPULATION,
-  MIN_POSTAL_POPULATION,
-  nearestPlaces,
-  VAASA_MUNICIPALITY,
-  walkingMinutes,
-  type Comparison,
-  type NearbyPlace,
-} from '@/services/addressInsights'
+import { TILE_LAYER } from '@/config/map'
+import { localizeAreaName, useI18n } from '@/i18n'
+import { shortAddress, useAddressFormat } from '@/services/addressFormat'
 import { addAddressMarker, readAddressSearchParams } from '@/services/addressMap'
-import { findPienalueForPoint, pointInRings } from '@/services/addressSearch'
-import { fetchStatisticsDatabase } from '@/services/areaStatistics'
-import { fetchAreaRecords, fetchPienalueBoundaries } from '@/services/boundaryData'
-import { buildCityStatisticsSnapshot } from '@/services/cityStatistics'
-import {
-  featuredElection,
-  fetchAreaElectionStatistics,
-  fetchElectionStatisticsDatabase,
-  topParties,
-} from '@/services/electionStatistics'
-import { fetchPoiFeatureCollection, localizedPoiName } from '@/services/poiData'
+import { loadAddressProfile, type AddressProfile, type Indicator } from '@/services/addressProfile'
+import { topParties } from '@/services/electionStatistics'
+import { localizedPoiName } from '@/services/poiData'
 import { addPoiFeatureGroup } from '@/services/poiMap'
-import { fetchMajorAreaPopulationHistoryDatabase } from '@/services/populationHistory'
-import { fetchPostalCodeCollection, postalMetricValue } from '@/services/postalData'
-import { findPostalCodeForPoint } from '@/services/postalGeometry'
+import type { NearbyPlace } from '@/services/addressInsights'
 
 const { buildUrl, language } = useI18n()
+const { text, number, percent, year, distance, metric: format } = useAddressFormat()
 const address = readAddressSearchParams()
-const text = computed(() => ADDRESS_MESSAGES[language.value])
-// Nominatim appends region and country to every label; the first parts are enough for a heading.
-const heading = address?.displayName.split(', ').slice(0, 4).join(', ')
+const heading = address ? shortAddress(address.displayName) : null
 
 const loading = ref(Boolean(address))
-const partialFailure = ref(false)
-const outside = ref(false)
-const minor = shallowRef<PienalueBoundary | null>(null)
-const major = shallowRef<AreaBoundary | null>(null)
-const postal = shallowRef<PostalCodeArea | null>(null)
-const postalCollection = shallowRef<PostalCodeCollection | null>(null)
-const cityPostals = shallowRef<PostalCodeArea[]>([])
-const places = shallowRef<NearbyPlace[]>([])
-const placesDate = ref('')
-const statistics = shallowRef<{
-  own: CompactAreaStatisticRecord
-  minorAreas: Array<[string, CompactAreaStatisticRecord]>
-  city: Record<'language-finnish' | 'language-swedish' | 'language-other', number>
-} | null>(null)
-const elections = shallowRef<{
-  dataset: ResolvedElectionDataset
-  event: ElectionEvent
-  database: ElectionStatisticsDatabase
-  strongest: boolean
-} | null>(null)
+const profile = shallowRef<AddressProfile | null>(null)
+const partialFailure = computed(() => profile.value?.partialFailure ?? false)
+const outside = computed(() => profile.value?.outside ?? false)
+const minor = computed(() => profile.value?.minor ?? null)
+const major = computed(() => profile.value?.major ?? null)
+const postal = computed(() => profile.value?.postal ?? null)
+const postalCollection = computed(() => profile.value?.postalCollection ?? null)
+const places = computed(() => profile.value?.places ?? [])
+const placesDate = computed(() => profile.value?.placesDate ?? '')
+const centre = computed(() => profile.value?.centre ?? null)
+const elections = computed(() => profile.value?.election ?? null)
 const mapElement = ref<HTMLElement | null>(null)
 let map: Map | null = null
-
-const locale = computed(() => localeForLanguage(language.value))
-const number = (value: number, digits = 0) =>
-  new Intl.NumberFormat(locale.value, {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(value)
-const percent = (value: number) =>
-  new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: 1 }).format(
-    value / 100,
-  )
-const money = (value: number) =>
-  new Intl.NumberFormat(locale.value, {
-    style: 'currency',
-    currency: 'EUR',
-    maximumFractionDigits: 0,
-  }).format(value)
-const year = (value: number) =>
-  new Intl.NumberFormat(locale.value, { useGrouping: false }).format(value)
-const distance = (metres: number) =>
-  metres < 1000
-    ? text.value.metres(number(Math.round(metres / 10) * 10))
-    : text.value.kilometres(number(metres / 1000, 1))
-
-const format = (metric: InsightMetric, value: number) => {
-  if (metric === 'income') return money(value)
-  if (metric === 'population') return number(value)
-  if (metric === 'mean_age') return text.value.years(number(value))
-  if (metric === 'dwelling_size') return text.value.squareMetres(number(value))
-  return percent(value)
-}
 
 const majorName = computed(() =>
   major.value ? localizeAreaName(major.value.names, major.value.name, language.value) : '',
@@ -144,74 +74,22 @@ const areaLinks = computed(() => {
   return links
 })
 
-interface Indicator {
-  metric: InsightMetric
-  comparison: Comparison
-  href: string
-}
+type LinkedIndicator = Indicator & { href: string }
 
-const postalIndicators = computed<Indicator[]>(() => {
-  const own = postal.value
-  if (!own) return []
-  const peers = cityPostals.value.filter((area) => (area.population ?? 0) >= MIN_POSTAL_POPULATION)
-  return (['income', 'students', 'unemployed', 'employed', 'population'] as const).flatMap(
-    (metric) => {
-      const values = peers.flatMap((area) => {
-        const value = postalMetricValue(area, metric)
-        return value === null ? [] : [{ id: area.code, value }]
-      })
-      const comparison = compareAmong(values, own.code)
-      return comparison ? [{ metric, comparison, href: buildUrl({ metric, level: 'postal' }) }] : []
-    },
-  )
-})
-
-const livingIndicators = computed<Indicator[]>(() => {
-  const own = postal.value
-  if (!own) return []
-  const peers = cityPostals.value.filter((area) => (area.population ?? 0) >= MIN_POSTAL_POPULATION)
-  return LIVING_METRICS.flatMap((metric) => {
-    const values = peers.flatMap((area) => {
-      const value = area.living[metric]
-      return value === null ? [] : [{ id: area.code, value }]
-    })
-    const comparison = compareAmong(values, own.code)
-    return comparison ? [{ metric, comparison, href: '' }] : []
-  })
-})
-
-const languageIndicators = computed<Array<Indicator & { city: number }>>(() => {
-  const data = statistics.value
-  const own = minor.value
-  if (!data || !own) return []
-  const peers = data.minorAreas.filter(([, record]) => record.p >= MIN_MINOR_AREA_POPULATION)
-  return (
-    [
-      ['language-finnish', 0],
-      ['language-swedish', 1],
-      ['language-other', 2],
-    ] as const
-  ).flatMap(([metric, index]) => {
-    const comparison = compareAmong(
-      peers.map(([name, record]) => ({ id: name, value: record.l[index] })),
-      own.name,
-    )
-    return comparison
-      ? [
-          {
-            metric,
-            comparison,
-            city: data.city[metric],
-            href: buildUrl({ metric, level: 'pienalue' }),
-          },
-        ]
-      : []
-  })
-})
+const linked = (items: Indicator[], level?: 'postal' | 'pienalue'): LinkedIndicator[] =>
+  items.map((item) => ({
+    ...item,
+    href: level ? buildUrl({ metric: item.metric, level }) : '',
+  }))
+const postalIndicators = computed(() => linked(profile.value?.postalIndicators ?? [], 'postal'))
+const livingIndicators = computed(() => linked(profile.value?.livingIndicators ?? []))
+const languageIndicators = computed(() =>
+  linked(profile.value?.languageIndicators ?? [], 'pienalue'),
+)
 
 const highlights = computed(() => {
   const items: Array<{ key: string; title: string; detail: string; href: string }> = []
-  const add = (indicator: Indicator, scope: 'postal' | 'minor', dataYear: number) => {
+  const add = (indicator: LinkedIndicator, scope: 'postal' | 'minor', dataYear: number) => {
     const { standing, value, total } = indicator.comparison
     if (standing === 'middle') return
     items.push({
@@ -257,13 +135,6 @@ const highlights = computed(() => {
   return items
 })
 
-const centre = computed(() => {
-  if (!address) return null
-  const [lat, lon] = VAASA_CENTER
-  const metres = distanceMetres(address.lat, address.lon, lat, lon)
-  return { metres, minutes: walkingMinutes(metres) }
-})
-
 const electionScope = computed(() => elections.value?.dataset.scope[language.value] ?? '')
 
 function partyName(code: string): string {
@@ -272,102 +143,6 @@ function partyName(code: string): string {
 
 function placeUrl(place: NearbyPlace): string {
   return `https://www.openstreetmap.org/${place.feature.properties.osmType}/${place.feature.properties.osmId}`
-}
-
-async function loadElections(slugName: string): Promise<void> {
-  const [dataset, database] = await Promise.all([
-    fetchAreaElectionStatistics('suuralue', slugName),
-    fetchElectionStatisticsDatabase(),
-  ])
-  const event = dataset ? featuredElection(dataset) : null
-  if (!dataset || !event) return
-  const [first] = topParties(event, 1)
-  // "Strongest district" is only claimed between districts that match their area exactly.
-  const rivals = Object.values(database.areas).flatMap((area) => {
-    if (area.coverage !== 'exact') return []
-    const match = area.events.find((item) => item.id === event.id)
-    const result = match?.parties.find(([party]) => party === first?.party)
-    return result ? [result[2]] : []
-  })
-  const strongest = Boolean(
-    first &&
-    dataset.coverage === 'exact' &&
-    rivals.length > 3 &&
-    first.percent >= Math.max(...rivals),
-  )
-  elections.value = { dataset, event, database, strongest }
-}
-
-async function load(): Promise<void> {
-  if (!address) return
-  const { lat, lon } = address
-
-  const attempt = async (task: () => Promise<void>) => {
-    try {
-      await task()
-    } catch {
-      partialFailure.value = true
-    }
-  }
-
-  await attempt(async () => {
-    const [minorAreas, majorAreas] = await Promise.all([
-      fetchPienalueBoundaries(AREAS),
-      fetchAreaRecords(AREAS),
-    ])
-    minor.value = findPienalueForPoint(lat, lon, minorAreas)
-    major.value =
-      (minor.value
-        ? majorAreas.get(minor.value.parentSlug)
-        : [...majorAreas.values()].find((area) => pointInRings(lat, lon, area.rings))) ?? null
-    outside.value = !major.value && !minor.value
-  })
-  if (outside.value) {
-    loading.value = false
-    return
-  }
-
-  await Promise.all([
-    attempt(async () => {
-      const collection = await fetchPostalCodeCollection()
-      postalCollection.value = collection
-      postal.value = findPostalCodeForPoint(lat, lon, collection.areas)
-      cityPostals.value = collection.areas.filter(
-        (area) => area.municipality === VAASA_MUNICIPALITY,
-      )
-    }),
-    attempt(async () => {
-      const collection = await fetchPoiFeatureCollection()
-      places.value = nearestPlaces(collection.features, lat, lon)
-      placesDate.value = collection.generatedAt?.slice(0, 10) ?? ''
-    }),
-    attempt(async () => {
-      const name = minor.value?.name
-      if (!name) return
-      const [database, history] = await Promise.all([
-        fetchStatisticsDatabase(),
-        fetchMajorAreaPopulationHistoryDatabase(),
-      ])
-      const own = database.areas[`pienalue:${name}`]
-      if (!own) return
-      const city = buildCityStatisticsSnapshot(database, history).language2015
-      statistics.value = {
-        own,
-        minorAreas: Object.entries(database.areas)
-          .filter(([key]) => key.startsWith('pienalue:'))
-          .map(([key, record]) => [key.slice('pienalue:'.length), record]),
-        city: {
-          'language-finnish': city.finnish,
-          'language-swedish': city.swedish,
-          'language-other': city.other,
-        },
-      }
-    }),
-    attempt(async () => {
-      if (major.value) await loadElections(major.value.name)
-    }),
-  ])
-  loading.value = false
 }
 
 function drawMap(): void {
@@ -381,8 +156,10 @@ function drawMap(): void {
 }
 
 onMounted(async () => {
-  await load()
-  drawMap()
+  if (!address) return
+  profile.value = await loadAddressProfile(address.lat, address.lon)
+  loading.value = false
+  if (!outside.value) drawMap()
 })
 
 onBeforeUnmount(() => {
@@ -412,6 +189,12 @@ onBeforeUnmount(() => {
 
     <div class="address-page__body">
       <AddressSearch />
+      <SaveAddress
+        v-if="address && !loading && !outside"
+        :label="address.displayName"
+        :lat="address.lat"
+        :lon="address.lon"
+      />
 
       <p v-if="loading" class="address-card" role="status">{{ text.loading }}</p>
       <p v-else-if="outside" class="address-card" role="status">{{ text.outside }}</p>
@@ -508,7 +291,7 @@ onBeforeUnmount(() => {
                 </dt>
                 <dd>
                   <strong>{{ percent(item.comparison.value) }}</strong>
-                  <span>{{ text.cityAverage }}: {{ percent(item.city) }}</span>
+                  <span>{{ text.cityAverage }}: {{ percent(item.city!) }}</span>
                 </dd>
               </div>
             </dl>

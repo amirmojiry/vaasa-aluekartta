@@ -1,0 +1,323 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import L, { type Map } from 'leaflet'
+
+import type { InsightMetric } from '@/addressI18n'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
+import { TILE_LAYER, VAASA_CENTER } from '@/config/map'
+import { localizeAreaName, useI18n } from '@/i18n'
+import { SAVED_MESSAGES } from '@/savedI18n'
+import type { PlaceKind } from '@/services/addressInsights'
+import { shortAddress, useAddressFormat } from '@/services/addressFormat'
+import { loadAddressProfile, type AddressProfile } from '@/services/addressProfile'
+import { topParties } from '@/services/electionStatistics'
+import {
+  loadSavedAddresses,
+  MAX_COMPARED,
+  MIN_COMPARED,
+  type SavedAddress,
+} from '@/services/savedAddresses'
+
+/** Categorical slots in fixed order; every bar also carries the address name. */
+const COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac']
+
+const { buildUrl, language } = useI18n()
+const { text, number, percent, year, distance, metric } = useAddressFormat()
+const words = computed(() => SAVED_MESSAGES[language.value])
+
+const ids = new URLSearchParams(window.location.search).get('ids')?.split(',') ?? []
+const saved = loadSavedAddresses()
+const chosen = [...new Set(ids)]
+  .flatMap((id) => saved.find((item) => item.id === id) ?? [])
+  .slice(0, MAX_COMPARED)
+
+interface Entry {
+  address: SavedAddress
+  color: string
+  badge: number
+  profile: AddressProfile
+}
+
+const entries = shallowRef<Entry[]>([])
+const loading = ref(chosen.length >= MIN_COMPARED)
+const mapElement = ref<HTMLElement | null>(null)
+let map: Map | null = null
+
+interface Bar {
+  entry: Entry
+  value: number | null
+  shown: string
+  width: number
+  best: boolean
+}
+interface Row {
+  key: string
+  title: string
+  tag: string
+  bars: Bar[]
+}
+
+/** One row of bars on a shared zero-based scale, marking the smallest or largest. */
+function row(
+  key: string,
+  title: string,
+  prefer: 'smallest' | 'largest',
+  pick: (profile: AddressProfile) => number | undefined,
+  show: (value: number) => string,
+): Row[] {
+  const values = entries.value.map((entry) => pick(entry.profile) ?? null)
+  const known = values.filter((value): value is number => value !== null)
+  if (!known.length) return []
+  const max = Math.max(...known)
+  const target = prefer === 'smallest' ? Math.min(...known) : max
+  // Nothing is "best" when every address has the same value.
+  const differs = known.some((value) => value !== known[0])
+  return [
+    {
+      key,
+      title,
+      tag: prefer === 'smallest' ? words.value.closest : words.value.highest,
+      bars: entries.value.map((entry, index) => {
+        const value = values[index] ?? null
+        return {
+          entry,
+          value,
+          shown: value === null ? words.value.noData : show(value),
+          width: value === null || !max ? 0 : (value / max) * 100,
+          best: differs && value === target,
+        }
+      }),
+    },
+  ]
+}
+
+const placeKinds = computed(() => [
+  ...new Set(entries.value.flatMap((entry) => entry.profile.places.map((place) => place.kind))),
+])
+
+const distanceRows = computed(() => [
+  ...placeKinds.value.flatMap((kind: PlaceKind) =>
+    row(
+      kind,
+      text.value.places[kind],
+      'smallest',
+      (profile) => profile.places.find((place) => place.kind === kind)?.metres,
+      distance,
+    ),
+  ),
+  ...row('centre', text.value.centre, 'smallest', (profile) => profile.centre.metres, distance),
+])
+
+function metricRows(group: 'postalIndicators' | 'livingIndicators' | 'languageIndicators'): Row[] {
+  const kinds: InsightMetric[] = [
+    ...new Set(entries.value.flatMap((entry) => entry.profile[group].map((item) => item.metric))),
+  ]
+  return kinds.flatMap((kind) =>
+    row(
+      kind,
+      text.value.metrics[kind],
+      'largest',
+      (profile) => profile[group].find((item) => item.metric === kind)?.comparison.value,
+      (value) => metric(kind, value),
+    ),
+  )
+}
+
+const sections = computed(() =>
+  [
+    { key: 'daily', title: text.value.daily, rows: distanceRows.value },
+    { key: 'residents', title: text.value.residents, rows: metricRows('postalIndicators') },
+    { key: 'homes', title: text.value.homes, rows: metricRows('livingIndicators') },
+    { key: 'languages', title: text.value.languages, rows: metricRows('languageIndicators') },
+  ].filter((section) => section.rows.length),
+)
+
+const wins = computed(() =>
+  entries.value.map((entry) => ({
+    entry,
+    count: distanceRows.value.filter((item) =>
+      item.bars.some((bar) => bar.entry === entry && bar.best),
+    ).length,
+  })),
+)
+
+const samePostal = computed(() => {
+  const codes = entries.value.flatMap((entry) => entry.profile.postal?.code ?? [])
+  return new Set(codes).size < codes.length
+})
+
+function areaName(profile: AddressProfile): string {
+  const area = profile.minor ?? profile.major
+  const name = area ? localizeAreaName(area.names, area.name, language.value) : ''
+  return [name, profile.postal?.code].filter(Boolean).join(' · ')
+}
+
+function addressHref(address: SavedAddress): string {
+  return buildUrl({
+    view: 'address',
+    addressLat: address.lat,
+    addressLon: address.lon,
+    addressLabel: address.label,
+  })
+}
+
+const votes = computed(() =>
+  entries.value.map((entry) => {
+    const election = entry.profile.election
+    return {
+      entry,
+      year: election?.event.year,
+      parties: election
+        ? topParties(election.event, 3).map((result) => ({
+            name: election.database.parties[result.party]?.[language.value] ?? result.party,
+            share: percent(result.percent),
+          }))
+        : [],
+    }
+  }),
+)
+
+function drawMap(): void {
+  if (!mapElement.value) return
+  map = L.map(mapElement.value).setView(VAASA_CENTER, 12)
+  L.tileLayer(TILE_LAYER.url, TILE_LAYER.options).addTo(map)
+  for (const { address, color, badge } of entries.value) {
+    const label = document.createElement('strong')
+    label.textContent = address.name
+    L.marker([address.lat, address.lon], {
+      title: address.name,
+      icon: L.divIcon({
+        className: 'compare-marker',
+        html: `<span style="background:${color}">${badge}</span>`,
+        iconSize: [28, 28],
+      }),
+    })
+      .bindPopup(label)
+      .addTo(map)
+  }
+  map.fitBounds(
+    entries.value.map(({ address }) => [address.lat, address.lon] as [number, number]),
+    { padding: [40, 40], maxZoom: 15 },
+  )
+}
+
+onMounted(async () => {
+  if (chosen.length < MIN_COMPARED) return
+  entries.value = await Promise.all(
+    chosen.map(async (address, index) => ({
+      address,
+      color: COLORS[index]!,
+      badge: index + 1,
+      profile: await loadAddressProfile(address.lat, address.lon),
+    })),
+  )
+  loading.value = false
+  drawMap()
+})
+
+onBeforeUnmount(() => {
+  map?.remove()
+  map = null
+})
+</script>
+
+<template>
+  <main class="area-detail-page address-page">
+    <header class="area-detail-hero">
+      <div class="area-detail-hero__inner">
+        <div class="area-detail-toolbar">
+          <a class="area-back-link" :href="buildUrl({ view: 'saved' })">
+            ← {{ words.savedTitle }}
+          </a>
+          <LanguageSwitcher />
+        </div>
+        <h1>{{ words.compareTitle }}</h1>
+      </div>
+    </header>
+
+    <div class="address-page__body">
+      <p v-if="chosen.length < MIN_COMPARED" class="address-card">{{ words.needTwo }}</p>
+      <p v-else-if="loading" class="address-card" role="status">{{ text.loading }}</p>
+      <template v-else>
+        <p
+          v-if="entries.some((entry) => entry.profile.partialFailure)"
+          class="address-card"
+          role="alert"
+        >
+          {{ text.failed }}
+        </p>
+
+        <ul class="compare-heads">
+          <li v-for="{ entry, count } in wins" :key="entry.address.id">
+            <a :href="addressHref(entry.address)" :style="{ borderTopColor: entry.color }">
+              <span class="compare-badge" :style="{ background: entry.color }">
+                {{ number(entry.badge) }}
+              </span>
+              <strong dir="auto">{{ entry.address.name }}</strong>
+              <small dir="auto">{{ shortAddress(entry.address.label) }}</small>
+              <small>{{ areaName(entry.profile) }}</small>
+              <b>{{ words.closestTo(number(count), number(distanceRows.length)) }}</b>
+            </a>
+          </li>
+        </ul>
+
+        <section v-for="section in sections" :key="section.key" class="address-card">
+          <h2>{{ section.title }}</h2>
+          <p v-if="samePostal && section.key === 'residents'" class="address-card__note">
+            {{ words.samePostal }}
+          </p>
+          <div class="compare-rows">
+            <div v-for="item in section.rows" :key="item.key" class="compare-row">
+              <h3>{{ item.title }}</h3>
+              <ul>
+                <li v-for="bar in item.bars" :key="bar.entry.address.id">
+                  <span class="compare-row__name">
+                    <span class="compare-badge" :style="{ background: bar.entry.color }">
+                      {{ number(bar.entry.badge) }}
+                    </span>
+                    <span dir="auto">{{ bar.entry.address.name }}</span>
+                  </span>
+                  <span class="compare-row__track" aria-hidden="true">
+                    <span :style="{ width: `${bar.width}%`, background: bar.entry.color }" />
+                  </span>
+                  <span class="compare-row__value">
+                    <strong>{{ bar.shown }}</strong>
+                    <em v-if="bar.best">{{ item.tag }}</em>
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="address-card">
+          <h2>{{ text.elections }}</h2>
+          <div class="compare-rows">
+            <div v-for="vote in votes" :key="vote.entry.address.id" class="compare-row">
+              <h3>
+                <span class="compare-badge" :style="{ background: vote.entry.color }">
+                  {{ number(vote.entry.badge) }}
+                </span>
+                <span dir="auto">{{ vote.entry.address.name }}</span>
+                <small v-if="vote.year">{{ year(vote.year) }}</small>
+              </h3>
+              <p v-if="!vote.parties.length">{{ words.noData }}</p>
+              <ol v-else class="address-votes">
+                <li v-for="party in vote.parties" :key="party.name">
+                  <span>{{ party.name }}</span>
+                  <strong>{{ party.share }}</strong>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+      </template>
+
+      <section v-if="chosen.length >= MIN_COMPARED" class="address-card">
+        <h2>{{ text.map }}</h2>
+        <div ref="mapElement" class="map-canvas address-map" role="region" :aria-label="text.map" />
+      </section>
+      <p v-if="!loading" class="address-card__note">{{ text.aboutText }} {{ text.dailyNote }}</p>
+    </div>
+  </main>
+</template>

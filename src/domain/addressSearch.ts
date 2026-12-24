@@ -5,6 +5,7 @@ export interface GeocodedAddress {
   displayName: string
   lat: number
   lon: number
+  houseNumber?: string
 }
 
 export interface LocatedAddress extends GeocodedAddress {

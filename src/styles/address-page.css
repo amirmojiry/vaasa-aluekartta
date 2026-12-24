@@ -141,3 +141,208 @@
 .address-map {
   min-height: 24rem;
 }
+
+.address-save {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.address-save__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.address-save__controls input {
+  min-width: 0;
+  flex: 1 1 12rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  font: inherit;
+}
+
+.address-save__controls button,
+.address-button,
+.saved-list__actions button {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--green);
+  border-radius: 0.55rem;
+  background: var(--green);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.address-save__controls .address-button--quiet,
+.saved-list__actions .address-button--quiet {
+  background: transparent;
+  color: var(--green);
+}
+
+.address-button {
+  display: block;
+  margin-top: 1rem;
+}
+
+.address-button.is-disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.saved-list,
+.compare-heads,
+.compare-row ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.saved-list input[type='checkbox'] {
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--green);
+}
+
+.saved-list__name,
+.saved-list li > form {
+  display: grid;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.saved-list li > form {
+  display: flex;
+}
+
+.saved-list small {
+  color: #65736f;
+}
+
+.saved-list__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.compare-heads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.6rem;
+}
+
+.compare-heads a {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.85rem;
+  border-top: 5px solid;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.compare-heads small,
+.compare-row h3 small {
+  color: #65736f;
+}
+
+.compare-heads b {
+  color: var(--green);
+}
+
+/* Dark ink keeps the number readable on all five series colours. */
+.compare-badge,
+.compare-marker span {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  color: #111;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.compare-marker span {
+  width: 28px;
+  height: 28px;
+  border: 2px solid #fff;
+}
+
+.compare-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.25rem 2rem;
+}
+
+.compare-row h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.compare-row li:not(.address-votes li) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(6.5rem, auto);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  font-size: 0.85rem;
+}
+
+.compare-row__name {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.compare-row__name > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compare-row__track {
+  display: flex;
+  height: 0.6rem;
+}
+
+.compare-row__track span {
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+
+.compare-row__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.compare-row__value em {
+  color: var(--green);
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 700;
+}

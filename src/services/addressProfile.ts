@@ -1,0 +1,199 @@
+/** Everything the address page and the comparison know about one point. */
+import { AREAS } from '@/config/areas'
+import { VAASA_CENTER } from '@/config/map'
+import type { AreaBoundary, PienalueBoundary } from '@/domain/areas'
+import type {
+  ElectionEvent,
+  ElectionStatisticsDatabase,
+  ResolvedElectionDataset,
+} from '@/domain/elections'
+import { LIVING_METRICS, type PostalCodeArea, type PostalCodeCollection } from '@/domain/postal'
+import type { InsightMetric } from '@/addressI18n'
+import {
+  compareAmong,
+  distanceMetres,
+  MIN_MINOR_AREA_POPULATION,
+  MIN_POSTAL_POPULATION,
+  nearestPlaces,
+  VAASA_MUNICIPALITY,
+  walkingMinutes,
+  type Comparison,
+  type NearbyPlace,
+} from './addressInsights'
+import { findPienalueForPoint, pointInRings } from './addressSearch'
+import { fetchStatisticsDatabase } from './areaStatistics'
+import { fetchAreaRecords, fetchPienalueBoundaries } from './boundaryData'
+import { buildCityStatisticsSnapshot } from './cityStatistics'
+import {
+  featuredElection,
+  fetchAreaElectionStatistics,
+  fetchElectionStatisticsDatabase,
+  topParties,
+} from './electionStatistics'
+import { fetchPoiFeatureCollection } from './poiData'
+import { fetchMajorAreaPopulationHistoryDatabase } from './populationHistory'
+import { fetchPostalCodeCollection, postalMetricValue } from './postalData'
+import { findPostalCodeForPoint } from './postalGeometry'
+
+export interface Indicator {
+  metric: InsightMetric
+  comparison: Comparison
+  /** City-wide value, for the language shares only. */
+  city?: number
+}
+
+export interface ElectionSummary {
+  dataset: ResolvedElectionDataset
+  event: ElectionEvent
+  database: ElectionStatisticsDatabase
+  strongest: boolean
+}
+
+export interface AddressProfile {
+  outside: boolean
+  partialFailure: boolean
+  minor: PienalueBoundary | null
+  major: AreaBoundary | null
+  postal: PostalCodeArea | null
+  postalCollection: PostalCodeCollection | null
+  postalIndicators: Indicator[]
+  livingIndicators: Indicator[]
+  languageIndicators: Indicator[]
+  places: NearbyPlace[]
+  placesDate: string
+  centre: { metres: number; minutes: number }
+  election: ElectionSummary | null
+}
+
+function postalComparisons(profile: AddressProfile): void {
+  const own = profile.postal
+  if (!own || !profile.postalCollection) return
+  const peers = profile.postalCollection.areas.filter(
+    (area) =>
+      area.municipality === VAASA_MUNICIPALITY && (area.population ?? 0) >= MIN_POSTAL_POPULATION,
+  )
+  const compare = (metric: InsightMetric, pick: (area: PostalCodeArea) => number | null) => {
+    const values = peers.flatMap((area) => {
+      const value = pick(area)
+      return value === null ? [] : [{ id: area.code, value }]
+    })
+    const comparison = compareAmong(values, own.code)
+    return comparison ? [{ metric, comparison }] : []
+  }
+  profile.postalIndicators = (
+    ['income', 'students', 'unemployed', 'employed', 'population'] as const
+  ).flatMap((metric) => compare(metric, (area) => postalMetricValue(area, metric)))
+  profile.livingIndicators = LIVING_METRICS.flatMap((metric) =>
+    compare(metric, (area) => area.living[metric]),
+  )
+}
+
+async function languageComparisons(name: string): Promise<Indicator[]> {
+  const [database, history] = await Promise.all([
+    fetchStatisticsDatabase(),
+    fetchMajorAreaPopulationHistoryDatabase(),
+  ])
+  if (!database.areas[`pienalue:${name}`]) return []
+  const city = buildCityStatisticsSnapshot(database, history).language2015
+  const peers = Object.entries(database.areas).filter(
+    ([key, record]) => key.startsWith('pienalue:') && record.p >= MIN_MINOR_AREA_POPULATION,
+  )
+  return (
+    [
+      ['language-finnish', 0, city.finnish],
+      ['language-swedish', 1, city.swedish],
+      ['language-other', 2, city.other],
+    ] as const
+  ).flatMap(([metric, index, cityValue]) => {
+    const comparison = compareAmong(
+      peers.map(([key, record]) => ({ id: key, value: record.l[index] })),
+      `pienalue:${name}`,
+    )
+    return comparison ? [{ metric, comparison, city: cityValue }] : []
+  })
+}
+
+async function electionSummary(majorName: string): Promise<ElectionSummary | null> {
+  const [dataset, database] = await Promise.all([
+    fetchAreaElectionStatistics('suuralue', majorName),
+    fetchElectionStatisticsDatabase(),
+  ])
+  const event = dataset ? featuredElection(dataset) : null
+  if (!dataset || !event) return null
+  const [first] = topParties(event, 1)
+  // "Strongest district" is only claimed between districts that match their area exactly.
+  const rivals = Object.values(database.areas).flatMap((area) => {
+    if (area.coverage !== 'exact') return []
+    const match = area.events.find((item) => item.id === event.id)
+    const result = match?.parties.find(([party]) => party === first?.party)
+    return result ? [result[2]] : []
+  })
+  const strongest = Boolean(
+    first &&
+    dataset.coverage === 'exact' &&
+    rivals.length > 3 &&
+    first.percent >= Math.max(...rivals),
+  )
+  return { dataset, event, database, strongest }
+}
+
+export async function loadAddressProfile(lat: number, lon: number): Promise<AddressProfile> {
+  const [centreLat, centreLon] = VAASA_CENTER
+  const metres = distanceMetres(lat, lon, centreLat, centreLon)
+  const profile: AddressProfile = {
+    outside: false,
+    partialFailure: false,
+    minor: null,
+    major: null,
+    postal: null,
+    postalCollection: null,
+    postalIndicators: [],
+    livingIndicators: [],
+    languageIndicators: [],
+    places: [],
+    placesDate: '',
+    centre: { metres, minutes: walkingMinutes(metres) },
+    election: null,
+  }
+  const attempt = async (task: () => Promise<void>) => {
+    try {
+      await task()
+    } catch {
+      profile.partialFailure = true
+    }
+  }
+
+  await attempt(async () => {
+    const [minorAreas, majorAreas] = await Promise.all([
+      fetchPienalueBoundaries(AREAS),
+      fetchAreaRecords(AREAS),
+    ])
+    profile.minor = findPienalueForPoint(lat, lon, minorAreas)
+    profile.major =
+      (profile.minor
+        ? majorAreas.get(profile.minor.parentSlug)
+        : [...majorAreas.values()].find((area) => pointInRings(lat, lon, area.rings))) ?? null
+    profile.outside = !profile.major && !profile.minor
+  })
+  if (profile.outside) return profile
+
+  await Promise.all([
+    attempt(async () => {
+      profile.postalCollection = await fetchPostalCodeCollection()
+      profile.postal = findPostalCodeForPoint(lat, lon, profile.postalCollection.areas)
+      postalComparisons(profile)
+    }),
+    attempt(async () => {
+      const collection = await fetchPoiFeatureCollection()
+      profile.places = nearestPlaces(collection.features, lat, lon)
+      profile.placesDate = collection.generatedAt?.slice(0, 10) ?? ''
+    }),
+    attempt(async () => {
+      if (profile.minor) profile.languageIndicators = await languageComparisons(profile.minor.name)
+    }),
+    attempt(async () => {
+      if (profile.major) profile.election = await electionSummary(profile.major.name)
+    }),
+  ])
+  return profile
+}
