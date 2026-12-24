@@ -127,11 +127,14 @@ const highlights = computed(() => {
   if (grocery)
     items.push({
       key: 'grocery',
-      title: text.value.walkHighlight(
-        text.value.places.grocery,
-        distance(grocery.metres),
-        number(grocery.minutes),
-      ),
+      title:
+        grocery.minutes === null
+          ? text.value.distanceHighlight(text.value.places.grocery, distance(grocery.metres))
+          : text.value.walkHighlight(
+              text.value.places.grocery,
+              distance(grocery.metres),
+              number(grocery.minutes),
+            ),
       detail: localizedPoiName(grocery.feature, language.value),
       href: '#daily-life',
     })
@@ -260,7 +263,7 @@ onBeforeUnmount(() => {
                 </a>
                 <strong>{{ distance(place.metres) }}</strong>
                 <small>
-                  {{ text.walk(number(place.minutes)) }}
+                  {{ place.minutes === null ? '' : text.walk(number(place.minutes)) }}
                   <template v-if="place.withinKilometre > 1">
                     · {{ text.within(number(place.withinKilometre)) }}
                   </template>
@@ -269,7 +272,9 @@ onBeforeUnmount(() => {
               <li v-if="centre">
                 <span class="address-places__kind">{{ text.centre }}</span>
                 <strong>{{ distance(centre.metres) }}</strong>
-                <small>{{ text.walk(number(centre.minutes)) }}</small>
+                <small v-if="centre.minutes !== null">{{
+                  text.walk(number(centre.minutes))
+                }}</small>
               </li>
             </ul>
             <p class="address-card__note">{{ text.dailyNote }}</p>

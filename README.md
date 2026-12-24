@@ -1,6 +1,6 @@
-# Vaasa Aluekartta
+# Finland Neighbourhoods (Suomen naapurustot)
 
-Vaasa Aluekartta is a multilingual, interactive web application for exploring Vaasa's **suuralueet** (major statistical areas) and **pienalueet** (minor statistical areas), together with demographic, socioeconomic, election, income, population-history, and OpenStreetMap point-of-interest data.
+Finland Neighbourhoods describes any Finnish address. It began as a multilingual, interactive map (the repository keeps its first name, vaasa-aluekartta) for exploring Vaasa's **suuralueet** (major statistical areas) and **pienalueet** (minor statistical areas), together with demographic, socioeconomic, election, income, population-history, and OpenStreetMap point-of-interest data.
 
 The application is a client-side Vue application deployed as a static GitHub Pages site. It is designed to keep data provenance visible, distinguish exact observations from approximate geographic matches, and leave unsupported values missing instead of inventing them.
 

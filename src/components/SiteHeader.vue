@@ -20,7 +20,7 @@ const LINKS: Array<{ id: SiteSection; label: MessageKey }> = [
   <header class="site-header">
     <div class="site-header__inner">
       <a class="brand" :href="buildUrl()" :aria-label="t('homeAria')">
-        <span class="brand__mark" aria-hidden="true">VA</span>
+        <span class="brand__mark" aria-hidden="true">FI</span>
         <span>{{ t('appName') }}</span>
       </a>
       <LanguageSwitcher />
