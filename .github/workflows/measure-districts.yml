@@ -17,5 +17,5 @@ jobs:
         run: |
           sudo apt-get install -y -q poppler-utils >/dev/null
           curl -sS -m 60 -o d.pdf http://www.nic.funet.fi/index/geodata/dvv/osoitteet/2022/rakennusten-osoitetiedot-avoin-data-kuvaus-tiedoista-2020-02-14.pdf
-          pdftotext -layout d.pdf - | grep -iE -A4 'lisenssi|käyttöeh|CC BY|creative' | sed 's/^/RESULT terms: /' | head -30
+          pdftotext -layout d.pdf - | grep -iE -B2 -A3 'lisens|licen|nimeä|maksutt|avoin' | sed 's/^/RESULT terms: /' | head -40
           mkdir work && cd work && python3 ../scripts/measure-districts.py

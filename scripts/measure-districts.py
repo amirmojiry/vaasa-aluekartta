@@ -15,12 +15,17 @@ def norm(code):
     return f'{int(match[1]):03d}{match[2]}' if match else code.strip()
 
 
+def key(name):
+    return re.sub(r'[^0-9a-zåäö]+', '', name.casefold())
+
+
+trusted = {}
 meta = json.load(urllib.request.urlopen(TABLE, timeout=60))
 area = next(v for v in meta['variables'] if 'nestys' in v['code'])
 official = {}
 for value, text in zip(area['values'], area['valueTexts']):
     if re.fullmatch(r'\d{5}\w+', value):
-        official[(value[2:5], norm(value[5:]))] = text.split(' ', 2)[2]
+        official[(value[2:5], norm(value[5:]))] = key(text.split(None, 2)[2])
 print(f'RESULT official districts {len(official)} in {len({m for m, _ in official})} municipalities')
 
 
@@ -54,12 +59,22 @@ for year in ('2022', '2025'):
         names[(muni, district)] = row['aan_al_fi']
     versions[year] = addresses
     known = sum((m, d) in official for (m, _, _), d in addresses.items())
-    same_name = sum(official.get((m, d), '').casefold() == names[(m, d)].casefold() for (m, _, _), d in addresses.items())
+    same_name = sum(official.get((m, d)) == key(names[(m, d)]) for (m, _, _), d in addresses.items())
     by_muni = collections.defaultdict(set)
     for muni, district in names:
         by_muni[muni].add(district)
     exact = [m for m in {m for m, _ in official} if by_muni[m] == {d for n, d in official if n == m}]
     total = len(addresses)
+    good, per = collections.Counter(), collections.Counter()
+    for (m, _, _), d in addresses.items():
+        per[m] += 1
+        good[m] += official.get((m, d)) == key(names[(m, d)])
+    trusted[year] = {m for m in per if good[m] / per[m] >= 0.98}
+    print(f'RESULT {year} municipalities with at least 98% verified by name: {len(trusted[year])}, holding {sum(per[m] for m in trusted[year]) / total:.2%} of addresses')
+    worst = [(m, f'{good[m] / per[m]:.0%}', per[m]) for m, _ in per.most_common() if m not in trusted[year]][:8]
+    print(f'RESULT {year} largest unverified: {worst}')
+    misses = [(m, d, official.get((m, d)), key(names[(m, d)])) for (m, d) in names if official.get((m, d)) != key(names[(m, d)])]
+    print(f'RESULT {year} name mismatch examples: {misses[::max(1, len(misses) // 8)][:8]}')
     print(f'RESULT {year} ({cpg}): addresses {total}, code exists {known / total:.2%}, code and name match {same_name / total:.2%}, municipalities with identical district list {len(exact)}')
 
     # Size: a street in one district is one entry; others list their numbers.
@@ -74,6 +89,9 @@ for year in ('2022', '2025'):
     big = max(sizes, key=lambda m: sizes[m][0])
     print(f'RESULT {year} size: total {sum(s[0] for s in sizes.values()) / 2**20:.2f} MiB (gzip {sum(s[1] for s in sizes.values()) / 2**20:.2f}), largest {big} {sizes[big][0] / 2**10:.0f} KiB (gzip {sizes[big][1] / 2**10:.0f})')
 
+totals = collections.Counter(m for m, _, _ in versions['2022'])
+either = trusted['2022'] | trusted['2025']
+print(f"RESULT verified in either version: {len(either)} municipalities, {sum(totals[m] for m in either) / sum(totals.values()):.2%} of addresses")
 both = versions['2022'].keys() & versions['2025'].keys()
 print(f"RESULT same district in 2022 and 2025: {sum(versions['2022'][k] == versions['2025'][k] for k in both) / len(both):.2%} of {len(both)}")
 for street, number in (('kytömaanpolku', '3'), ('kauppapuistikko', '10'), ('mannerheimintie', '10'), ('hämeenkatu', '5')):
