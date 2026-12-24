@@ -2,28 +2,14 @@
 import { computed, ref } from 'vue'
 
 import { AREAS } from '@/config/areas'
-import type { LocatedAddress } from '@/domain/addressSearch'
-import { localizeAreaName, useI18n } from '@/i18n'
-import { fetchPienalueBoundaries } from '@/services/boundaryData'
-import { searchAndLocateAddress } from '@/services/addressSearch'
-import { fetchPostalCodeCollection } from '@/services/postalData'
-import { findPostalCodeForPoint } from '@/services/postalGeometry'
-
-const props = defineProps<{
-  mode: 'home' | 'major' | 'minor'
-  currentMajorSlug?: string
-  currentMinorRelationId?: number
-}>()
-
-const emit = defineEmits<{
-  foundHere: [address: LocatedAddress]
-}>()
+import { useI18n } from '@/i18n'
+import { fetchAreaRecords, fetchPienalueBoundaries } from '@/services/boundaryData'
+import { pointInRings, searchAndLocateAddress } from '@/services/addressSearch'
 
 const { buildUrl, language } = useI18n()
 const query = ref('')
 const searching = ref(false)
 const status = ref('')
-const targets = ref<Array<{ label: string; name: string; href: string }>>([])
 
 const messages = computed(() => {
   if (language.value === 'fa') {
@@ -34,15 +20,8 @@ const messages = computed(() => {
       searching: 'در حال جستجو…',
       notFound: 'آدرسی با این عبارت پیدا نشد.',
       outside: 'این آدرس در محدوده مناطق نقشه‌شده واسا نیست.',
-      foundHere: 'آدرس در همین منطقه پیدا شد و روی نقشه نمایش داده شد.',
-      foundElsewhere: 'این آدرس در منطقه دیگری از واسا است:',
-      matches: 'این آدرس در این محدوده‌ها قرار دارد:',
-      openArea: 'مشاهده',
       unavailable: 'جستجوی آدرس موقتاً در دسترس نیست.',
       source: 'جستجوی آدرس با OpenStreetMap Nominatim',
-      major: 'منطقه بزرگ',
-      minor: 'منطقه کوچک',
-      postal: 'کد پستی',
     }
   }
   if (language.value === 'fi') {
@@ -53,15 +32,8 @@ const messages = computed(() => {
       searching: 'Haetaan…',
       notFound: 'Osoitetta ei löytynyt tällä haulla.',
       outside: 'Osoite ei sijaitse Vaasan kartoitetuilla alueilla.',
-      foundHere: 'Osoite löytyi tältä alueelta ja näytetään kartalla.',
-      foundElsewhere: 'Osoite sijaitsee toisella Vaasan alueella:',
-      matches: 'Osoite kuuluu näihin alueisiin:',
-      openArea: 'Avaa',
       unavailable: 'Osoitehaku ei ole juuri nyt käytettävissä.',
       source: 'Osoitehaku: OpenStreetMap Nominatim',
-      major: 'Suuralue',
-      minor: 'Pienalue',
-      postal: 'Postinumeroalue',
     }
   }
   return {
@@ -83,67 +55,12 @@ const messages = computed(() => {
   }
 })
 
-function addressParams(address: LocatedAddress): Record<string, string | number> {
-  return {
-    addressLat: address.lat,
-    addressLon: address.lon,
-    addressLabel: address.displayName,
-  }
-}
-
-function minorHref(address: LocatedAddress): string {
-  if (!address.area) return ''
-  return buildUrl({ pienalue: address.area.relationId, ...addressParams(address) })
-}
-
-function isCurrentArea(address: LocatedAddress): boolean {
-  if (!address.area) return false
-  if (props.mode === 'major') return address.area.parentSlug === props.currentMajorSlug
-  if (props.mode === 'minor') return address.area.relationId === props.currentMinorRelationId
-  return false
-}
-
-async function buildHomeTargets(address: LocatedAddress): Promise<void> {
-  if (!address.area) return
-  const postalCollection = await fetchPostalCodeCollection()
-  const postal = findPostalCodeForPoint(address.lat, address.lon, postalCollection.areas)
-  const major = AREAS.find((candidate) => candidate.slug === address.area?.parentSlug)
-  const localizedMinor = localizeAreaName(address.area.names, address.area.name, language.value)
-  const next: Array<{ label: string; name: string; href: string }> = []
-
-  if (major) {
-    next.push({
-      label: messages.value.major,
-      name: localizeAreaName(undefined, major.name, language.value),
-      href: buildUrl({ area: major.slug, ...addressParams(address) }),
-    })
-  }
-
-  next.push({
-    label: messages.value.minor,
-    name: localizedMinor,
-    href: minorHref(address),
-  })
-
-  if (postal) {
-    const postalName = language.value === 'fi' ? postal.nameFi : postal.nameSv || postal.nameFi
-    next.push({
-      label: messages.value.postal,
-      name: `${postal.code} · ${postalName}`,
-      href: buildUrl({ postal: postal.code, ...addressParams(address) }),
-    })
-  }
-
-  targets.value = next
-}
-
 async function submitSearch(): Promise<void> {
   const normalized = query.value.trim()
   if (!normalized || searching.value) return
 
   searching.value = true
   status.value = messages.value.searching
-  targets.value = []
 
   try {
     const boundaries = await fetchPienalueBoundaries(AREAS)
@@ -152,28 +69,23 @@ async function submitSearch(): Promise<void> {
       status.value = messages.value.notFound
       return
     }
+    // Some minor areas are unmapped, so a major area alone still counts as Vaasa.
     if (!result.area) {
-      status.value = messages.value.outside
-      return
+      const majorAreas = await fetchAreaRecords(AREAS)
+      const rings = [...majorAreas.values()].flatMap((area) => area.rings)
+      if (!pointInRings(result.lat, result.lon, rings)) {
+        status.value = messages.value.outside
+        return
+      }
     }
-
-    if (props.mode === 'home') {
-      await buildHomeTargets(result)
-      status.value = messages.value.matches
-      return
-    }
-
-    if (isCurrentArea(result)) {
-      status.value = messages.value.foundHere
-      emit('foundHere', result)
-      return
-    }
-
-    const localizedAreaName = localizeAreaName(result.area.names, result.area.name, language.value)
-    targets.value = [
-      { label: messages.value.minor, name: localizedAreaName, href: minorHref(result) },
-    ]
-    status.value = messages.value.foundElsewhere
+    window.location.assign(
+      buildUrl({
+        view: 'address',
+        addressLat: result.lat,
+        addressLon: result.lon,
+        addressLabel: result.displayName,
+      }),
+    )
   } catch {
     status.value = messages.value.unavailable
   } finally {
@@ -203,13 +115,6 @@ async function submitSearch(): Promise<void> {
 
     <div v-if="status" class="address-search__result" role="status">
       <span>{{ status }}</span>
-      <div v-if="targets.length" class="address-search__targets">
-        <a v-for="target in targets" :key="`${target.label}:${target.href}`" :href="target.href">
-          <strong>{{ target.label }}</strong>
-          <span>{{ target.name }}</span>
-          <small>{{ messages.openArea }}</small>
-        </a>
-      </div>
     </div>
 
     <a

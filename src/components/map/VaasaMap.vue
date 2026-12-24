@@ -794,7 +794,7 @@ onBeforeUnmount(() => {
       <span class="map-card__status" role="status" aria-live="polite">{{ mapStatus }}</span>
     </div>
 
-    <AddressSearch mode="home" />
+    <AddressSearch />
 
     <div class="boundary-level-control" :aria-label="t('boundaryLevel')">
       <button

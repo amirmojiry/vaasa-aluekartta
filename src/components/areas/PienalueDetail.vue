@@ -212,11 +212,7 @@ onBeforeUnmount(() => {
             <span v-if="loadError" class="map-card__status">{{ loadError }}</span>
           </div>
 
-          <AddressSearch
-            mode="minor"
-            :current-minor-relation-id="relationId"
-            @found-here="showAddress"
-          />
+          <AddressSearch />
 
           <details class="poi-control poi-control--area" :aria-label="poiLabel('places')">
             <summary class="poi-control__summary">

@@ -1,4 +1,4 @@
-import type { PienalueBoundary } from '@/domain/areas'
+import type { BoundaryRing, PienalueBoundary } from '@/domain/areas'
 import type { GeocodedAddress, LocatedAddress } from '@/domain/addressSearch'
 import type { AppLanguage } from '@/i18n'
 
@@ -22,8 +22,8 @@ async function respectRateLimit(): Promise<void> {
   lastRequestStartedAt = Date.now()
 }
 
-export function pointInPienalue(lat: number, lon: number, area: PienalueBoundary): boolean {
-  return area.rings.some((ring) => {
+export function pointInRings(lat: number, lon: number, rings: BoundaryRing[]): boolean {
+  return rings.some((ring) => {
     let inside = false
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
       const [latI, lonI] = ring[i]!
@@ -35,6 +35,10 @@ export function pointInPienalue(lat: number, lon: number, area: PienalueBoundary
     }
     return inside
   })
+}
+
+export function pointInPienalue(lat: number, lon: number, area: PienalueBoundary): boolean {
+  return pointInRings(lat, lon, area.rings)
 }
 
 export function findPienalueForPoint(

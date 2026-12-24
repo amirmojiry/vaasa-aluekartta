@@ -12,5 +12,6 @@ import './styles/city-statistics.css'
 import './styles/pois.css'
 import './styles/address-search.css'
 import './styles/postal.css'
+import './styles/address-page.css'
 
 createApp(App).mount('#app')

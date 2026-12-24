@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AddressPage from '@/components/address/AddressPage.vue'
 import MetricAnalysisPage from '@/components/analysis/MetricAnalysisPage.vue'
 import PartyAnalysisPage from '@/components/analysis/PartyAnalysisPage.vue'
 import AreaDetail from '@/components/areas/AreaDetail.vue'
@@ -26,12 +27,14 @@ const selectedArea = areaSlug ? (AREA_BY_SLUG.get(areaSlug) ?? null) : null
 const pienalueParam = searchParams.get('pienalue')
 const pienalueRelationId =
   pienalueParam && /^\d+$/.test(pienalueParam) ? Number(pienalueParam) : null
+const isAddressView = searchParams.get('view') === 'address'
 const { buildUrl, t } = useI18n()
 const homeHref = buildUrl()
 </script>
 
 <template>
-  <PartyAnalysisPage v-if="partyCode" :party-code="partyCode" />
+  <AddressPage v-if="isAddressView" />
+  <PartyAnalysisPage v-else-if="partyCode" :party-code="partyCode" />
   <MetricAnalysisPage v-else-if="analysisMetric" :metric="analysisMetric" />
   <PostalCodeDetail v-else-if="postalCode" :code="postalCode" />
   <template v-else-if="pienalueRelationId">
