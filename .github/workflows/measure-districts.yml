@@ -14,11 +14,8 @@ jobs:
     steps:
       - name: List archives
         run: |
-          for url in \
-            http://www.nic.funet.fi/index/geodata/dvv/osoitteet/ \
-            http://www.nic.funet.fi/index/geodata/dvv/osoitteet/2023/ \
-            http://www.nic.funet.fi/index/geodata/dvv/osoitteet/2024/ \
-            https://www.avoindata.fi/data/api/3/action/package_show?id=rakennusten-osoitetiedot-koko-suomi; do
-            echo "=== $url"
-            curl -sS -L -m 60 "$url" | sed 's/<tr/\n<tr/g' | grep -oE 'href="[^"]*"[^\n]{0,120}|"url": ?"[^"]*"' | head -60 || true
+          B=http://www.nic.funet.fi/index/geodata/dvv/osoitteet
+          for d in 2022 2025 2018 2020; do
+            echo "=== $d"
+            curl -sS -L -m 60 "$B/$d/" | grep -oE 'href="[^"?/][^"]*">.*[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9:]+ +[0-9.]+[KMG]?' | sed -E 's/">.*<\/a>//' || true
           done
