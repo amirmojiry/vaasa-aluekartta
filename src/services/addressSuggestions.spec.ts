@@ -6,6 +6,7 @@ import {
   parseStreetQuery,
   similarStreets,
 } from '@/services/addressSuggestions'
+import { parsePhotonFeatures } from '@/services/photonSearch'
 
 describe('address suggestions', () => {
   it.each([
@@ -32,5 +33,24 @@ describe('address suggestions', () => {
     expect(similarStreets('Wolfintie', names)).toEqual(['Wolffintie'])
     expect(similarStreets('zzzz', names)).toEqual([])
     expect(editDistance('ab', 'ba')).toBe(1)
+  })
+
+  it('reads Photon houses and streets and skips unusable features', () => {
+    const places = parsePhotonFeatures('q', [
+      {
+        geometry: { coordinates: [21.58, 63.12] },
+        properties: { street: 'Kytömaanpolku', housenumber: '3', city: 'Vaasa' },
+      },
+      { geometry: { coordinates: [21.58, 63.12] }, properties: { city: 'Vaasa' } },
+      { properties: { name: 'No position' } },
+    ])
+    expect(places).toEqual([
+      expect.objectContaining({
+        displayName: 'Kytömaanpolku 3, Vaasa',
+        lat: 63.12,
+        lon: 21.58,
+        names: ['Kytömaanpolku'],
+      }),
+    ])
   })
 })

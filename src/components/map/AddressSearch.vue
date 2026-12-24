@@ -11,7 +11,6 @@ import { savedCount } from '@/services/savedAddresses'
 const { buildUrl, language } = useI18n()
 const query = ref('')
 const places = ref<GeocodedAddress[]>([])
-const queries = ref<string[]>([])
 const saved = computed(() => SAVED_MESSAGES[language.value])
 const savedLabel = computed(() =>
   saved.value.savedLink(new Intl.NumberFormat(localeForLanguage()).format(savedCount.value)),
@@ -24,11 +23,6 @@ function addressHref(address: GeocodedAddress): string {
     addressLon: address.lon,
     addressLabel: address.displayName,
   })
-}
-
-function searchFor(suggestion: string): void {
-  query.value = suggestion
-  void submitSearch()
 }
 
 const searching = ref(false)
@@ -44,7 +38,7 @@ const messages = computed(() => {
       notFound: 'آدرسی با این عبارت پیدا نشد.',
       outside: 'این آدرس در محدوده مناطق نقشه‌شده واسا نیست.',
       unavailable: 'جستجوی آدرس موقتاً در دسترس نیست.',
-      source: 'جستجوی آدرس با OpenStreetMap Nominatim',
+      source: 'جستجوی آدرس با OpenStreetMap Nominatim / Photon',
     }
   }
   if (language.value === 'fi') {
@@ -56,7 +50,7 @@ const messages = computed(() => {
       notFound: 'Osoitetta ei löytynyt tällä haulla.',
       outside: 'Osoite ei sijaitse Vaasan kartoitetuilla alueilla.',
       unavailable: 'Osoitehaku ei ole juuri nyt käytettävissä.',
-      source: 'Osoitehaku: OpenStreetMap Nominatim',
+      source: 'Osoitehaku: OpenStreetMap Nominatim / Photon',
     }
   }
   return {
@@ -66,15 +60,8 @@ const messages = computed(() => {
     searching: 'Searching…',
     notFound: 'No address was found for that search.',
     outside: 'This address is outside the mapped Vaasa areas.',
-    foundHere: 'The address is in this area and is now shown on the map.',
-    foundElsewhere: 'This address is in another Vaasa area:',
-    matches: 'This address belongs to these areas:',
-    openArea: 'Open',
     unavailable: 'Address search is temporarily unavailable.',
-    source: 'Address search: OpenStreetMap Nominatim',
-    major: 'Major area',
-    minor: 'Minor area',
-    postal: 'Postal code area',
+    source: 'Address search: OpenStreetMap Nominatim / Photon',
   }
 })
 
@@ -85,7 +72,6 @@ async function submitSearch(): Promise<void> {
   searching.value = true
   status.value = messages.value.searching
   places.value = []
-  queries.value = []
 
   try {
     const result = await lookupAddress(normalized, language.value)
@@ -93,7 +79,6 @@ async function submitSearch(): Promise<void> {
       window.location.assign(addressHref(result.address))
     } else if (result.kind === 'suggestions') {
       places.value = result.places
-      queries.value = result.queries
       status.value = saved.value.didYouMean
     } else {
       status.value = messages.value[result.kind]
@@ -127,14 +112,9 @@ async function submitSearch(): Promise<void> {
 
     <div v-if="status" class="address-search__result" role="status">
       <span>{{ status }}</span>
-      <ul v-if="places.length || queries.length" class="address-search__suggestions">
+      <ul v-if="places.length" class="address-search__suggestions">
         <li v-for="place in places" :key="`${place.lat},${place.lon}`">
           <a :href="addressHref(place)" dir="auto">{{ shortAddress(place.displayName) }}</a>
-        </li>
-        <li v-for="suggestion in queries" :key="suggestion">
-          <button type="button" :disabled="searching" dir="auto" @click="searchFor(suggestion)">
-            {{ suggestion }}
-          </button>
         </li>
       </ul>
     </div>

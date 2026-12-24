@@ -50,7 +50,7 @@ export function findPienalueForPoint(
   return boundaries.find((area) => pointInPienalue(lat, lon, area)) ?? null
 }
 
-function vaasaViewbox(boundaries: PienalueBoundary[]): string | null {
+export function vaasaViewbox(boundaries: PienalueBoundary[]): string | null {
   let minLat = Number.POSITIVE_INFINITY
   let maxLat = Number.NEGATIVE_INFINITY
   let minLon = Number.POSITIVE_INFINITY

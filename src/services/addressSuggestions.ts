@@ -1,11 +1,16 @@
 import type { PienalueBoundary } from '@/domain/areas'
 import type { GeocodedAddress } from '@/domain/addressSearch'
 import type { AppLanguage } from '@/i18n'
-import { findPienalueForPoint, pointInRings, searchAddressCandidates } from './addressSearch'
+import {
+  findPienalueForPoint,
+  pointInRings,
+  searchAddressCandidates,
+  vaasaViewbox,
+} from './addressSearch'
 import { fetchAreaRecords, fetchPienalueBoundaries } from './boundaryData'
+import { searchPhoton } from './photonSearch'
 import { AREAS } from '@/config/areas'
 
-const STREETS_URL = `${import.meta.env.BASE_URL}data/vaasa-streets.json`
 const MAX_SUGGESTIONS = 5
 
 export interface StreetQuery {
@@ -70,23 +75,9 @@ export function similarStreets(street: string, names: string[]): string[] {
     .map((entry) => entry.name)
 }
 
-async function fetchStreetNames(): Promise<string[]> {
-  try {
-    const response = await fetch(STREETS_URL, { cache: 'no-cache' })
-    if (!response.ok) return []
-    const data = (await response.json()) as { streets?: unknown }
-    return Array.isArray(data.streets)
-      ? data.streets.filter((name): name is string => typeof name === 'string')
-      : []
-  } catch {
-    return []
-  }
-}
-
 export type AddressLookup =
   | { kind: 'found'; address: GeocodedAddress }
-  /** `places` can be opened directly; `queries` are street names to search again. */
-  | { kind: 'suggestions'; places: GeocodedAddress[]; queries: string[] }
+  | { kind: 'suggestions'; places: GeocodedAddress[] }
   | { kind: 'outside' }
   | { kind: 'notFound' }
 
@@ -114,13 +105,19 @@ export async function lookupAddress(query: string, language: AppLanguage): Promi
   if (number) places = (await search(`${street} ${number}, Vaasa`)).filter(inVaasa)
   if (!places.length) places = local
   if (!places.length) places = (await search(`${street}, Vaasa`)).filter(inVaasa)
-  if (places.length)
-    return { kind: 'suggestions', places: places.slice(0, MAX_SUGGESTIONS), queries: [] }
-
-  const queries = similarStreets(street, await fetchStreetNames())
-    .map((name) => (number ? `${name} ${number}` : name))
-    // Offering the very text that just failed would send the visitor in circles.
-    .filter((suggestion) => suggestion.toLocaleLowerCase('fi') !== query.toLocaleLowerCase('fi'))
-  if (queries.length) return { kind: 'suggestions', places: [], queries }
+  if (!places.length) {
+    // Both spellings may be wrong, so ask the typo-tolerant service last.
+    const wanted = number ? `${street} ${number}` : street
+    const fuzzy = (await searchPhoton(wanted, vaasaViewbox(boundaries)))
+      .filter(inVaasa)
+      .filter((place) => similarStreets(street, place.names).length)
+    // Prefer the asked building over the rest of its street.
+    const building = fuzzy.filter((place) => matchesHouseNumber(number, place.houseNumber))
+    places = building.length ? building : fuzzy
+  }
+  if (places.length) {
+    const unique = new Map(places.map((place) => [place.displayName, place]))
+    return { kind: 'suggestions', places: [...unique.values()].slice(0, MAX_SUGGESTIONS) }
+  }
   return { kind: direct.length ? 'outside' : 'notFound' }
 }
