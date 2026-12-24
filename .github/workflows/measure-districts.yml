@@ -1,0 +1,24 @@
+name: Measure districts
+
+# Experiment only, not for merge.
+on:
+  push:
+    branches: [claude/measure-districts]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: List archives
+        run: |
+          for url in \
+            http://www.nic.funet.fi/index/geodata/dvv/osoitteet/ \
+            http://www.nic.funet.fi/index/geodata/dvv/osoitteet/2023/ \
+            http://www.nic.funet.fi/index/geodata/dvv/osoitteet/2024/ \
+            https://www.avoindata.fi/data/api/3/action/package_show?id=rakennusten-osoitetiedot-koko-suomi; do
+            echo "=== $url"
+            curl -sS -L -m 60 "$url" | sed 's/<tr/\n<tr/g' | grep -oE 'href="[^"]*"[^\n]{0,120}|"url": ?"[^"]*"' | head -60 || true
+          done
