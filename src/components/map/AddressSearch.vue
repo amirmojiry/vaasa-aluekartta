@@ -1,13 +1,34 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import { AREAS } from '@/config/areas'
-import { useI18n } from '@/i18n'
-import { fetchAreaRecords, fetchPienalueBoundaries } from '@/services/boundaryData'
-import { pointInRings, searchAndLocateAddress } from '@/services/addressSearch'
+import type { GeocodedAddress } from '@/domain/addressSearch'
+import { localeForLanguage, useI18n } from '@/i18n'
+import { SAVED_MESSAGES } from '@/savedI18n'
+import { shortAddress } from '@/services/addressFormat'
+import { lookupAddress } from '@/services/addressSuggestions'
+import { loadSavedAddresses } from '@/services/savedAddresses'
 
 const { buildUrl, language } = useI18n()
 const query = ref('')
+const places = ref<GeocodedAddress[]>([])
+const queries = ref<string[]>([])
+const saved = computed(() => SAVED_MESSAGES[language.value])
+const savedCount = new Intl.NumberFormat(localeForLanguage()).format(loadSavedAddresses().length)
+
+function addressHref(address: GeocodedAddress): string {
+  return buildUrl({
+    view: 'address',
+    addressLat: address.lat,
+    addressLon: address.lon,
+    addressLabel: address.displayName,
+  })
+}
+
+function searchFor(suggestion: string): void {
+  query.value = suggestion
+  void submitSearch()
+}
+
 const searching = ref(false)
 const status = ref('')
 
@@ -61,31 +82,20 @@ async function submitSearch(): Promise<void> {
 
   searching.value = true
   status.value = messages.value.searching
+  places.value = []
+  queries.value = []
 
   try {
-    const boundaries = await fetchPienalueBoundaries(AREAS)
-    const result = await searchAndLocateAddress(normalized, language.value, boundaries)
-    if (!result) {
-      status.value = messages.value.notFound
-      return
+    const result = await lookupAddress(normalized, language.value)
+    if (result.kind === 'found') {
+      window.location.assign(addressHref(result.address))
+    } else if (result.kind === 'suggestions') {
+      places.value = result.places
+      queries.value = result.queries
+      status.value = saved.value.didYouMean
+    } else {
+      status.value = messages.value[result.kind]
     }
-    // Some minor areas are unmapped, so a major area alone still counts as Vaasa.
-    if (!result.area) {
-      const majorAreas = await fetchAreaRecords(AREAS)
-      const rings = [...majorAreas.values()].flatMap((area) => area.rings)
-      if (!pointInRings(result.lat, result.lon, rings)) {
-        status.value = messages.value.outside
-        return
-      }
-    }
-    window.location.assign(
-      buildUrl({
-        view: 'address',
-        addressLat: result.lat,
-        addressLon: result.lon,
-        addressLabel: result.displayName,
-      }),
-    )
   } catch {
     status.value = messages.value.unavailable
   } finally {
@@ -115,7 +125,21 @@ async function submitSearch(): Promise<void> {
 
     <div v-if="status" class="address-search__result" role="status">
       <span>{{ status }}</span>
+      <ul v-if="places.length || queries.length" class="address-search__suggestions">
+        <li v-for="place in places" :key="`${place.lat},${place.lon}`">
+          <a :href="addressHref(place)" dir="auto">{{ shortAddress(place.displayName) }}</a>
+        </li>
+        <li v-for="suggestion in queries" :key="suggestion">
+          <button type="button" :disabled="searching" dir="auto" @click="searchFor(suggestion)">
+            {{ suggestion }}
+          </button>
+        </li>
+      </ul>
     </div>
+
+    <a class="address-search__source" :href="buildUrl({ view: 'saved' })">
+      {{ saved.savedLink(savedCount) }}
+    </a>
 
     <a
       class="address-search__source"

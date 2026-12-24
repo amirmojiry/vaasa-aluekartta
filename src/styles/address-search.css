@@ -79,3 +79,28 @@
     width: 100%;
   }
 }
+
+.address-search__suggestions {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.address-search__suggestions a,
+.address-search__suggestions button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(23, 100, 93, 0.28);
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #17645d;
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}

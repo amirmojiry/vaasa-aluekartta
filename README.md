@@ -144,6 +144,10 @@ A matching Vaasa address opens its own shareable page (`?view=address&addressLat
 
 Postal-code rankings include only Vaasa postal codes (Paavo municipality 905) and have at least 150 residents. Minor-area rankings require at least 100 residents. Walking time assumes a route 1.3 times the straight line at 80 m per minute; it is not routed.
 
+If the exact address is unknown (for example because of a stair letter), the search suggests the building or street instead. Misspelled street names are matched against `public/data/vaasa-streets.json`, which `npm run data:update` builds from OpenStreetMap.
+
+Addresses can be saved under a custom name (`?view=saved`) and two to five of them compared side by side (`?view=compare`). Saved addresses stay in the browser's local storage; nothing is uploaded.
+
 This is a navigation aid, not an authoritative legal boundary or address determination.
 
 ### Languages
