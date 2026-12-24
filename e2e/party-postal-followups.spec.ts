@@ -195,7 +195,7 @@ test('postal POIs can switch between postal-only and all Vaasa places', async ({
 
 test('2023 parliamentary results cover every major area', async ({ page }) => {
   await mockPostalData(page)
-  await page.goto('/vaasa-aluekartta/?party=RKP&lang=en')
+  await page.goto('/vaasa-aluekartta/?party=RKP&city=905&lang=en')
   await page.locator('.party-event-select select').selectOption('parliamentary-2023')
   await expect(page.locator('.party-analysis-row')).toHaveCount(7)
   await expect(page.locator('.party-comparison-note--excluded li')).toHaveCount(5)

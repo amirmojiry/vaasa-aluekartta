@@ -427,3 +427,8 @@ No repository-wide software licence is asserted by this README; third-party data
 ## Versioning
 
 The site footer shows the `version` from `package.json`. Bump it with `npm version <patch|minor|major> --no-git-tag-version` in each pull request that changes the published site or its data. The deploy workflow then creates the matching `v<version>` GitHub release.
+
+## Nationwide statistics, elections and party pages
+
+The municipality figures in `public/data/nation/` come from Statistics Finland (municipal key
+figures, StatFin 13sw and 13t2) and are committed. Refresh them with `npm run nation:update`.

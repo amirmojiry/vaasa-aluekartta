@@ -147,7 +147,7 @@ test('loads from the GitHub Pages base path and preserves boundary level in brow
   page,
 }) => {
   await page.goto('/vaasa-aluekartta/?lang=en')
-  await page.getByRole('navigation').getByRole('link', { name: 'Vaasa map', exact: true }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Map', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Statistical areas' })).toBeVisible()
 
   const minorButton = page.getByRole('button', { name: /Minor areas/ })
@@ -329,7 +329,7 @@ test('keeps the primary journey usable at a mobile viewport', async ({ page }) =
   expect(search?.height ?? 0).toBeGreaterThanOrEqual(44)
   expect(await fits()).toBe(true)
 
-  await page.getByRole('navigation').getByRole('link', { name: 'Vaasa map', exact: true }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Map', exact: true }).click()
   const minorButton = page.getByRole('button', { name: /Minor areas/ })
   const minor = await minorButton.boundingBox()
   expect(minor?.height ?? 0).toBeGreaterThanOrEqual(44)

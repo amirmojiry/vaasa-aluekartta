@@ -86,7 +86,7 @@ onMounted(async () => {
     <div class="party-bars">
       <div v-for="party in parties" :key="party.party" class="party-bar-row">
         <div class="party-bar-row__label">
-          <a class="party-analysis-link" :href="buildUrl({ party: party.party })">
+          <a class="party-analysis-link" :href="buildUrl({ party: party.party, city: '905' })">
             <PartyLogo :code="party.party" />{{ party.party }} · {{ partyName(party.party) }}
           </a>
           <strong>

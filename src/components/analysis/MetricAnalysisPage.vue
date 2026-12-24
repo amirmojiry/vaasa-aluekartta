@@ -229,7 +229,9 @@ watch([() => props.metric, level], () => {
   <main class="analysis-page">
     <header class="analysis-page__hero">
       <div class="analysis-page__intro">
-        <a class="analysis-page__back" :href="buildUrl({ view: 'map' })">← {{ text.back }}</a>
+        <a class="analysis-page__back" :href="buildUrl({ view: 'map', city: '905' })"
+          >← {{ text.back }}</a
+        >
         <h1>{{ title }}</h1>
         <p>{{ text.intro }}</p>
       </div>
