@@ -76,12 +76,10 @@ def logo_file(title):
 
 def search():
     """Probe: free files on Commons that might be the logos Wikidata does not name."""
-    for term in ['S-market logo', 'Sale kauppa logo', 'Alepa logo', 'Tokmanni logo', 'HalpaHalli logo',
-                 'Minimani logo', 'Vapauden liitto logo', 'Valta kuuluu kansalle logo',
-                 'Piraattipuolue logo', 'Suomen kommunistinen puolue logo', 'Kristallipuolue logo']:
+    for term in ['S-market', 'intitle:Sale kauppa', 'intitle:Alepa', 'intitle:Tokmanni', 'intitle:HalpaHalli', 'intitle:Minimani']:
         time.sleep(1)
         pages = api('commons.wikimedia.org', action='query', generator='search', gsrsearch=term,
-                    gsrnamespace='6', gsrlimit='8', prop='imageinfo', iiprop='extmetadata').get('query', {}).get('pages', {})
+                    gsrnamespace='6', gsrlimit='25', prop='imageinfo', iiprop='extmetadata').get('query', {}).get('pages', {})
         for page in pages.values():
             meta = page.get('imageinfo', [{}])[0].get('extmetadata', {})
             print(f'CANDIDATE {term}: {page["title"]} [{meta.get("LicenseShortName", {}).get("value")}]')
