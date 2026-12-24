@@ -432,3 +432,10 @@ The site footer shows the `version` from `package.json`. Bump it with `npm versi
 
 The municipality figures in `public/data/nation/` come from Statistics Finland (municipal key
 figures, StatFin 13sw and 13t2) and are committed. Refresh them with `npm run nation:update`.
+
+## Neighbourhood languages in the capital region
+
+Addresses in Helsinki, Espoo and Vantaa show mother tongue for their own neighbourhood, from
+Helsinki Region Statistics table 004p and the City of Helsinki boundary service (CC BY 4.0).
+The snapshots in `public/data/language-areas/` are committed; the "Refresh neighbourhood
+languages" workflow rebuilds them.

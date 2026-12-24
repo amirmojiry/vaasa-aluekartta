@@ -1,6 +1,0 @@
-avoindata:Seutukartta_aluejako_pienalue 824 {'tietopalvelu_id': 1, 'kokotun': '2351003006', 'kunta': '235', 'suur': '1', 'tila': '003', 'pien': '006', 'nimi': None, 'nimi_iso': None, 'mtryhm': 50}
-avoindata:Seutukartta_aluejako_helsinki_osaalue 148 {'tietopalvelu_id': 1, 'kokotun': '0915503385', 'kunta': '091', 'suur': '5', 'perus': '503', 'osa': '385', 'nimi': 'Malmin lentokenttä', 'nimi_iso': 'MALMIN LENTOKENTTÄ', 'mtryhm': 50}
-avoindata:Seutukartta_aluejako_tilastoalue 336 {'tietopalvelu_id': 1, 'kokotun': '5435054000', 'kunta': '543', 'suur': '5', 'tila': '054', 'nimi': 'Hongisoja', 'nimi_iso': 'HONGISOJA', 'mtryhm': 50}
-091 161 areas [73.4, 5.4, 21.2]
-049 109 areas [68.0, 6.2, 25.9]
-092 57 areas [68.0, 2.1, 29.9]

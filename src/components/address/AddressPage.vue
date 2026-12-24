@@ -51,6 +51,9 @@ const municipalLanguages = computed(() => {
     { metric: 'language-other' as const, share: data.other },
   ]
 })
+const languageArea = computed(() => profile.value?.languageArea ?? null)
+// Vaasa's area figures date from 2015.
+const languageYear = computed(() => languageArea.value?.year ?? 2015)
 const elections = computed(() => profile.value?.election ?? null)
 const mapElement = ref<HTMLElement | null>(null)
 let map: Map | null = null
@@ -123,7 +126,11 @@ const highlights = computed(() => {
     href: string
     icon: typeof SECTION_ICONS.daily
   }> = []
-  const add = (indicator: LinkedIndicator, scope: 'postal' | 'minor', dataYear: number) => {
+  const add = (
+    indicator: LinkedIndicator,
+    scope: 'postal' | 'minor' | 'area',
+    dataYear: number,
+  ) => {
     const { standing, value, total } = indicator.comparison
     if (standing === 'middle') return
     items.push({
@@ -138,7 +145,12 @@ const highlights = computed(() => {
     add(indicator, 'postal', postal.value?.statisticsYear ?? 0)
   for (const indicator of livingIndicators.value)
     add({ ...indicator, href: '#homes' }, 'postal', postal.value?.statisticsYear ?? 0)
-  for (const indicator of languageIndicators.value) add(indicator, 'minor', 2015)
+  for (const indicator of languageIndicators.value)
+    add(
+      { ...indicator, href: indicator.href || '#languages' },
+      languageArea.value ? 'area' : 'minor',
+      languageYear.value,
+    )
 
   const grocery = places.value.find((place) => place.kind === 'grocery')
   if (grocery)
@@ -388,15 +400,18 @@ onBeforeUnmount(() => {
             </dl>
           </section>
 
-          <section v-if="languageIndicators.length" class="address-card">
+          <section v-if="languageIndicators.length" id="languages" class="address-card">
             <h2>
-              <component :is="SECTION_ICONS.languages" class="ui-icon" />{{ text.languages }}
-              <small>{{ year(2015) }}</small>
+              <component :is="SECTION_ICONS.languages" class="ui-icon" />{{
+                languageArea ? text.areaLanguages(languageArea.name) : text.languages
+              }}
+              <small>{{ year(languageYear) }}</small>
             </h2>
             <dl class="address-stats">
               <div v-for="item in languageIndicators" :key="item.metric">
                 <dt>
-                  <a :href="item.href">{{ text.metrics[item.metric] }}</a>
+                  <a v-if="item.href" :href="item.href">{{ text.metrics[item.metric] }}</a>
+                  <template v-else>{{ text.metrics[item.metric] }}</template>
                 </dt>
                 <dd>
                   <strong>{{ percent(item.comparison.value) }}</strong>
@@ -405,6 +420,11 @@ onBeforeUnmount(() => {
                 </dd>
               </div>
             </dl>
+            <p v-if="languageArea" class="address-card__note">
+              <a :href="languageArea.sourceUrl" target="_blank" rel="noreferrer">
+                {{ text.regionSource }} (CC BY 4.0)
+              </a>
+            </p>
           </section>
 
           <!-- The voting district's result, further down, is more precise where it is known. -->
@@ -434,7 +454,8 @@ onBeforeUnmount(() => {
         </template>
 
         <template v-if="municipal">
-          <section v-if="municipal.language" class="address-card">
+          <!-- Where neighbourhood figures exist, the city's are already shown beside them. -->
+          <section v-if="municipal.language && !languageArea" class="address-card">
             <h2>
               <component :is="SECTION_ICONS.languages" class="ui-icon" />{{
                 text.cityLanguages(cityName)
