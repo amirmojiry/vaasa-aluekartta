@@ -17,7 +17,6 @@ type Ranked = Exclude<Standing, 'middle'>
 
 export interface AddressMessages {
   eyebrow: string
-  back: string
   loading: string
   invalid: string
   outside: string
@@ -63,7 +62,6 @@ export interface AddressMessages {
 
 const en: AddressMessages = {
   eyebrow: 'About this address',
-  back: 'Back to map',
   loading: 'Gathering information about this address…',
   invalid: 'This link does not contain a valid address.',
   outside: 'This address is outside the mapped Vaasa areas.',
@@ -246,7 +244,6 @@ const en: AddressMessages = {
 
 const fi: AddressMessages = {
   eyebrow: 'Tietoa osoitteesta',
-  back: 'Takaisin kartalle',
   loading: 'Haetaan osoitteen tietoja…',
   invalid: 'Linkissä ei ole kelvollista osoitetta.',
   outside: 'Osoite ei sijaitse Vaasan kartoitetuilla alueilla.',
@@ -428,7 +425,6 @@ const fi: AddressMessages = {
 
 const fa: AddressMessages = {
   eyebrow: 'دربارهٔ این آدرس',
-  back: 'بازگشت به نقشه',
   loading: 'در حال جمع‌آوری اطلاعات این آدرس…',
   invalid: 'این پیوند آدرس معتبری ندارد.',
   outside: 'این آدرس در محدوده مناطق نقشه‌شده واسا نیست.',

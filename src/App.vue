@@ -67,10 +67,12 @@ const { t } = useI18n()
     <VaasaMap />
   </main>
   <main v-else-if="view === 'statistics'" class="home-map-section" :aria-label="t('navStatistics')">
+    <h1 class="visually-hidden">{{ t('navStatistics') }}</h1>
     <CityStatisticsSummary />
     <CityStatistics />
   </main>
   <main v-else-if="view === 'elections'" class="home-map-section" :aria-label="t('navElections')">
+    <h1 class="visually-hidden">{{ t('navElections') }}</h1>
     <ElectionHistory city />
   </main>
   <main v-else class="home-hero">

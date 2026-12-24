@@ -788,7 +788,7 @@ onBeforeUnmount(() => {
     <div class="map-card__header">
       <div>
         <p class="eyebrow">{{ t('interactiveMap') }}</p>
-        <h2 id="map-title">{{ t('statisticalAreas') }}</h2>
+        <h1 id="map-title">{{ t('statisticalAreas') }}</h1>
       </div>
       <span class="map-card__status" role="status" aria-live="polite">{{ mapStatus }}</span>
     </div>
