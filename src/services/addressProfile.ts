@@ -1,5 +1,6 @@
 /** Everything the address page and the comparison know about one point. */
 import { AREAS } from '@/config/areas'
+import { withPartyCodes } from '@/config/parties'
 import { VAASA, type Municipality } from '@/config/municipalities'
 import { VAASA_CENTER } from '@/config/map'
 import type { AreaBoundary, PienalueBoundary } from '@/domain/areas'
@@ -26,6 +27,7 @@ import { fetchStatisticsDatabase } from './areaStatistics'
 import { fetchAreaRecords, fetchPienalueBoundaries } from './boundaryData'
 import { districtOfLabel, fetchDistrictSnapshot, type DistrictResult } from './districtData'
 import {
+  fetchMunicipalityData,
   fetchNationalValues,
   locate,
   type MunicipalElection,
@@ -168,6 +170,34 @@ async function electionSummary(majorName: string): Promise<ElectionSummary | nul
 
 type Attempt = (task: () => Promise<void>) => Promise<void>
 
+async function findDistrict(
+  municipality: string,
+  postal: PostalCodeArea | null,
+  label: string,
+): Promise<DistrictResult | null> {
+  if (!postal) return null
+  const snapshot = await fetchDistrictSnapshot(municipality)
+  const district = snapshot && districtOfLabel(snapshot, label, postal.code)
+  return district && withPartyCodes(district)
+}
+
+/** Vaasa's address also has a voting district, compared with the city as a whole. */
+async function vaasaDistrict(profile: AddressProfile, label: string): Promise<void> {
+  const district = await findDistrict(VAASA.code, profile.postal, label)
+  if (!district) return
+  const [{ election }, database] = await Promise.all([
+    fetchMunicipalityData(VAASA.code),
+    fetchElectionStatisticsDatabase(),
+  ])
+  profile.district = district
+  profile.municipal = {
+    // Vaasa's languages are shown for its own areas instead.
+    language: null,
+    election: election && withPartyCodes(election),
+    parties: database.parties,
+  }
+}
+
 /** Outside Vaasa there are postal code figures, municipality-wide ones and nearby places. */
 async function describeElsewhere(
   profile: AddressProfile,
@@ -183,16 +213,14 @@ async function describeElsewhere(
   profile.partialFailure = false
   profile.municipality = municipality
   profile.centre = null
-  profile.municipal = { language, election, parties: {} }
+  profile.municipal = { language, election: election && withPartyCodes(election), parties: {} }
   profile.postalCollection = postal
   profile.postal = findPostalCodeForPoint(lat, lon, postal.areas)
   postalComparisons(profile)
   await Promise.all([
     attempt(() => nationalRanks(profile)),
     attempt(async () => {
-      const snapshot = await fetchDistrictSnapshot(municipality.code)
-      if (snapshot && profile.postal)
-        profile.district = districtOfLabel(snapshot, label, profile.postal.code)
+      profile.district = await findDistrict(municipality.code, profile.postal, label)
     }),
     attempt(async () => {
       profile.municipal!.parties = (await fetchElectionStatisticsDatabase()).parties
@@ -273,6 +301,7 @@ export async function loadAddressProfile(
       profile.postal = findPostalCodeForPoint(lat, lon, profile.postalCollection.areas)
       postalComparisons(profile)
       await attempt(() => nationalRanks(profile))
+      await attempt(() => vaasaDistrict(profile, label))
     }),
     attempt(async () => {
       const collection = await fetchPoiFeatureCollection()

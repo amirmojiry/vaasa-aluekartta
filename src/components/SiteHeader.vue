@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { NAV_ICONS } from '@/config/icons'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { useI18n, type MessageKey } from '@/i18n'
 
@@ -31,7 +32,7 @@ const LINKS: Array<{ id: SiteSection; label: MessageKey }> = [
           :href="buildUrl({ view: link.id === 'home' ? null : link.id })"
           :aria-current="current === link.id ? 'page' : undefined"
         >
-          {{ t(link.label) }}
+          <component :is="NAV_ICONS[link.id]" class="ui-icon" />{{ t(link.label) }}
         </a>
       </nav>
     </div>

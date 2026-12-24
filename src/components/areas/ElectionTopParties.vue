@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PartyLogo from '@/components/ui/PartyLogo.vue'
 import { computed, onMounted, ref } from 'vue'
 
 import type { AreaLevel } from '@/domain/areas'
@@ -86,7 +87,7 @@ onMounted(async () => {
       <div v-for="party in parties" :key="party.party" class="party-bar-row">
         <div class="party-bar-row__label">
           <a class="party-analysis-link" :href="buildUrl({ party: party.party })">
-            {{ party.party }} · {{ partyName(party.party) }}
+            <PartyLogo :code="party.party" />{{ party.party }} · {{ partyName(party.party) }}
           </a>
           <strong>
             {{ percentFormatter.format(party.percent) }}% ·

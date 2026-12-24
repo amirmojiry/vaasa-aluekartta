@@ -82,7 +82,7 @@ const en: AddressMessages = {
   town: 'Municipality',
   highlights: 'What stands out here',
   noHighlights: (city) => `No indicator puts this neighbourhood near the top or bottom of ${city}.`,
-  daily: 'Everyday life from this door',
+  daily: 'Daily life',
   dailyNote:
     'Distances are straight lines. Walking times are estimates that add 30% for streets and assume 80 m per minute; they are shown up to 30 minutes. Places come from OpenStreetMap and may be incomplete.',
   residents: 'Who lives in this postal code',
@@ -274,7 +274,7 @@ const fi: AddressMessages = {
   town: 'Kunta',
   highlights: 'Mikä täällä erottuu',
   noHighlights: (city) => `Mikään mittari ei nosta aluetta kärkeen tai häntäpäähän (${city}).`,
-  daily: 'Arki tältä ovelta',
+  daily: 'Arki',
   dailyNote:
     'Etäisyydet ovat linnuntietä. Kävelyajat ovat arvioita: 30 % lisää katuverkosta, 80 m minuutissa; ne näytetään enintään 30 minuuttiin asti. Kohteet ovat OpenStreetMapista ja voivat olla puutteellisia.',
   residents: 'Keitä postinumeroalueella asuu',
@@ -465,7 +465,7 @@ const fa: AddressMessages = {
   town: 'شهر',
   highlights: 'چه چیزی این‌جا خاص است',
   noHighlights: (city) => `در هیچ شاخصی این محله جزو بالاترین یا پایین‌ترین‌های ${city} نیست.`,
-  daily: 'زندگی روزمره از همین در',
+  daily: 'زندگی روزمره',
   dailyNote:
     'فاصله‌ها خط مستقیم‌اند. زمان پیاده‌روی تخمینی است: ۳۰٪ اضافه برای پیچ خیابان‌ها و ۸۰ متر در دقیقه، و فقط تا ۳۰ دقیقه نشان داده می‌شود. مکان‌ها از OpenStreetMap هستند و ممکن است کامل نباشند.',
   residents: 'چه کسانی در این کد پستی زندگی می‌کنند',

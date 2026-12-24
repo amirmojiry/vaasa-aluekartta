@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PartyLogo from '@/components/ui/PartyLogo.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 
 import ThematicMap from '@/components/analysis/ThematicMap.vue'
@@ -331,7 +332,7 @@ void loadProfile()
       <div class="party-page__intro">
         <a class="party-page__back" :href="buildUrl({ view: 'map' })">← {{ text.back }}</a>
         <p>{{ props.partyCode }}</p>
-        <h1>{{ partyName }}</h1>
+        <h1><PartyLogo :code="partyCode" />{{ partyName }}</h1>
         <p>{{ text.title }}. {{ text.intro }}</p>
       </div>
     </header>
