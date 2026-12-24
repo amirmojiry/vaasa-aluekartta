@@ -36,7 +36,6 @@ export interface AddressMessages {
   languages: string
   cityLanguages: (city: string) => string
   cityElections: (city: string) => string
-  addressMap: string
   elections: string
   map: string
   about: string
@@ -45,7 +44,6 @@ export interface AddressMessages {
   compare: string
   cityAverage: (city: string) => string
   wholeCity: (city: string) => string
-  noPlaces: (city: string) => string
   median: string
   rankOf: (rank: number, total: number) => string
   metres: (value: string) => string
@@ -88,7 +86,6 @@ const en: AddressMessages = {
   languages: 'Mother tongue in this area',
   cityLanguages: (city) => `Mother tongue in ${city}`,
   cityElections: (city) => `How ${city} voted`,
-  addressMap: 'Address on the map',
   elections: 'How this district voted',
   map: 'Address and nearest places',
   about: 'Sources and limits',
@@ -98,7 +95,6 @@ const en: AddressMessages = {
   compare: 'Compare all areas',
   cityAverage: (city) => `${city} average`,
   wholeCity: (city) => `All of ${city}, not only this neighbourhood.`,
-  noPlaces: (city) => `Nearby shops, stops and services are not yet available for ${city}.`,
   median: 'Median',
   rankOf: (rank, total) => `#${rank} of ${total}`,
   metres: (value) => `${value} m`,
@@ -275,7 +271,6 @@ const fi: AddressMessages = {
   languages: 'Äidinkieli alueella',
   cityLanguages: (city) => `Äidinkieli (${city} alue)`,
   cityElections: (city) => `Näin äänestettiin (${city} alue)`,
-  addressMap: 'Osoite kartalla',
   elections: 'Näin alue äänesti',
   map: 'Osoite ja lähimmät kohteet',
   about: 'Lähteet ja rajoitukset',
@@ -285,7 +280,6 @@ const fi: AddressMessages = {
   compare: 'Vertaa kaikkia alueita',
   cityAverage: (city) => `${city} keskiarvo`,
   wholeCity: (city) => `Koko ${city} alue, ei vain tämä kaupunginosa.`,
-  noPlaces: (city) => `Lähikaupat, pysäkit ja palvelut eivät ole vielä saatavilla (${city} alue).`,
   median: 'Mediaani',
   rankOf: (rank, total) => `sija ${rank}/${total}`,
   metres: (value) => `${value} m`,
@@ -461,7 +455,6 @@ const fa: AddressMessages = {
   languages: 'زبان مادری در این منطقه',
   cityLanguages: (city) => `زبان مادری در ${city}`,
   cityElections: (city) => `رأی مردم ${city}`,
-  addressMap: 'آدرس روی نقشه',
   elections: 'رأی این حوزه',
   map: 'آدرس و نزدیک‌ترین مکان‌ها',
   about: 'منابع و محدودیت‌ها',
@@ -471,7 +464,6 @@ const fa: AddressMessages = {
   compare: 'مقایسه همه مناطق',
   cityAverage: (city) => `میانگین ${city}`,
   wholeCity: (city) => `مربوط به کل شهر ${city} است، نه فقط این محله.`,
-  noPlaces: (city) => `فروشگاه، ایستگاه و خدمات نزدیک هنوز برای ${city} در دسترس نیست.`,
   median: 'میانه',
   rankOf: (rank, total) =>
     `رتبه ${rank.toLocaleString('fa-IR')} از ${total.toLocaleString('fa-IR')}`,

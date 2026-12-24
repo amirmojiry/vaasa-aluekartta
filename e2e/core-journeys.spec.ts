@@ -253,7 +253,7 @@ test('describes a Tampere address with postal code and city-wide figures', async
   await expect(page).toHaveURL(/view=address/)
   await expect(page.getByRole('heading', { name: /Who lives in this postal code/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: /Mother tongue/ })).toBeVisible()
-  await expect(page.getByText('not yet available for Tampere')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Everyday life from this door' })).toBeVisible()
   await expect(page.getByText(/Ranked among \d+ Tampere postal codes/)).toBeVisible()
 })
 
