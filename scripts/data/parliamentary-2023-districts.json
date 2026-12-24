@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 1,
+  "eventId": "parliamentary-2023",
+  "electionDate": "2023-04-02",
+  "retrieved": "2026-12-24",
+  "source": {
+    "publisher": "Oikeusministeriö (Ministry of Justice, Finland)",
+    "title": "Eduskuntavaalit 2023 – tulospalvelu",
+    "url": "https://tulospalvelu.vaalit.fi/EKV-2023/fi/lasktila905.html"
+  },
+  "city": {
+    "total": 37904,
+    "votes": {
+      "SDP": 7325,
+      "PS": 7091,
+      "KOK": 5643,
+      "KESK": 1628,
+      "VIHR": 2090,
+      "VAS": 1432,
+      "RKP": 9772,
+      "KD": 1451,
+      "LIIK": 744,
+      "LIB": 162,
+      "KAL": 4,
+      "SKP": 19,
+      "KRIP": 40,
+      "VKK": 103,
+      "VL": 400
+    }
+  },
+  "districts": {
+    "001": {
+      "name": "Pohjanmaan Museo",
+      "total": 2746,
+      "votes": {
+        "SDP": 409,
+        "PS": 203,
+        "KOK": 536,
+        "KESK": 48,
+        "VIHR": 205,
+        "VAS": 71,
+        "RKP": 1140,
+        "KD": 72,
+        "LIIK": 34,
+        "LIB": 8,
+        "KAL": 0,
+        "SKP": 1,
+        "KRIP": 2,
+        "VKK": 8,
+        "VL": 9
+      }
+    },
+    "004": {
+      "name": "Vöyrinkaupunki",
+      "total": 2035,
+      "votes": {
+        "SDP": 373,
+        "PS": 307,
+        "KOK": 370,
+        "KESK": 84,
+        "VIHR": 188,
+        "VAS": 110,
+        "RKP": 427,
+        "KD": 66,
+        "LIIK": 54,
+        "LIB": 22,
+        "KAL": 0,
+        "SKP": 2,
+        "KRIP": 3,
+        "VKK": 7,
+        "VL": 22
+      }
+    },
+    "006": {
+      "name": "Palosaari",
+      "total": 1642,
+      "votes": {
+        "SDP": 306,
+        "PS": 254,
+        "KOK": 241,
+        "KESK": 53,
+        "VIHR": 115,
+        "VAS": 72,
+        "RKP": 459,
+        "KD": 66,
+        "LIIK": 38,
+        "LIB": 16,
+        "KAL": 0,
+        "SKP": 2,
+        "KRIP": 3,
+        "VKK": 4,
+        "VL": 13
+      }
+    },
+    "007": {
+      "name": "Vikinga",
+      "total": 1610,
+      "votes": {
+        "SDP": 308,
+        "PS": 279,
+        "KOK": 184,
+        "KESK": 52,
+        "VIHR": 117,
+        "VAS": 81,
+        "RKP": 451,
+        "KD": 70,
+        "LIIK": 36,
+        "LIB": 15,
+        "KAL": 0,
+        "SKP": 0,
+        "KRIP": 2,
+        "VKK": 3,
+        "VL": 12
+      }
+    },
+    "008": {
+      "name": "Isolahti",
+      "total": 1439,
+      "votes": {
+        "SDP": 269,
+        "PS": 213,
+        "KOK": 224,
+        "KESK": 33,
+        "VIHR": 88,
+        "VAS": 45,
+        "RKP": 466,
+        "KD": 53,
+        "LIIK": 22,
+        "LIB": 4,
+        "KAL": 0,
+        "SKP": 3,
+        "KRIP": 1,
+        "VKK": 3,
+        "VL": 15
+      }
+    },
+    "009": {
+      "name": "Uusi Gerbyn alue",
+      "total": 1860,
+      "votes": {
+        "SDP": 342,
+        "PS": 321,
+        "KOK": 318,
+        "KESK": 41,
+        "VIHR": 73,
+        "VAS": 38,
+        "RKP": 573,
+        "KD": 77,
+        "LIIK": 51,
+        "LIB": 2,
+        "KAL": 0,
+        "SKP": 1,
+        "KRIP": 1,
+        "VKK": 1,
+        "VL": 21
+      }
+    },
+    "010": {
+      "name": "Gerby-Västervik",
+      "total": 2614,
+      "votes": {
+        "SDP": 448,
+        "PS": 484,
+        "KOK": 329,
+        "KESK": 70,
+        "VIHR": 115,
+        "VAS": 89,
+        "RKP": 904,
+        "KD": 83,
+        "LIIK": 54,
+        "LIB": 11,
+        "KAL": 0,
+        "SKP": 0,
+        "KRIP": 1,
+        "VKK": 4,
+        "VL": 22
+      }
+    },
+    "011": {
+      "name": "Kotiranta",
+      "total": 2598,
+      "votes": {
+        "SDP": 428,
+        "PS": 448,
+        "KOK": 526,
+        "KESK": 100,
+        "VIHR": 148,
+        "VAS": 79,
+        "RKP": 648,
+        "KD": 106,
+        "LIIK": 57,
+        "LIB": 18,
+        "KAL": 0,
+        "SKP": 0,
+        "KRIP": 1,
+        "VKK": 8,
+        "VL": 31
+      }
+    },
+    "012": {
+      "name": "Asevelikylä-Teeriniemi",
+      "total": 2291,
+      "votes": {
+        "SDP": 524,
+        "PS": 541,
+        "KOK": 381,
+        "KESK": 96,
+        "VIHR": 113,
+        "VAS": 101,
+        "RKP": 311,
+        "KD": 125,
+        "LIIK": 51,
+        "LIB": 9,
+        "KAL": 0,
+        "SKP": 0,
+        "KRIP": 2,
+        "VKK": 8,
+        "VL": 29
+      }
+    },
+    "013": {
+      "name": "Huutoniemi-Melaniemi",
+      "total": 2232,
+      "votes": {
+        "SDP": 587,
+        "PS": 568,
+        "KOK": 306,
+        "KESK": 100,
+        "VIHR": 109,
+        "VAS": 100,
+        "RKP": 263,
+        "KD": 100,
+        "LIIK": 48,
+        "LIB": 10,
+        "KAL": 2,
+        "SKP": 1,
+        "KRIP": 0,
+        "VKK": 7,
+        "VL": 31
+      }
+    },
+    "014": {
+      "name": "Ristinummi-Kappelimäki",
+      "total": 1530,
+      "votes": {
+        "SDP": 479,
+        "PS": 476,
+        "KOK": 152,
+        "KESK": 63,
+        "VIHR": 43,
+        "VAS": 100,
+        "RKP": 106,
+        "KD": 50,
+        "LIIK": 22,
+        "LIB": 5,
+        "KAL": 1,
+        "SKP": 1,
+        "KRIP": 3,
+        "VKK": 8,
+        "VL": 21
+      }
+    },
+    "015": {
+      "name": "Haapaniemi-Vanha Vaasa",
+      "total": 1876,
+      "votes": {
+        "SDP": 402,
+        "PS": 491,
+        "KOK": 238,
+        "KESK": 72,
+        "VIHR": 58,
+        "VAS": 89,
+        "RKP": 348,
+        "KD": 101,
+        "LIIK": 36,
+        "LIB": 4,
+        "KAL": 0,
+        "SKP": 1,
+        "KRIP": 6,
+        "VKK": 3,
+        "VL": 27
+      }
+    },
+    "016": {
+      "name": "Suvilahti",
+      "total": 2053,
+      "votes": {
+        "SDP": 536,
+        "PS": 525,
+        "KOK": 280,
+        "KESK": 88,
+        "VIHR": 91,
+        "VAS": 81,
+        "RKP": 270,
+        "KD": 76,
+        "LIIK": 60,
+        "LIB": 5,
+        "KAL": 0,
+        "SKP": 1,
+        "KRIP": 3,
+        "VKK": 12,
+        "VL": 25
+      }
+    },
+    "017": {
+      "name": "Sundom",
+      "total": 1544,
+      "votes": {
+        "SDP": 186,
+        "PS": 125,
+        "KOK": 100,
+        "KESK": 18,
+        "VIHR": 34,
+        "VAS": 13,
+        "RKP": 963,
+        "KD": 70,
+        "LIIK": 16,
+        "LIB": 0,
+        "KAL": 0,
+        "SKP": 1,
+        "KRIP": 0,
+        "VKK": 3,
+        "VL": 15
+      }
+    },
+    "018": {
+      "name": "Tervajoki",
+      "total": 608,
+      "votes": {
+        "SDP": 69,
+        "PS": 266,
+        "KOK": 85,
+        "KESK": 140,
+        "VIHR": 6,
+        "VAS": 12,
+        "RKP": 6,
+        "KD": 8,
+        "LIIK": 5,
+        "LIB": 0,
+        "KAL": 0,
+        "SKP": 0,
+        "KRIP": 0,
+        "VKK": 0,
+        "VL": 11
+      }
+    },
+    "019": {
+      "name": "Kirkonkylä",
+      "total": 1036,
+      "votes": {
+        "SDP": 130,
+        "PS": 348,
+        "KOK": 154,
+        "KESK": 259,
+        "VIHR": 14,
+        "VAS": 27,
+        "RKP": 35,
+        "KD": 30,
+        "LIIK": 15,
+        "LIB": 1,
+        "KAL": 0,
+        "SKP": 0,
+        "KRIP": 1,
+        "VKK": 2,
+        "VL": 20
+      }
+    },
+    "020": {
+      "name": "Merikaarto",
+      "total": 728,
+      "votes": {
+        "SDP": 111,
+        "PS": 258,
+        "KOK": 106,
+        "KESK": 110,
+        "VIHR": 10,
+        "VAS": 39,
+        "RKP": 37,
+        "KD": 22,
+        "LIIK": 20,
+        "LIB": 1,
+        "KAL": 0,
+        "SKP": 1,
+        "KRIP": 3,
+        "VKK": 1,
+        "VL": 9
+      }
+    }
+  },
+  "unlistedDistricts": {
+    "002": "Kaupungintalo",
+    "003": "Vaasa-opisto",
+    "005": "Hietalahti"
+  },
+  "areas": {
+    "suuralue:Keskusta": ["001"],
+    "suuralue:Vöyrinkaupunki": ["004"],
+    "suuralue:Vaskiluoto": ["001"],
+    "suuralue:Palosaari": ["006"],
+    "suuralue:Gerby": ["008", "009", "010"],
+    "suuralue:Kotiranta": ["011"],
+    "suuralue:Huutoniemi": ["012", "013"],
+    "suuralue:Ristinummi": ["014", "015"],
+    "suuralue:Höstvesi": ["015"],
+    "suuralue:Suvilahti": ["016"],
+    "suuralue:Sundom": ["017"],
+    "suuralue:Vähäkyrö": ["018", "019", "020"]
+  }
+}

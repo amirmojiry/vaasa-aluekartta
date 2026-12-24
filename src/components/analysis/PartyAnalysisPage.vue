@@ -207,7 +207,7 @@ const results = computed<AreaPartyResult[]>(() => {
           votes: result[1],
           percent: result[2],
           coverage: dataset.coverage,
-          sourceUrl: dataset.sourceUrl,
+          sourceUrl: event?.sourceUrl ?? dataset.sourceUrl,
         },
       ]
     })
@@ -229,7 +229,7 @@ const excludedResults = computed<ExcludedAreaPartyResult[]>(() => {
           votes: result[1],
           percent: result[2],
           coverage: dataset.coverage,
-          sourceUrl: dataset.sourceUrl,
+          sourceUrl: event?.sourceUrl ?? dataset.sourceUrl,
           scope: localized(dataset.scope),
           note: localized(dataset.note),
         },

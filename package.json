@@ -22,11 +22,12 @@
     "paavo:check": "node scripts/validate-paavo-postal-data.mjs",
     "stats:check": "node scripts/validate-area-statistics.mjs",
     "income:check": "node scripts/validate-area-income.mjs",
+    "elections:check": "node scripts/validate-election-statistics.mjs",
     "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm run stats:check && npm run income:check && npm run pois:check && npm run paavo:check && npm run events:check && npm run events:locations:check && vitest run",
+    "test": "npm run stats:check && npm run income:check && npm run elections:check && npm run pois:check && npm run paavo:check && npm run events:check && npm run events:locations:check && vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "performance:check": "node scripts/audit-performance.mjs"
