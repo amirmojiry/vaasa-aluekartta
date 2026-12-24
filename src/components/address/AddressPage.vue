@@ -13,7 +13,7 @@ import type {
   ElectionStatisticsDatabase,
   ResolvedElectionDataset,
 } from '@/domain/elections'
-import type { PostalCodeArea, PostalCodeCollection } from '@/domain/postal'
+import { LIVING_METRICS, type PostalCodeArea, type PostalCodeCollection } from '@/domain/postal'
 import type { CompactAreaStatisticRecord } from '@/domain/statistics'
 import { localeForLanguage, localizeAreaName, useI18n } from '@/i18n'
 import {
@@ -47,6 +47,8 @@ import { findPostalCodeForPoint } from '@/services/postalGeometry'
 const { buildUrl, language } = useI18n()
 const address = readAddressSearchParams()
 const text = computed(() => ADDRESS_MESSAGES[language.value])
+// Nominatim appends region and country to every label; the first parts are enough for a heading.
+const heading = address?.displayName.split(', ').slice(0, 4).join(', ')
 
 const loading = ref(Boolean(address))
 const partialFailure = ref(false)
@@ -95,8 +97,13 @@ const distance = (metres: number) =>
     ? text.value.metres(number(Math.round(metres / 10) * 10))
     : text.value.kilometres(number(metres / 1000, 1))
 
-const format = (metric: InsightMetric, value: number) =>
-  metric === 'income' ? money(value) : metric === 'population' ? number(value) : percent(value)
+const format = (metric: InsightMetric, value: number) => {
+  if (metric === 'income') return money(value)
+  if (metric === 'population') return number(value)
+  if (metric === 'mean_age') return text.value.years(number(value))
+  if (metric === 'dwelling_size') return text.value.squareMetres(number(value))
+  return percent(value)
+}
 
 const majorName = computed(() =>
   major.value ? localizeAreaName(major.value.names, major.value.name, language.value) : '',
@@ -159,6 +166,20 @@ const postalIndicators = computed<Indicator[]>(() => {
   )
 })
 
+const livingIndicators = computed<Indicator[]>(() => {
+  const own = postal.value
+  if (!own) return []
+  const peers = cityPostals.value.filter((area) => (area.population ?? 0) >= MIN_POSTAL_POPULATION)
+  return LIVING_METRICS.flatMap((metric) => {
+    const values = peers.flatMap((area) => {
+      const value = area.living[metric]
+      return value === null ? [] : [{ id: area.code, value }]
+    })
+    const comparison = compareAmong(values, own.code)
+    return comparison ? [{ metric, comparison, href: '' }] : []
+  })
+})
+
 const languageIndicators = computed<Array<Indicator & { city: number }>>(() => {
   const data = statistics.value
   const own = minor.value
@@ -202,6 +223,8 @@ const highlights = computed(() => {
   }
   for (const indicator of postalIndicators.value)
     add(indicator, 'postal', postal.value?.statisticsYear ?? 0)
+  for (const indicator of livingIndicators.value)
+    add({ ...indicator, href: '#homes' }, 'postal', postal.value?.statisticsYear ?? 0)
   for (const indicator of languageIndicators.value) add(indicator, 'minor', 2015)
 
   const grocery = places.value.find((place) => place.kind === 'grocery')
@@ -377,7 +400,7 @@ onBeforeUnmount(() => {
           <LanguageSwitcher />
         </div>
         <p class="eyebrow">{{ text.eyebrow }}</p>
-        <h1 dir="auto">{{ address?.displayName ?? text.invalid }}</h1>
+        <h1 dir="auto">{{ heading ?? text.invalid }}</h1>
         <nav v-if="areaLinks.length" class="address-page__areas" :aria-label="text.belongsTo">
           <a v-for="link in areaLinks" :key="link.label" :href="link.href">
             <small>{{ link.label }}</small>
@@ -456,6 +479,22 @@ onBeforeUnmount(() => {
                 Statistics Finland · Paavo
               </a>
             </p>
+          </section>
+
+          <section v-if="livingIndicators.length" id="homes" class="address-card">
+            <h2>
+              {{ text.homes }} <small>Paavo {{ year(postal!.releaseYear!) }}</small>
+            </h2>
+            <dl class="address-stats">
+              <div v-for="item in livingIndicators" :key="item.metric">
+                <dt>{{ text.metrics[item.metric] }}</dt>
+                <dd>
+                  <strong>{{ format(item.metric, item.comparison.value) }}</strong>
+                  <span>{{ text.rankOf(item.comparison.rank, item.comparison.total) }}</span>
+                  <span>{{ text.median }}: {{ format(item.metric, item.comparison.median) }}</span>
+                </dd>
+              </div>
+            </dl>
           </section>
 
           <section v-if="languageIndicators.length" class="address-card">

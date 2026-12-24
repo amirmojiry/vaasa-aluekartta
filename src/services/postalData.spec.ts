@@ -30,6 +30,7 @@ function area(code: string, population: number, employedShare: number): PostalCo
     employedShare,
     unemployedShare: 0,
     studentShare: 0,
+    living: {} as PostalCodeArea['living'],
     geometry,
   }
 }

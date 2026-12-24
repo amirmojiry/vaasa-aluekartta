@@ -1,7 +1,9 @@
+import type { LivingMetric } from '@/domain/postal'
 import type { AppLanguage } from '@/i18n'
 import type { PlaceKind, Standing } from '@/services/addressInsights'
 
 export type InsightMetric =
+  | LivingMetric
   | 'income'
   | 'students'
   | 'unemployed'
@@ -28,6 +30,9 @@ export interface AddressMessages {
   daily: string
   dailyNote: string
   residents: string
+  homes: string
+  years: (value: string) => string
+  squareMetres: (value: string) => string
   residentsNote: (total: number) => string
   languages: string
   elections: string
@@ -74,6 +79,9 @@ const en: AddressMessages = {
   residents: 'Who lives in this postal code',
   residentsNote: (total) =>
     `Ranked among ${total} Vaasa postal codes with at least 150 residents. Shares are of all residents.`,
+  homes: 'Homes and neighbours',
+  years: (value) => `${value} years`,
+  squareMetres: (value) => `${value} m²`,
   languages: 'Mother tongue in this area',
   elections: 'How this district voted',
   map: 'Address and nearest places',
@@ -105,6 +113,14 @@ const en: AddressMessages = {
     airport: 'Airport',
   },
   metrics: {
+    mean_age: 'Average age',
+    children_share: 'Children aged 0–12',
+    seniors_share: 'Residents 65 or older',
+    family_household_share: 'Households with children',
+    single_household_share: 'One-person households',
+    rented_share: 'Rented homes',
+    dwelling_size: 'Average home size',
+    flat_share: 'Homes in blocks of flats',
     income: 'Average annual income',
     students: 'Students',
     unemployed: 'Unemployed',
@@ -115,6 +131,54 @@ const en: AddressMessages = {
     'language-other': 'Other languages',
   },
   claims: {
+    mean_age: {
+      highest: 'Oldest residents on average',
+      lowest: 'Youngest residents on average',
+      'near-highest': 'Among the older neighbourhoods',
+      'near-lowest': 'Among the younger neighbourhoods',
+    },
+    children_share: {
+      highest: 'The most children',
+      lowest: 'The fewest children',
+      'near-highest': 'Lots of children',
+      'near-lowest': 'Very few children',
+    },
+    seniors_share: {
+      highest: 'The largest share of older people',
+      lowest: 'The smallest share of older people',
+      'near-highest': 'Many older residents',
+      'near-lowest': 'Few older residents',
+    },
+    family_household_share: {
+      highest: 'The most families with children',
+      lowest: 'The fewest families with children',
+      'near-highest': 'A family neighbourhood',
+      'near-lowest': 'Few families with children',
+    },
+    single_household_share: {
+      highest: 'The most people living alone',
+      lowest: 'The fewest people living alone',
+      'near-highest': 'Many people live alone',
+      'near-lowest': 'Few people live alone',
+    },
+    rented_share: {
+      highest: 'The most rented homes',
+      lowest: 'The fewest rented homes',
+      'near-highest': 'Mostly a renting area',
+      'near-lowest': 'Mostly owner-occupied',
+    },
+    dwelling_size: {
+      highest: 'The largest homes',
+      lowest: 'The smallest homes',
+      'near-highest': 'Roomy homes',
+      'near-lowest': 'Compact homes',
+    },
+    flat_share: {
+      highest: 'The most apartment-block living',
+      lowest: 'The fewest apartment blocks',
+      'near-highest': 'Mostly apartment blocks',
+      'near-lowest': 'Mostly houses rather than apartment blocks',
+    },
     income: {
       highest: 'Highest average income',
       lowest: 'Lowest average income',
@@ -198,6 +262,9 @@ const fi: AddressMessages = {
   residents: 'Keitä postinumeroalueella asuu',
   residentsNote: (total) =>
     `Sijoitus ${total} vähintään 150 asukkaan Vaasan postinumeroalueen joukossa. Osuudet ovat kaikista asukkaista.`,
+  homes: 'Asunnot ja naapurit',
+  years: (value) => `${value} vuotta`,
+  squareMetres: (value) => `${value} m²`,
   languages: 'Äidinkieli alueella',
   elections: 'Näin alue äänesti',
   map: 'Osoite ja lähimmät kohteet',
@@ -229,6 +296,14 @@ const fi: AddressMessages = {
     airport: 'Lentoasema',
   },
   metrics: {
+    mean_age: 'Keski-ikä',
+    children_share: '0–12-vuotiaat lapset',
+    seniors_share: '65 vuotta täyttäneet',
+    family_household_share: 'Lapsitaloudet',
+    single_household_share: 'Yhden hengen taloudet',
+    rented_share: 'Vuokra-asunnot',
+    dwelling_size: 'Asuntojen keskikoko',
+    flat_share: 'Kerrostaloasunnot',
     income: 'Keskimääräiset vuositulot',
     students: 'Opiskelijat',
     unemployed: 'Työttömät',
@@ -239,6 +314,54 @@ const fi: AddressMessages = {
     'language-other': 'Muut kielet',
   },
   claims: {
+    mean_age: {
+      highest: 'Korkein keski-ikä',
+      lowest: 'Matalin keski-ikä',
+      'near-highest': 'Iäkkäimpien alueiden joukossa',
+      'near-lowest': 'Nuorimpien alueiden joukossa',
+    },
+    children_share: {
+      highest: 'Eniten lapsia',
+      lowest: 'Vähiten lapsia',
+      'near-highest': 'Paljon lapsia',
+      'near-lowest': 'Hyvin vähän lapsia',
+    },
+    seniors_share: {
+      highest: 'Suurin ikäihmisten osuus',
+      lowest: 'Pienin ikäihmisten osuus',
+      'near-highest': 'Paljon ikäihmisiä',
+      'near-lowest': 'Vähän ikäihmisiä',
+    },
+    family_household_share: {
+      highest: 'Eniten lapsiperheitä',
+      lowest: 'Vähiten lapsiperheitä',
+      'near-highest': 'Lapsiperheiden alue',
+      'near-lowest': 'Vähän lapsiperheitä',
+    },
+    single_household_share: {
+      highest: 'Eniten yksin asuvia',
+      lowest: 'Vähiten yksin asuvia',
+      'near-highest': 'Moni asuu yksin',
+      'near-lowest': 'Harva asuu yksin',
+    },
+    rented_share: {
+      highest: 'Eniten vuokra-asumista',
+      lowest: 'Vähiten vuokra-asumista',
+      'near-highest': 'Vuokravaltainen alue',
+      'near-lowest': 'Omistusasuminen on yleistä',
+    },
+    dwelling_size: {
+      highest: 'Suurimmat asunnot',
+      lowest: 'Pienimmät asunnot',
+      'near-highest': 'Tilavat asunnot',
+      'near-lowest': 'Pienet asunnot',
+    },
+    flat_share: {
+      highest: 'Kerrostalovaltaisin',
+      lowest: 'Vähiten kerrostaloja',
+      'near-highest': 'Pääosin kerrostaloja',
+      'near-lowest': 'Enemmän pientaloja kuin kerrostaloja',
+    },
     income: {
       highest: 'Korkeimmat keskitulot',
       lowest: 'Matalimmat keskitulot',
@@ -321,6 +444,9 @@ const fa: AddressMessages = {
   residents: 'چه کسانی در این کد پستی زندگی می‌کنند',
   residentsNote: (total) =>
     `رتبه‌ها میان ${total.toLocaleString('fa-IR')} کد پستی واسا با دست‌کم ۱۵۰ ساکن است. درصدها نسبت به کل ساکنان‌اند.`,
+  homes: 'خانه‌ها و همسایه‌ها',
+  years: (value) => `${value} سال`,
+  squareMetres: (value) => `${value} متر مربع`,
   languages: 'زبان مادری در این منطقه',
   elections: 'رأی این حوزه',
   map: 'آدرس و نزدیک‌ترین مکان‌ها',
@@ -353,6 +479,14 @@ const fa: AddressMessages = {
     airport: 'فرودگاه',
   },
   metrics: {
+    mean_age: 'میانگین سن',
+    children_share: 'کودکان ۰ تا ۱۲ سال',
+    seniors_share: 'ساکنان ۶۵ سال به بالا',
+    family_household_share: 'خانوارهای دارای فرزند',
+    single_household_share: 'خانوارهای تک‌نفره',
+    rented_share: 'خانه‌های اجاره‌ای',
+    dwelling_size: 'میانگین متراژ خانه',
+    flat_share: 'واحدهای آپارتمانی',
     income: 'میانگین درآمد سالانه',
     students: 'دانشجو و دانش‌آموز',
     unemployed: 'بیکار',
@@ -363,6 +497,54 @@ const fa: AddressMessages = {
     'language-other': 'زبان‌های دیگر',
   },
   claims: {
+    mean_age: {
+      highest: 'مسن‌ترین ساکنان',
+      lowest: 'جوان‌ترین ساکنان',
+      'near-highest': 'جزو محله‌های مسن‌تر',
+      'near-lowest': 'جزو محله‌های جوان‌تر',
+    },
+    children_share: {
+      highest: 'بیشترین کودک',
+      lowest: 'کمترین کودک',
+      'near-highest': 'پر از کودک',
+      'near-lowest': 'کودک بسیار کم',
+    },
+    seniors_share: {
+      highest: 'بیشترین سهم سالمندان',
+      lowest: 'کمترین سهم سالمندان',
+      'near-highest': 'سالمند زیاد',
+      'near-lowest': 'سالمند کم',
+    },
+    family_household_share: {
+      highest: 'بیشترین خانوادهٔ فرزنددار',
+      lowest: 'کمترین خانوادهٔ فرزنددار',
+      'near-highest': 'محله‌ای خانوادگی',
+      'near-lowest': 'خانوادهٔ فرزنددار کم',
+    },
+    single_household_share: {
+      highest: 'بیشترین تک‌نشینی',
+      lowest: 'کمترین تک‌نشینی',
+      'near-highest': 'خیلی‌ها تنها زندگی می‌کنند',
+      'near-lowest': 'کمتر کسی تنها زندگی می‌کند',
+    },
+    rented_share: {
+      highest: 'بیشترین اجاره‌نشینی',
+      lowest: 'کمترین اجاره‌نشینی',
+      'near-highest': 'بیشتر اجاره‌نشین',
+      'near-lowest': 'بیشتر صاحب‌خانه',
+    },
+    dwelling_size: {
+      highest: 'بزرگ‌ترین خانه‌ها',
+      lowest: 'کوچک‌ترین خانه‌ها',
+      'near-highest': 'خانه‌های جادار',
+      'near-lowest': 'خانه‌های کوچک',
+    },
+    flat_share: {
+      highest: 'آپارتمانی‌ترین محله',
+      lowest: 'کمترین آپارتمان',
+      'near-highest': 'بیشتر آپارتمان',
+      'near-lowest': 'بیشتر خانهٔ ویلایی تا آپارتمان',
+    },
     income: {
       highest: 'بالاترین میانگین درآمد',
       lowest: 'پایین‌ترین میانگین درآمد',

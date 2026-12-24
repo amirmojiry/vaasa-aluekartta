@@ -22,6 +22,7 @@ const postal: PostalCodeArea = {
   employedShare: 50,
   unemployedShare: 5,
   studentShare: 10,
+  living: {} as PostalCodeArea['living'],
   geometry: {
     type: 'Polygon',
     coordinates: [

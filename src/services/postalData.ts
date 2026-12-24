@@ -1,3 +1,4 @@
+import { LIVING_METRICS, type LivingMetric } from '@/domain/postal'
 import type {
   PostalCodeArea,
   PostalCodeCollection,
@@ -10,7 +11,7 @@ import type {
 const POSTAL_DATA_URL = `${import.meta.env.BASE_URL}data/paavo-postal-areas.geojson`
 const POSTAL_HISTORY_URL = `${import.meta.env.BASE_URL}data/paavo-postal-history.json`
 
-interface PostalSnapshotProperties {
+interface PostalSnapshotProperties extends Partial<Record<LivingMetric, number | null>> {
   code: string
   name_fi: string
   name_sv: string
@@ -83,6 +84,9 @@ function featureToArea(feature: PostalSnapshotFeature, releaseYear: number): Pos
     employedShare: feature.properties.employed_share,
     unemployedShare: feature.properties.unemployed_share,
     studentShare: feature.properties.student_share,
+    living: Object.fromEntries(
+      LIVING_METRICS.map((metric) => [metric, feature.properties[metric] ?? null]),
+    ) as PostalCodeArea['living'],
     geometry: feature.geometry,
   }
 }

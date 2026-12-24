@@ -1,6 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
+import { livingMetrics } from './lib/paavo-living.mjs'
+
 const WFS_URL = 'https://geo.stat.fi/geoserver/postialue/wfs'
 const MAJOR_BOUNDARIES = resolve('public/data/vaasa-suuralueet.geojson')
 const CURRENT_OUTPUT = resolve('public/data/paavo-postal-areas.geojson')
@@ -279,6 +281,7 @@ async function main() {
                 name_sv: String(feature.properties?.namn ?? feature.properties?.nimi ?? code),
                 statistics_year: statisticsYear,
                 ...normalizedMetrics(feature.properties ?? {}),
+                ...livingMetrics(feature.properties ?? {}),
               },
               geometry: feature.geometry,
             },
