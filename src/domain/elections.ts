@@ -7,6 +7,7 @@ export interface CompactElectionEvent {
   id: string
   year: number
   type: ElectionType
+  sourceUrl?: string
   parties: CompactPartyResult[]
 }
 
@@ -42,6 +43,7 @@ export interface ElectionEvent {
   id: string
   year: number
   type: ElectionType
+  sourceUrl?: string
   parties: PartyResult[]
 }
 

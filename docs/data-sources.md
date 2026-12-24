@@ -82,3 +82,29 @@ On the main map, an address inside Vaasa links directly to its matching minor-ar
 
 - Nominatim usage policy: https://operations.osmfoundation.org/policies/nominatim/
 - Nominatim Search API: https://nominatim.org/release-docs/latest/api/Search/
+
+## 2023 parliamentary election results
+
+- Publisher: Ministry of Justice, Finland (`tulospalvelu.vaalit.fi`)
+- Index of Vaasa voting districts: https://tulospalvelu.vaalit.fi/EKV-2023/fi/lasktila905.html
+- City result: https://tulospalvelu.vaalit.fi/EKV-2023/fi/kutulos_905.html
+- Election date: 2023-04-02; retrieved 2026-12-24
+
+The district figures used by the application are recorded in `scripts/data/parliamentary-2023-districts.json`. Area results are sums of whole voting districts; percentages are recalculated from valid votes. `npm run elections:check` verifies every district total, the city total, and every area aggregate.
+
+| Major area     | Voting districts | Coverage                                                         |
+| -------------- | ---------------- | ---------------------------------------------------------------- |
+| Keskusta       | 001              | associated: northern centre and Vaskiluoto only                  |
+| Vöyrinkaupunki | 004              | exact                                                            |
+| Vaskiluoto     | 001              | associated: shared with the northern centre                      |
+| Palosaari      | 006              | partial: excludes Vikinga (007)                                  |
+| Gerby          | 008, 009, 010    | exact                                                            |
+| Kotiranta      | 011              | exact                                                            |
+| Huutoniemi     | 012, 013         | exact, by elimination: other districts belong to the other areas |
+| Ristinummi     | 014, 015         | partial: also includes Höstvesi                                  |
+| Höstvesi       | 015              | associated: most voters live in Ristinummi                       |
+| Suvilahti      | 016              | exact                                                            |
+| Sundom         | 017              | exact                                                            |
+| Vähäkyrö       | 018, 019, 020    | exact                                                            |
+
+Keskusta and Palosaari keep the same single-district scope as their other elections so that their time series stay comparable. Districts 002, 003, and 005 are not shown separately; they are included in the city result. The district-to-area relationships follow the Finnish Wikipedia articles on Vaasa's major areas.

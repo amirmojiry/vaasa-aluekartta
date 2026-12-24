@@ -254,7 +254,19 @@ onBeforeUnmount(() => {
                 v-for="(party, partyIndex) in sortedParties(event)"
                 :key="`${event.id}-${party.party}`"
               >
-                <td>{{ partyIndex === 0 ? eventLabel(event) : '' }}</td>
+                <td>
+                  <template v-if="partyIndex === 0">
+                    <a
+                      v-if="event.sourceUrl"
+                      :href="event.sourceUrl"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {{ eventLabel(event) }}
+                    </a>
+                    <template v-else>{{ eventLabel(event) }}</template>
+                  </template>
+                </td>
                 <td>
                   <strong>{{ party.party }}</strong> · {{ partyName(party.party) }}
                 </td>
