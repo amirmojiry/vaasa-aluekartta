@@ -12,10 +12,25 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: List archives
+      - name: Columns and terms
         run: |
           B=http://www.nic.funet.fi/index/geodata/dvv/osoitteet
-          for d in 2022 2025 2018 2020; do
-            echo "=== $d"
-            curl -sS -L -m 60 "$B/$d/" | grep -oE 'href="[^"?/][^"]*">.*[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9:]+ +[0-9.]+[KMG]?' | sed -E 's/">.*<\/a>//' || true
+          curl -sS -m 60 "$B/2022/Readme_Addresses_of_buildings_12.8.2022.txt" | sed 's/^/RESULT readme: /'; echo
+          curl -sS -m 60 "$B/2025/rakennukset_readme.txt" | iconv -f latin1 -t utf-8 | sed 's/^/RESULT readme: /'; echo
+          for f in 2022/osoiteet_2022.dbf 2025/osoiteet_2025.dbf; do
+            curl -sS -m 60 -r 0-4000 -o head.bin "$B/$f"
+            python3 - "$f" <<'PY'
+          import struct, sys
+          d = open('head.bin', 'rb').read()
+          count, header, length = struct.unpack('<IHH', d[4:12])
+          fields = []
+          i = 32
+          while d[i] != 13:
+              fields.append((d[i:i+11].split(b'\0')[0].decode(), d[i+16]))
+              i += 32
+          print('RESULT', sys.argv[1], count, header, length, fields)
+          for n in range(3):
+              row = d[header + n * length: header + (n + 1) * length]
+              print('RESULT row', row)
+          PY
           done
