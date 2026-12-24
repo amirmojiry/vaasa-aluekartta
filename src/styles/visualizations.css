@@ -619,3 +619,8 @@ textarea {
     min-height: 11rem;
   }
 }
+
+.site-footer a {
+  margin-inline-start: 0.75rem;
+  color: inherit;
+}

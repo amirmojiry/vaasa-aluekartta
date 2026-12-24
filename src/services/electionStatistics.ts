@@ -79,7 +79,7 @@ const PARTY_WIKIPEDIA: Record<string, PartyWikipediaLinks> = {
 }
 
 export async function fetchElectionStatisticsDatabase(): Promise<ElectionStatisticsDatabase> {
-  databasePromise ??= fetch(ELECTION_STATISTICS_URL, { cache: 'force-cache' }).then(
+  databasePromise ??= fetch(ELECTION_STATISTICS_URL, { cache: 'no-cache' }).then(
     async (response) => {
       if (!response.ok) throw new Error(`Election statistics returned HTTP ${response.status}`)
       const data = (await response.json()) as ElectionStatisticsDatabase

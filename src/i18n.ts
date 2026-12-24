@@ -114,6 +114,7 @@ const messages = {
     partyProfileUnavailable: 'No documented profile is available for this party yet.',
     partyProfileSources: 'Official sources',
     designedBy: 'Design: Amir Mojiri',
+    siteVersion: 'Version',
   },
   fi: {
     appName: 'Vaasan aluekartta',
@@ -224,6 +225,7 @@ const messages = {
     partyProfileUnavailable: 'Tälle puolueelle ei ole vielä dokumentoitua profiilia.',
     partyProfileSources: 'Viralliset lähteet',
     designedBy: 'Suunnittelu: Amir Mojiri',
+    siteVersion: 'Versio',
   },
   fa: {
     appName: 'نقشه مناطق واسا',
@@ -334,6 +336,7 @@ const messages = {
     partyProfileUnavailable: 'هنوز پروفایل مستندی برای این حزب ثبت نشده است.',
     partyProfileSources: 'منابع رسمی',
     designedBy: 'طراحی: امیر مجیری',
+    siteVersion: 'نسخه',
   },
 } as const
 

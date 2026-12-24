@@ -401,3 +401,7 @@ OpenStreetMap tiles and OSM-derived boundary/POI data require OpenStreetMap attr
 Other statistical, election, income, and profile datasets retain their own source metadata inside the repository and user interface. Consult the source links shown in the application before reusing a specific dataset outside this project.
 
 No repository-wide software licence is asserted by this README; third-party data and content retain their respective licences and attribution requirements.
+
+## Versioning
+
+The site footer shows the `version` from `package.json`. Bump it with `npm version <patch|minor|major> --no-git-tag-version` in each pull request that changes the published site or its data. The deploy workflow then creates the matching `v<version>` GitHub release.

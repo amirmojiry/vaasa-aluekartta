@@ -21,7 +21,7 @@ export interface PartyProfileDatabase {
 let databasePromise: Promise<PartyProfileDatabase> | null = null
 
 export async function fetchPartyProfileDatabase(): Promise<PartyProfileDatabase> {
-  databasePromise ??= fetch(PARTY_PROFILES_URL, { cache: 'force-cache' }).then(async (response) => {
+  databasePromise ??= fetch(PARTY_PROFILES_URL, { cache: 'no-cache' }).then(async (response) => {
     if (!response.ok) throw new Error(`Party profiles returned HTTP ${response.status}`)
     const data = (await response.json()) as PartyProfileDatabase
     if (data.schemaVersion !== 1 || !data.profiles) {

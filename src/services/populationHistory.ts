@@ -15,7 +15,7 @@ function decodeObservations(values: [number, number][]): PopulationObservation[]
 }
 
 export async function fetchMajorAreaPopulationHistoryDatabase(): Promise<MajorAreaPopulationHistoryDatabase> {
-  databasePromise ??= fetch(POPULATION_HISTORY_URL, { cache: 'force-cache' }).then(
+  databasePromise ??= fetch(POPULATION_HISTORY_URL, { cache: 'no-cache' }).then(
     async (response) => {
       if (!response.ok) throw new Error(`Population history returned HTTP ${response.status}`)
       const data = (await response.json()) as MajorAreaPopulationHistoryDatabase
