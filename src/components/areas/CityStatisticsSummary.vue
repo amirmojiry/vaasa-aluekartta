@@ -67,7 +67,7 @@ function metricHref(metric: string): string {
 }
 
 function partyHref(code: string): string {
-  return buildUrl({ party: code })
+  return buildUrl({ party: code, city: '905' })
 }
 
 function formatPercent(value: number): string {

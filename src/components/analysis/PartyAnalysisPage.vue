@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import MunicipalityPicker from '@/components/nation/MunicipalityPicker.vue'
+import PartyFigures from '@/components/nation/PartyFigures.vue'
 import PartyLogo from '@/components/ui/PartyLogo.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 
@@ -7,16 +9,21 @@ import { AREAS } from '@/config/areas'
 import type { AreaLevel, LocalizedAreaNames, LocalizedText } from '@/domain/areas'
 import type { ElectionStatisticsDatabase, ElectionType } from '@/domain/elections'
 import { localeForLanguage, localizeAreaName, localizeText, useI18n } from '@/i18n'
+import { NATION_MESSAGES } from '@/nationI18n'
 import { fetchPienalueBoundaries } from '@/services/boundaryData'
 import {
   fetchElectionStatisticsDatabase,
   partyColor,
   partyWikipediaLinks,
 } from '@/services/electionStatistics'
+import { cityFromUrl } from '@/services/pageCity'
 import { fetchPartyProfile, type PartyProfile } from '@/services/partyProfiles'
 
 const props = defineProps<{ partyCode: string }>()
 const { buildUrl, language, t } = useI18n()
+/** The municipality the reader came from; without one the whole country is shown. */
+const city = cityFromUrl()
+const inVaasa = city === '905'
 const requestedLevel = new URLSearchParams(window.location.search).get('level')
 const level = ref<AreaLevel>(requestedLevel === 'pienalue' ? 'pienalue' : 'suuralue')
 const database = ref<ElectionStatisticsDatabase | null>(null)
@@ -48,7 +55,6 @@ const labels = {
       'Ranking and bars use only election datasets whose voting-district scope exactly matches the statistical area. Approximate observations are still shown on the map and in the detailed table.',
     excludedTitle:
       'These observations are not exact because the voting-district boundary differs from the statistical area. They are shown on the map and in the table, but excluded from ranking and the comparison bars:',
-    back: 'Back to Vaasa map',
     dedicated: 'Dedicated page',
     wikipedia: 'Wikipedia',
   },
@@ -71,7 +77,6 @@ const labels = {
       'Sijoitus ja pylväät käyttävät vain vaaliaineistoja, joiden äänestysalue vastaa täsmälleen tilastoaluetta. Epätarkat havainnot näytetään silti kartalla ja tarkassa taulukossa.',
     excludedTitle:
       'Nämä havainnot eivät ole tarkkoja, koska äänestysalueen raja poikkeaa tilastoalueesta. Ne näytetään kartalla ja taulukossa, mutta jätetään sijoituksen ja vertailupylväiden ulkopuolelle:',
-    back: 'Takaisin Vaasan kartalle',
     dedicated: 'Oma sivu',
     wikipedia: 'Wikipedia',
   },
@@ -92,7 +97,6 @@ const labels = {
       'رتبه‌بندی و نمودار میله‌ای فقط از داده‌هایی استفاده می‌کنند که محدوده حوزه رأی‌گیری دقیقاً با منطقه آماری منطبق باشد. داده‌های تقریبی همچنان روی نقشه و در جدول جزئیات نمایش داده می‌شوند.',
     excludedTitle:
       'داده‌های این مناطق به دلیل تفاوت مرز حوزه رأی‌گیری با منطقه آماری دقیق نیستند. این ارقام روی نقشه و در جدول نمایش داده می‌شوند، اما در رتبه‌بندی و نمودار مقایسه‌ای لحاظ نمی‌شوند:',
-    back: 'بازگشت به نقشه واسا',
     dedicated: 'صفحه اختصاصی',
     wikipedia: 'ویکی‌پدیا',
   },
@@ -287,23 +291,20 @@ function ensureSelectedEvent(): void {
 
 onMounted(async () => {
   try {
-    const [electionDatabase, minorBoundaries] = await Promise.all([
-      fetchElectionStatisticsDatabase(),
-      fetchPienalueBoundaries(AREAS),
-    ])
-    database.value = electionDatabase
-    minorAreaRelationIds.value = new Map(
-      minorBoundaries.map((boundary) => [boundary.name, boundary.relationId]),
-    )
-    minorAreaNames.value = new Map(
-      minorBoundaries.map((boundary) => [boundary.name, boundary.names]),
-    )
+    database.value = await fetchElectionStatisticsDatabase()
     ensureSelectedEvent()
   } catch {
     failed.value = true
   } finally {
     loading.value = false
   }
+  if (!inVaasa) return
+  // Area links and names; the figures are readable without them.
+  const minorBoundaries = await fetchPienalueBoundaries(AREAS).catch(() => [])
+  minorAreaRelationIds.value = new Map(
+    minorBoundaries.map((boundary) => [boundary.name, boundary.relationId]),
+  )
+  minorAreaNames.value = new Map(minorBoundaries.map((boundary) => [boundary.name, boundary.names]))
 })
 
 async function loadProfile(): Promise<void> {
@@ -330,10 +331,8 @@ void loadProfile()
   <main class="party-page">
     <header class="party-page__hero">
       <div class="party-page__intro">
-        <a class="party-page__back" :href="buildUrl({ view: 'map' })">← {{ text.back }}</a>
         <p>{{ props.partyCode }}</p>
         <h1><PartyLogo :code="partyCode" />{{ partyName }}</h1>
-        <p>{{ text.title }}. {{ text.intro }}</p>
       </div>
     </header>
 
@@ -358,7 +357,13 @@ void loadProfile()
         <p v-else class="party-profile-box__status">{{ t('partyProfileUnavailable') }}</p>
       </section>
 
-      <div class="party-controls">
+      <MunicipalityPicker :city="city" :page="{ party: partyCode }" />
+      <a v-if="city" :href="buildUrl({ party: partyCode })">
+        {{ NATION_MESSAGES[language].wholeCountry }}
+      </a>
+      <PartyFigures :party="partyCode" :city="city" />
+
+      <div v-if="inVaasa" class="party-controls">
         <div class="analysis-level-toggle" :aria-label="t('boundaryLevel')">
           <button
             type="button"
@@ -387,95 +392,49 @@ void loadProfile()
         </label>
       </div>
 
-      <p v-if="loading" class="party-state">{{ t('loading') }}</p>
-      <p v-else-if="failed || !party" class="party-state">
-        {{ t('electionStatisticsUnavailable') }}
-      </p>
+      <template v-if="inVaasa">
+        <p>{{ text.title }}. {{ text.intro }}</p>
+        <p v-if="loading" class="party-state">{{ t('loading') }}</p>
+        <p v-else-if="failed || !party" class="party-state">
+          {{ t('electionStatisticsUnavailable') }}
+        </p>
 
-      <template v-else>
-        <p class="party-comparison-note">{{ text.comparisonNote }}</p>
+        <template v-else>
+          <p class="party-comparison-note">{{ text.comparisonNote }}</p>
 
-        <div
-          v-if="excludedResults.length"
-          class="party-comparison-note party-comparison-note--excluded"
-        >
-          <strong>{{ text.excludedTitle }}</strong>
-          <ul>
-            <li v-for="item in excludedResults" :key="`excluded-${item.name}`">
-              <a v-if="areaHref(item.name)" :href="areaHref(item.name) ?? undefined">{{
-                displayAreaName(item.name)
-              }}</a>
-              <span v-else>{{ displayAreaName(item.name) }}</span>
-              <span> · {{ item.scope }}</span>
-              <span v-if="item.note"> — {{ item.note }}</span>
-              <a :href="item.sourceUrl" target="_blank" rel="noreferrer">{{ text.source }}</a>
-            </li>
-          </ul>
-        </div>
-
-        <ThematicMap
-          :level="level"
-          :items="mapItems"
-          :color="partyColor(partyCode)"
-          :format-value="formatPercent"
-        />
-        <p v-if="mapItems.length === 0" class="party-state">{{ text.noData }}</p>
-
-        <section v-else class="party-card">
-          <h2>{{ text.barChart }}</h2>
-          <div class="party-bars-analysis">
-            <div v-for="(item, index) in results" :key="item.name" class="party-analysis-row">
-              <div class="party-analysis-row__label">
-                <span>
-                  <strong>{{ numberFormatter.format(index + 1) }}.</strong>
-                  <a
-                    v-if="areaHref(item.name)"
-                    class="party-area-link"
-                    :href="areaHref(item.name) ?? undefined"
-                  >
-                    {{ displayAreaName(item.name) }}
-                  </a>
-                  <span v-else>{{ displayAreaName(item.name) }}</span>
-                </span>
-                <strong>
-                  {{ formatPercent(item.percent) }} · {{ numberFormatter.format(item.votes) }}
-                  {{ t('votes') }}
-                </strong>
-              </div>
-              <div class="party-analysis-row__track" aria-hidden="true">
-                <span
-                  :style="{
-                    width: `${(item.percent / maxPercent) * 100}%`,
-                    backgroundColor: partyColor(partyCode),
-                  }"
-                />
-              </div>
-            </div>
+          <div
+            v-if="excludedResults.length"
+            class="party-comparison-note party-comparison-note--excluded"
+          >
+            <strong>{{ text.excludedTitle }}</strong>
+            <ul>
+              <li v-for="item in excludedResults" :key="`excluded-${item.name}`">
+                <a v-if="areaHref(item.name)" :href="areaHref(item.name) ?? undefined">{{
+                  displayAreaName(item.name)
+                }}</a>
+                <span v-else>{{ displayAreaName(item.name) }}</span>
+                <span> · {{ item.scope }}</span>
+                <span v-if="item.note"> — {{ item.note }}</span>
+                <a :href="item.sourceUrl" target="_blank" rel="noreferrer">{{ text.source }}</a>
+              </li>
+            </ul>
           </div>
-        </section>
 
-        <details v-if="tableResults.length" class="party-card party-details">
-          <summary>{{ text.table }}</summary>
-          <div class="party-table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>{{ text.rank }}</th>
-                  <th>{{ text.area }}</th>
-                  <th>{{ text.share }}</th>
-                  <th>{{ text.votes }}</th>
-                  <th>{{ text.coverage }}</th>
-                  <th>{{ text.source }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="item in tableResults"
-                  :key="`table-${item.name}`"
-                  :class="{ 'party-table-row--approximate': item.approximate }"
-                >
-                  <td>{{ item.rank === null ? '—' : numberFormatter.format(item.rank) }}</td>
-                  <td>
+          <ThematicMap
+            :level="level"
+            :items="mapItems"
+            :color="partyColor(partyCode)"
+            :format-value="formatPercent"
+          />
+          <p v-if="mapItems.length === 0" class="party-state">{{ text.noData }}</p>
+
+          <section v-else class="party-card">
+            <h2>{{ text.barChart }}</h2>
+            <div class="party-bars-analysis">
+              <div v-for="(item, index) in results" :key="item.name" class="party-analysis-row">
+                <div class="party-analysis-row__label">
+                  <span>
+                    <strong>{{ numberFormatter.format(index + 1) }}.</strong>
                     <a
                       v-if="areaHref(item.name)"
                       class="party-area-link"
@@ -484,21 +443,72 @@ void loadProfile()
                       {{ displayAreaName(item.name) }}
                     </a>
                     <span v-else>{{ displayAreaName(item.name) }}</span>
-                  </td>
-                  <td>{{ formatPercent(item.percent) }}</td>
-                  <td>{{ numberFormatter.format(item.votes) }}</td>
-                  <td>
-                    <span>{{ item.coverage }}</span>
-                    <small v-if="item.approximate && item.note"> — {{ item.note }}</small>
-                  </td>
-                  <td>
-                    <a :href="item.sourceUrl" target="_blank" rel="noreferrer">{{ text.source }}</a>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
+                  </span>
+                  <strong>
+                    {{ formatPercent(item.percent) }} · {{ numberFormatter.format(item.votes) }}
+                    {{ t('votes') }}
+                  </strong>
+                </div>
+                <div class="party-analysis-row__track" aria-hidden="true">
+                  <span
+                    :style="{
+                      width: `${(item.percent / maxPercent) * 100}%`,
+                      backgroundColor: partyColor(partyCode),
+                    }"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <details v-if="tableResults.length" class="party-card party-details">
+            <summary>{{ text.table }}</summary>
+            <div class="party-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{{ text.rank }}</th>
+                    <th>{{ text.area }}</th>
+                    <th>{{ text.share }}</th>
+                    <th>{{ text.votes }}</th>
+                    <th>{{ text.coverage }}</th>
+                    <th>{{ text.source }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="item in tableResults"
+                    :key="`table-${item.name}`"
+                    :class="{ 'party-table-row--approximate': item.approximate }"
+                  >
+                    <td>{{ item.rank === null ? '—' : numberFormatter.format(item.rank) }}</td>
+                    <td>
+                      <a
+                        v-if="areaHref(item.name)"
+                        class="party-area-link"
+                        :href="areaHref(item.name) ?? undefined"
+                      >
+                        {{ displayAreaName(item.name) }}
+                      </a>
+                      <span v-else>{{ displayAreaName(item.name) }}</span>
+                    </td>
+                    <td>{{ formatPercent(item.percent) }}</td>
+                    <td>{{ numberFormatter.format(item.votes) }}</td>
+                    <td>
+                      <span>{{ item.coverage }}</span>
+                      <small v-if="item.approximate && item.note"> — {{ item.note }}</small>
+                    </td>
+                    <td>
+                      <a :href="item.sourceUrl" target="_blank" rel="noreferrer">{{
+                        text.source
+                      }}</a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </template>
       </template>
     </section>
   </main>
@@ -533,7 +543,6 @@ void loadProfile()
   max-width: 50rem;
   color: rgba(255, 255, 255, 0.8);
 }
-.party-page__back,
 .party-page__links a {
   color: rgba(255, 255, 255, 0.88);
   font-weight: 750;

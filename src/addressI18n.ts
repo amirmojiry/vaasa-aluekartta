@@ -94,7 +94,7 @@ const en: AddressMessages = {
   languages: 'Mother tongue in this area',
   cityLanguages: (city) => `Mother tongue in ${city}`,
   cityElections: (city) => `How ${city} voted`,
-  elections: 'How this district voted',
+  elections: 'How the area around you voted',
   map: 'Address and nearest places',
   about: 'Sources and limits',
   aboutText:
@@ -105,7 +105,8 @@ const en: AddressMessages = {
   wholeCity: (city) => `All of ${city}, not only this neighbourhood.`,
   district: (name) => `Voting district: ${name}`,
   districtElections: 'How your voting district voted',
-  districtNote: 'The district is matched from the street address.',
+  districtNote:
+    'Your voting district is the group of addresses, yours included, whose votes are counted together. It is matched from the street address.',
   median: 'Median',
   nationalRankOf: (rank, total) => `#${rank} of ${total} in Finland`,
   notPublished: 'Not published',
@@ -286,7 +287,7 @@ const fi: AddressMessages = {
   languages: 'Äidinkieli alueella',
   cityLanguages: (city) => `Äidinkieli: ${city}`,
   cityElections: (city) => `Näin äänestettiin: ${city}`,
-  elections: 'Näin alue äänesti',
+  elections: 'Näin lähialueesi äänesti',
   map: 'Osoite ja lähimmät kohteet',
   about: 'Lähteet ja rajoitukset',
   aboutText:
@@ -297,7 +298,8 @@ const fi: AddressMessages = {
   wholeCity: (city) => `Koko kunta (${city}), ei vain tämä kaupunginosa.`,
   district: (name) => `Äänestysalue: ${name}`,
   districtElections: 'Näin äänestysalueellasi äänestettiin',
-  districtNote: 'Äänestysalue on päätelty katuosoitteesta.',
+  districtNote:
+    'Äänestysalueesi on osoitejoukko, omasi mukaan lukien, jonka äänet lasketaan yhdessä. Se on päätelty katuosoitteesta.',
   median: 'Mediaani',
   nationalRankOf: (rank, total) => `Koko Suomi: ${rank}. / ${total}`,
   notPublished: 'Ei julkaista',
@@ -477,7 +479,7 @@ const fa: AddressMessages = {
   languages: 'زبان مادری در این منطقه',
   cityLanguages: (city) => `زبان مادری در ${city}`,
   cityElections: (city) => `رأی مردم ${city}`,
-  elections: 'رأی این حوزه',
+  elections: 'رأی منطقهٔ اطراف شما',
   map: 'آدرس و نزدیک‌ترین مکان‌ها',
   about: 'منابع و محدودیت‌ها',
   aboutText:
@@ -488,7 +490,8 @@ const fa: AddressMessages = {
   wholeCity: (city) => `مربوط به کل شهر ${city} است، نه فقط این محله.`,
   district: (name) => `حوزهٔ رأی‌گیری: ${name}`,
   districtElections: 'رأی حوزهٔ رأی‌گیری شما',
-  districtNote: 'حوزه از روی آدرس خیابان تشخیص داده شده است.',
+  districtNote:
+    'حوزهٔ رأی‌گیری مجموعهٔ آدرس‌هایی است (از جمله آدرس شما) که رأی‌هایشان با هم شمرده می‌شود. حوزه از روی آدرس خیابان تشخیص داده شده است.',
   median: 'میانه',
   nationalRankOf: (rank, total) =>
     `در کل فنلاند: رتبه ${rank.toLocaleString('fa-IR')} از ${total.toLocaleString('fa-IR')}`,

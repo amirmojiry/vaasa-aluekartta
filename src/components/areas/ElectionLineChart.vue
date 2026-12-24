@@ -191,7 +191,7 @@ watch(
         >
           !
         </button>
-        <a :href="buildUrl({ party: selectedParty })">{{ dedicatedPageLabel }}</a>
+        <a :href="buildUrl({ party: selectedParty, city: '905' })">{{ dedicatedPageLabel }}</a>
       </p>
 
       <section v-if="profileOpen" class="party-profile-box" :aria-label="t('partyInfo')">

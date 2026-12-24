@@ -5,7 +5,9 @@ import L, { type Map } from 'leaflet'
 import SaveAddress from '@/components/address/SaveAddress.vue'
 import AddressSearch from '@/components/map/AddressSearch.vue'
 import PartyLogo from '@/components/ui/PartyLogo.vue'
-import { PLACE_ICONS, SECTION_ICONS } from '@/config/icons'
+import Pictogram from '@/components/ui/Pictogram.vue'
+import RankChart from '@/components/ui/RankChart.vue'
+import { METRIC_ICONS, PLACE_ICONS, SECTION_ICONS } from '@/config/icons'
 import { shopLogo } from '@/config/shops'
 import { VAASA } from '@/config/municipalities'
 import { TILE_LAYER } from '@/config/map'
@@ -96,6 +98,10 @@ const areaLinks = computed(() => {
   return links
 })
 
+/** Shares are also drawn as ten figures. */
+const isShare = (metric: Indicator['metric']) =>
+  !['income', 'population', 'mean_age', 'dwelling_size'].includes(metric)
+
 type LinkedIndicator = Indicator & { href: string }
 
 const linked = (items: Indicator[], level?: 'postal' | 'pienalue'): LinkedIndicator[] =>
@@ -110,12 +116,19 @@ const languageIndicators = computed(() =>
 )
 
 const highlights = computed(() => {
-  const items: Array<{ key: string; title: string; detail: string; href: string }> = []
+  const items: Array<{
+    key: string
+    title: string
+    detail: string
+    href: string
+    icon: typeof SECTION_ICONS.daily
+  }> = []
   const add = (indicator: LinkedIndicator, scope: 'postal' | 'minor', dataYear: number) => {
     const { standing, value, total } = indicator.comparison
     if (standing === 'middle') return
     items.push({
       key: indicator.metric,
+      icon: METRIC_ICONS[indicator.metric],
       title: text.value.claims[indicator.metric][standing],
       detail: `${format(indicator.metric, value)} · ${text.value.scope[scope](number(total), cityName.value)} · ${year(dataYear)}`,
       href: indicator.href || '#residents',
@@ -131,6 +144,7 @@ const highlights = computed(() => {
   if (grocery)
     items.push({
       key: 'grocery',
+      icon: PLACE_ICONS.grocery,
       title:
         grocery.minutes === null
           ? text.value.distanceHighlight(text.value.places.grocery, distance(grocery.metres))
@@ -150,11 +164,12 @@ const highlights = computed(() => {
       const party = partyName(first.party)
       items.push({
         key: 'vote',
+        icon: SECTION_ICONS.elections,
         title: text.value.voteLead(party, percent(first.percent)),
         detail: elections.value.strongest
           ? `${text.value.voteHighest(party)} · ${year(elections.value.event.year)}`
           : `${electionScope.value} · ${year(elections.value.event.year)}`,
-        href: buildUrl({ party: first.party }),
+        href: buildUrl({ party: first.party, city: town.value.code }),
       })
     }
   }
@@ -163,6 +178,7 @@ const highlights = computed(() => {
   if (vote && leader) {
     items.push({
       key: 'vote',
+      icon: SECTION_ICONS.elections,
       title: text.value.voteLead(municipalParty(leader.code), percent(leader.percent)),
       detail: district.value
         ? `${text.value.district(district.value.name)} · ${year(vote.year)}`
@@ -175,7 +191,9 @@ const highlights = computed(() => {
 
 /** Only parties with a page of their own are linked. */
 function partyPage(code: string): string | undefined {
-  return municipal.value?.parties[code] ? buildUrl({ party: code }) : undefined
+  return municipal.value?.parties[code]
+    ? buildUrl({ party: code, city: town.value.code })
+    : undefined
 }
 
 function cityShare(code: string): string | null {
@@ -264,7 +282,8 @@ onBeforeUnmount(() => {
             <p v-if="!highlights.length">{{ text.noHighlights(cityName) }}</p>
             <ul v-else class="address-highlights">
               <li v-for="item in highlights" :key="item.key">
-                <a :href="item.href">
+                <a class="has-watermark" :href="item.href">
+                  <component :is="item.icon" class="watermark" aria-hidden="true" />
                   <strong>{{ item.title }}</strong>
                   <span>{{ item.detail }}</span>
                 </a>
@@ -275,12 +294,9 @@ onBeforeUnmount(() => {
           <section v-if="places.length" id="daily-life" class="address-card">
             <h2><component :is="SECTION_ICONS.daily" class="ui-icon" />{{ text.daily }}</h2>
             <ul class="address-places">
-              <li v-for="place in places" :key="place.kind">
-                <span class="address-places__kind">
-                  <component :is="PLACE_ICONS[place.kind]" class="ui-icon" />{{
-                    text.places[place.kind]
-                  }}
-                </span>
+              <li v-for="place in places" :key="place.kind" class="has-watermark">
+                <component :is="PLACE_ICONS[place.kind]" class="watermark" aria-hidden="true" />
+                <span class="address-places__kind">{{ text.places[place.kind] }}</span>
                 <!-- prettier-ignore -->
                 <img
                   v-if="place.kind === 'grocery' && shopLogo(place.feature.properties.name)"
@@ -299,10 +315,9 @@ onBeforeUnmount(() => {
                   </template>
                 </small>
               </li>
-              <li v-if="centre">
-                <span class="address-places__kind">
-                  <component :is="PLACE_ICONS.centre" class="ui-icon" />{{ text.centre }}
-                </span>
+              <li v-if="centre" class="has-watermark">
+                <component :is="PLACE_ICONS.centre" class="watermark" aria-hidden="true" />
+                <span class="address-places__kind">{{ text.centre }}</span>
                 <strong>{{ distance(centre.metres) }}</strong>
                 <small v-if="centre.minutes !== null">{{
                   text.walk(number(centre.minutes))
@@ -325,6 +340,12 @@ onBeforeUnmount(() => {
                 </dt>
                 <dd>
                   <strong>{{ format(item.metric, item.comparison.value) }}</strong>
+                  <Pictogram
+                    v-if="isShare(item.metric)"
+                    :percent="item.comparison.value"
+                    :icon="METRIC_ICONS[item.metric]"
+                  />
+                  <RankChart :values="item.values" :value="item.comparison.value" />
                   <span>{{ text.rankOf(item.comparison.rank, item.comparison.total) }}</span>
                   <span v-if="item.national">
                     {{ text.nationalRankOf(item.national.rank, item.national.total) }}
@@ -351,6 +372,12 @@ onBeforeUnmount(() => {
                 <dt>{{ text.metrics[item.metric] }}</dt>
                 <dd>
                   <strong>{{ format(item.metric, item.comparison.value) }}</strong>
+                  <Pictogram
+                    v-if="isShare(item.metric)"
+                    :percent="item.comparison.value"
+                    :icon="METRIC_ICONS[item.metric]"
+                  />
+                  <RankChart :values="item.values" :value="item.comparison.value" />
                   <span>{{ text.rankOf(item.comparison.rank, item.comparison.total) }}</span>
                   <span v-if="item.national">
                     {{ text.nationalRankOf(item.national.rank, item.national.total) }}
@@ -373,20 +400,22 @@ onBeforeUnmount(() => {
                 </dt>
                 <dd>
                   <strong>{{ percent(item.comparison.value) }}</strong>
+                  <RankChart :values="item.values" :value="item.comparison.value" />
                   <span>{{ text.cityAverage(cityName) }}: {{ percent(item.city!) }}</span>
                 </dd>
               </div>
             </dl>
           </section>
 
-          <section v-if="elections" class="address-card">
+          <!-- The voting district's result, further down, is more precise where it is known. -->
+          <section v-if="elections && !district" class="address-card">
             <h2>
               <component :is="SECTION_ICONS.elections" class="ui-icon" />{{ text.elections }}
               <small>{{ year(elections.event.year) }}</small>
             </h2>
             <ol class="address-votes">
               <li v-for="result in topParties(elections.event, 3)" :key="result.party">
-                <a :href="buildUrl({ party: result.party })">
+                <a :href="buildUrl({ party: result.party, city: town.code })">
                   <PartyLogo :code="result.party" />{{ partyName(result.party) }}
                 </a>
                 <strong>{{ percent(result.percent) }}</strong>

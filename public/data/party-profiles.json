@@ -1,175 +1,508 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-08-11",
+  "updated": "2026-12-24",
   "profiles": {
     "RKP": {
       "items": [
         {
-          "topic": {"en":"Core focus","fi":"Keskeinen painotus","fa":"تمرکز اصلی"},
-          "text": {"en":"Defines itself as a liberal party focused on democracy, rule of law, individual freedom and an open, international Finland, with a particularly strong commitment to Finland's bilingual Swedish–Finnish character.","fi":"Määrittelee itsensä liberaaliksi puolueeksi, joka painottaa demokratiaa, oikeusvaltiota, yksilönvapautta ja avointa kansainvälistä Suomea sekä erityisesti Suomen ruotsin- ja suomenkielistä kaksikielisyyttä.","fa":"خود را حزبی لیبرال می‌داند که بر دموکراسی، حاکمیت قانون، آزادی فردی و فنلاندی باز و بین‌المللی تأکید دارد و دفاع از دو‌زبانه‌بودن سوئدی–فنلاندی کشور از اولویت‌های اصلی آن است."},
-          "sourceUrl": "https://sfp.fi/en/politics/policy-programmes/swedish-peoples-party-party-platform/"
+          "topic": {
+            "en": "Taxes and economy",
+            "fi": "Verot ja talous",
+            "fa": "مالیات و اقتصاد"
+          },
+          "text": {
+            "en": "Wants no tax rises on work, pensions or business, so that people keep their purchasing power.",
+            "fi": "Haluaa, ettei työn, eläkkeiden tai yrittämisen verotusta kiristetä, jotta ostovoima säilyy.",
+            "fa": "می‌خواهد مالیات بر کار، مستمری و کسب‌وکار افزایش نیابد تا قدرت خرید مردم حفظ شود."
+          },
+          "sourceUrl": "https://sfp.fi/wp-content/uploads/2025/08/Partiprogram-2025_v2.pdf"
         },
         {
-          "topic": {"en":"Immigration","fi":"Maahanmuutto","fa":"مهاجرت"},
-          "text": {"en":"Supports an open immigration policy, easier work-based immigration and faster routes into employment and language learning in Finnish or Swedish; it presents diversity and successful integration as assets for Finland.","fi":"Kannattaa avointa maahanmuuttopolitiikkaa, työperäisen maahanmuuton sujuvoittamista sekä nopeampia polkuja työhön ja suomen tai ruotsin kielen oppimiseen; puolue pitää moninaisuutta ja onnistunutta kotoutumista Suomelle voimavarana.","fa":"از سیاست مهاجرتی بازتر، تسهیل مهاجرت کاری و مسیر سریع‌تر برای ورود به بازار کار و یادگیری فنلاندی یا سوئدی حمایت می‌کند و تنوع و ادغام موفق مهاجران را برای فنلاند یک مزیت می‌داند."},
+          "topic": {
+            "en": "Welfare and services",
+            "fi": "Hyvinvointi ja palvelut",
+            "fa": "رفاه و خدمات"
+          },
+          "text": {
+            "en": "Wants health and other services in both Finnish and Swedish, also when private firms provide them. Wants a therapy guarantee for mental health.",
+            "fi": "Haluaa palvelut suomeksi ja ruotsiksi myös silloin, kun yksityiset tuottavat ne. Haluaa mielenterveyden terapiatakuun.",
+            "fa": "می‌خواهد خدمات، حتی وقتی بخش خصوصی ارائه می‌دهد، به هر دو زبان فنلاندی و سوئدی باشد. می‌خواهد برای سلامت روان «تضمین درمان» (دسترسی تضمین‌شده به رواندرمانی) وجود داشته باشد."
+          },
+          "sourceUrl": "https://sfp.fi/wp-content/uploads/2025/08/RKP_n-puolueohjelma-2025_lopullinen_text.pdf"
+        },
+        {
+          "topic": {
+            "en": "Immigration",
+            "fi": "Maahanmuutto",
+            "fa": "مهاجرت"
+          },
+          "text": {
+            "en": "Wants to make moving to Finland for work easier and to get newcomers into jobs and Finnish or Swedish lessons faster.",
+            "fi": "Haluaa helpottaa työperäistä maahanmuuttoa ja nopeuttaa tulijoiden pääsyä töihin ja suomen tai ruotsin opintoihin.",
+            "fa": "می‌خواهد مهاجرت کاری آسان‌تر شود و تازه‌واردان زودتر وارد بازار کار و کلاس فنلاندی یا سوئدی شوند."
+          },
           "sourceUrl": "https://sfp.fi/fi/artikkelit/politiikka/muuttoliike-ja-integraatio/"
         },
         {
-          "topic": {"en":"Economy and welfare","fi":"Talous ja hyvinvointi","fa":"اقتصاد و رفاه"},
-          "text": {"en":"Combines a Nordic welfare-state model with policies aimed at higher employment, entrepreneurship and investment; recent proposals include easier recruitment and work-based immigration and simpler rules for small businesses.","fi":"Yhdistää pohjoismaisen hyvinvointivaltion korkeamman työllisyyden, yrittäjyyden ja investointien edistämiseen; viimeaikaisissa esityksissä korostuvat rekrytoinnin ja työperäisen maahanmuuton sujuvoittaminen sekä pk-yritysten sääntelyn keventäminen.","fa":"مدل دولت رفاه نوردیک را با افزایش اشتغال، کارآفرینی و سرمایه‌گذاری ترکیب می‌کند؛ در پیشنهادهای اخیر بر آسان‌ترشدن استخدام و مهاجرت کاری و کاهش پیچیدگی مقررات برای کسب‌وکارهای کوچک تأکید کرده است."},
-          "sourceUrl": "https://sfp.fi/en/articles/swedish-parliamentary-groups-measures-for-increasing-employment-growth-and-investment/"
+          "topic": {
+            "en": "Climate, EU and security",
+            "fi": "Ilmasto, EU ja turvallisuus",
+            "fa": "اقلیم، اتحادیه اروپا و امنیت"
+          },
+          "text": {
+            "en": "Wants Finland to be climate neutral by 2035, with taxes that make polluters pay. Wants to keep military conscription for defence.",
+            "fi": "Haluaa Suomen ilmastoneutraaliksi 2035 mennessä ja verotuksen, jossa saastuttaja maksaa. Haluaa säilyttää yleisen asevelvollisuuden puolustuksen perustana.",
+            "fa": "می‌خواهد فنلاند تا ۲۰۳۵ از نظر اقلیمی خنثی شود و آلاینده هزینه‌اش را بپردازد. می‌خواهد خدمت سربازی عمومی پایهٔ دفاع کشور بماند."
+          },
+          "sourceUrl": "https://sfp.fi/wp-content/uploads/2025/08/Partiprogram-2025_v2.pdf"
         }
       ]
     },
     "SDP": {
       "items": [
         {
-          "topic": {"en":"Core focus","fi":"Keskeinen painotus","fa":"تمرکز اصلی"},
-          "text": {"en":"Centres its programme on a fairer society, a strong welfare state, equality, work and social security, and on rebuilding trust through decisions it describes as durable over time.","fi":"Rakentaa ohjelmansa oikeudenmukaisemman yhteiskunnan, vahvan hyvinvointivaltion, tasa-arvon, työn ja sosiaaliturvan ympärille sekä korostaa luottamuksen vahvistamista pitkäjänteisellä päätöksenteolla.","fa":"بر جامعه‌ای عادلانه‌تر، دولت رفاه قوی، برابری، کار و تأمین اجتماعی تمرکز دارد و بازسازی اعتماد عمومی از طریق تصمیم‌های بلندمدت را از محورهای اصلی خود می‌داند."},
-          "sourceUrl": "https://www.sdp.fi/tutustu/politiikka/poliittinen-ohjelma/"
+          "topic": {
+            "en": "Taxes and economy",
+            "fi": "Verot ja talous",
+            "fa": "مالیات و اقتصاد"
+          },
+          "text": {
+            "en": "Wants to lower income tax for low and middle earners and raise it moderately for high earners. Wants to keep corporate tax at 20% instead of cutting it.",
+            "fi": "Haluaa keventää pieni- ja keskituloisten verotusta ja korottaa hyvätuloisten veroja maltillisesti. Haluaa pitää yhteisöveron 20 prosentissa eikä alentaa sitä.",
+            "fa": "می‌خواهد مالیات کم‌درآمدها و درآمدهای متوسط را کم کند و مالیات پردرآمدها را کمی بالا ببرد. می‌خواهد مالیات شرکت‌ها به‌جای کاهش، روی ۲۰ درصد بماند."
+          },
+          "sourceUrl": "https://www.sdp.fi/app/uploads/sites/2/2026/11/sdp-vaihtoehtobudjetti-2027.pdf"
         },
         {
-          "topic": {"en":"Immigration","fi":"Maahanmuutto","fa":"مهاجرت"},
-          "text": {"en":"Supports a more unified EU migration and asylum system with stronger external-border control, quicker asylum and return procedures and safeguards for legal protection and international obligations; it stresses that protection should go to people genuinely in need.","fi":"Kannattaa yhtenäisempää EU:n muuttoliike- ja turvapaikkajärjestelmää, vahvempaa ulkorajavalvontaa sekä nopeampia turvapaikka- ja palautusprosesseja niin, että oikeusturva ja kansainväliset velvoitteet säilyvät; suojelun tulee kohdistua sitä aidosti tarvitseville.","fa":"از نظام هماهنگ‌تر مهاجرت و پناهندگی در اتحادیه اروپا، کنترل قوی‌تر مرزهای خارجی و روند سریع‌تر رسیدگی و بازگشت حمایت می‌کند، در عین حال بر حفظ حقوق قانونی و تعهدات بین‌المللی و اختصاص حمایت به افراد واقعاً نیازمند تأکید دارد."},
-          "sourceUrl": "https://www.sdp.fi/ajankohtaista/sdpn-eveliina-heinaluoma-eun-maahanmuuttopaketin-toimeenpano-on-tarkea-askel-kohti-yhtenaisempaa-maahanmuuttopolitiikkaa/"
+          "topic": {
+            "en": "Welfare and services",
+            "fi": "Hyvinvointi ja palvelut",
+            "fa": "رفاه و خدمات"
+          },
+          "text": {
+            "en": "Wants jobless people to be able to earn €300 a month without losing unemployment benefit (€200 for housing allowance). Wants to bring back a reformed adult education allowance and drop the rises in health and care fees.",
+            "fi": "Haluaa palauttaa työttömyysturvaan 300 euron ja asumistukeen 200 euron kuukausittaisen suojaosan. Haluaa palauttaa uudistetun aikuiskoulutustuen ja luopua asiakasmaksujen korotuksista.",
+            "fa": "می‌خواهد بیکاران بتوانند ماهی ۳۰۰ یورو کار کنند بدون اینکه مقرری بیکاری‌شان کم شود (برای کمک‌هزینهٔ مسکن ۲۰۰ یورو). می‌خواهد کمک‌هزینهٔ آموزش بزرگسالان را با اصلاحاتی برگرداند و افزایش تعرفه‌های خدمات درمانی و اجتماعی را لغو کند."
+          },
+          "sourceUrl": "https://www.sdp.fi/tiedotteet/sdpn-vaihtoehtobudjetti-2027-korjausliike-kasvuun-tarvitaan-kaikki/"
         },
         {
-          "topic": {"en":"Climate and growth","fi":"Ilmasto ja kasvu","fa":"اقلیم و رشد"},
-          "text": {"en":"Maintains Finland's 2035 carbon-neutrality target and argues that climate policy, green investment, security of supply and economic growth can reinforce one another.","fi":"Pitää kiinni Suomen vuoden 2035 hiilineutraaliustavoitteesta ja katsoo, että ilmastopolitiikka, vihreät investoinnit, huoltovarmuus ja talouskasvu voidaan yhdistää toisiaan vahvistavaksi kokonaisuudeksi.","fa":"بر هدف کربن‌خنثی‌شدن فنلاند تا ۲۰۳۵ تأکید دارد و معتقد است سیاست اقلیمی، سرمایه‌گذاری سبز، امنیت تأمین و رشد اقتصادی می‌توانند هم‌زمان تقویت شوند."},
-          "sourceUrl": "https://www.sdp.fi/ajankohtaista/sdpn-heinaluoma-vaatii-ilmastotavoitteista-kiinni-pitamista-ja-uutta-luontolakia/"
+          "topic": {
+            "en": "Immigration",
+            "fi": "Maahanmuutto",
+            "fa": "مهاجرت"
+          },
+          "text": {
+            "en": "Wants to keep the labour market test for workers from outside the EU/EEA. Wants to make underpaying workers a crime.",
+            "fi": "Haluaa säilyttää saatavuusharkinnan EU- ja ETA-alueen ulkopuolisille työntekijöille. Haluaa säätää alipalkkauksen rangaistavaksi.",
+            "fa": "می‌خواهد «آزمون بازار کار» برای کارگران خارج از اتحادیه و منطقهٔ اقتصادی اروپا باقی بماند. می‌خواهد پرداخت مزد کمتر از حد قانونی جرم شناخته شود."
+          },
+          "sourceUrl": "https://www.sdp.fi/app/uploads/sites/2/2026/06/poliittinen_ohjelma_2026.pdf"
+        },
+        {
+          "topic": {
+            "en": "Climate, EU and security",
+            "fi": "Ilmasto, EU ja turvallisuus",
+            "fa": "اقلیم، اتحادیه اروپا و امنیت"
+          },
+          "text": {
+            "en": "Wants Finland to be carbon neutral by 2035. Wants to develop national defence as part of NATO and to have Europe take more responsibility for its own defence.",
+            "fi": "Haluaa Suomen olevan hiilineutraali vuonna 2035. Haluaa kehittää maanpuolustusta osana Natoa ja että Eurooppa kantaa enemmän vastuuta omasta puolustuksestaan.",
+            "fa": "می‌خواهد فنلاند تا ۲۰۳۵ کربن‌خنثی شود. می‌خواهد دفاع ملی در چارچوب ناتو تقویت شود و اروپا مسئولیت بیشتری برای دفاع از خود بپذیرد."
+          },
+          "sourceUrl": "https://www.sdp.fi/app/uploads/sites/2/2026/06/poliittinen_ohjelma_2026.pdf"
         }
       ]
     },
     "KOK": {
       "items": [
         {
-          "topic": {"en":"Core focus","fi":"Keskeinen painotus","fa":"تمرکز اصلی"},
-          "text": {"en":"Emphasises individual freedom together with responsibility, democracy, an open Western society, education and equal opportunities; it places itself in the European centre-right tradition.","fi":"Korostaa yksilönvapautta ja siihen liittyvää vastuuta, demokratiaa, avointa länsimaista yhteiskuntaa, sivistystä ja mahdollisuuksien tasa-arvoa; puolue sijoittaa itsensä eurooppalaiseen keskustaoikeistolaiseen perinteeseen.","fa":"بر آزادی فردی همراه با مسئولیت، دموکراسی، جامعه باز غربی، آموزش و برابری فرصت‌ها تأکید دارد و خود را بخشی از سنت راست میانه اروپایی می‌داند."},
-          "sourceUrl": "https://www.kokoomus.fi/tietoa-kokoomuksesta/arvot-periaateohjelma/"
+          "topic": {
+            "en": "Taxes and economy",
+            "fi": "Verot ja talous",
+            "fa": "مالیات و اقتصاد"
+          },
+          "text": {
+            "en": "Wants to cut tax on work at all income levels and pay for it by taxing pollution and consumption more. Wants to abolish inheritance and gift tax in the long term, or replace it with another tax.",
+            "fi": "Haluaa keventää työn verotusta kaikissa tuloluokissa ja rahoittaa sen verottamalla haittoja, päästöjä ja kulutusta enemmän. Haluaa pitkällä aikavälillä luopua perintö- ja lahjaverosta tai korvata sen muulla verolla.",
+            "fa": "می‌خواهد مالیات بر کار را در همهٔ سطوح درآمد کم کند و هزینه‌اش را با مالیات بیشتر بر آلایندگی و مصرف تأمین کند. می‌خواهد در بلندمدت مالیات بر ارث و هدیه را حذف کند یا مالیات دیگری جایگزین آن کند."
+          },
+          "sourceUrl": "https://www.kokoomus.fi/wp-content/uploads/2026/06/Tavoiteohjelma-HYVAKSYTTY.pdf"
         },
         {
-          "topic": {"en":"Economy","fi":"Talous","fa":"اقتصاد"},
-          "text": {"en":"Prioritises entrepreneurship, investment, employment incentives and sustainable public finances, generally favouring market-based solutions and a public sector that enables rather than replaces private initiative.","fi":"Painottaa yrittäjyyttä, investointeja, työnteon kannustimia ja kestävää julkista taloutta sekä suosii yleisesti markkinaehtoisia ratkaisuja ja julkista sektoria, joka mahdollistaa yksityisen toimeliaisuuden.","fa":"کارآفرینی، سرمایه‌گذاری، مشوق‌های اشتغال و پایداری مالی دولت را در اولویت می‌گذارد و عموماً از راه‌حل‌های بازارمحور و نقش تسهیل‌گر بخش عمومی حمایت می‌کند."},
-          "sourceUrl": "https://www.kokoomus.fi/periaateohjelma/"
+          "topic": {
+            "en": "Welfare and services",
+            "fi": "Hyvinvointi ja palvelut",
+            "fa": "رفاه و خدمات"
+          },
+          "text": {
+            "en": "Wants to cut public spending by at least €9 billion without raising taxes. The savings would include health and social care, pensions, social security and smaller index increases.",
+            "fi": "Haluaa vähentää julkisia menoja vähintään 9 miljardilla eurolla veroja korottamatta. Säästöt kohdistuisivat muun muassa sote-palveluihin, eläkkeisiin, sosiaaliturvaan ja indeksikorotuksiin.",
+            "fa": "می‌خواهد بدون افزایش مالیات، هزینه‌های عمومی را دست‌کم ۹ میلیارد یورو کم کند؛ از جمله در خدمات درمانی و اجتماعی، بازنشستگی، تأمین اجتماعی و افزایش‌های سالانهٔ وابسته به شاخص قیمت."
+          },
+          "sourceUrl": "https://www.kokoomus.fi/wp-content/uploads/2026/09/JarruavelalleFINAL.pdf"
         },
         {
-          "topic": {"en":"Immigration","fi":"Maahanmuutto","fa":"مهاجرت"},
-          "text": {"en":"Regards work-based immigration as important for growth and the welfare-state workforce and has advocated faster permits and international recruitment; it also supports faster asylum decisions and more effective returns after negative decisions.","fi":"Pitää työperäistä maahanmuuttoa tärkeänä talouskasvulle ja hyvinvointipalvelujen työvoimalle sekä on ajanut nopeampia lupaprosesseja ja kansainvälistä rekrytointia; samalla se kannattaa nopeampia turvapaikkapäätöksiä ja kielteisen päätöksen saaneiden palautusten tehostamista.","fa":"مهاجرت کاری را برای رشد اقتصادی و تأمین نیروی کار خدمات رفاهی مهم می‌داند و از مجوزهای سریع‌تر و جذب نیروی بین‌المللی حمایت کرده است؛ هم‌زمان خواهان تصمیم‌گیری سریع‌تر درباره پناهندگی و اجرای مؤثرتر بازگشت پس از تصمیم منفی است."},
-          "sourceUrl": "https://www.kokoomus.fi/avainsanat/tyoperainen-maahanmuutto/"
+          "topic": {
+            "en": "Immigration",
+            "fi": "Maahanmuutto",
+            "fa": "مهاجرت"
+          },
+          "text": {
+            "en": "Wants faster work permits and no labour market test for foreign workers. Wants permanent residence to require work history and language skills, and asylum applications to be processed outside the EU.",
+            "fi": "Haluaa nopeuttaa työlupia ja luopua saatavuusharkinnasta. Haluaa, että pysyvä oleskelulupa edellyttää työhistoriaa ja kielitaitoa ja että turvapaikkahakemukset käsitellään EU:n ulkopuolella.",
+            "fa": "می‌خواهد اجازهٔ کار سریع‌تر صادر شود و «آزمون بازار کار» (بررسی نبودِ نیروی داخلی پیش از استخدام خارجی) حذف شود. می‌خواهد اقامت دائم مشروط به سابقهٔ کار و زبان باشد و درخواست‌های پناهندگی خارج از اتحادیه اروپا بررسی شود."
+          },
+          "sourceUrl": "https://www.kokoomus.fi/tavoiteohjelma/maahanmuutto/"
+        },
+        {
+          "topic": {
+            "en": "Climate, EU and security",
+            "fi": "Ilmasto, EU ja turvallisuus",
+            "fa": "اقلیم، اتحادیه اروپا و امنیت"
+          },
+          "text": {
+            "en": "Wants more nuclear power, with approval for every project that meets the licence conditions. Wants to raise defence and security spending to at least 3.5% + 1.5% of GDP.",
+            "fi": "Haluaa lisää ydinvoimaa ja myönteisen päätöksen jokaiselle luvan ehdot täyttävälle hankkeelle. Haluaa nostaa puolustus- ja turvallisuusmenot vähintään 3,5 + 1,5 prosenttiin BKT:sta.",
+            "fa": "می‌خواهد انرژی هسته‌ای گسترش یابد و هر پروژه‌ای که شرایط مجوز را دارد تأیید شود. می‌خواهد هزینه‌های دفاعی و امنیتی دست‌کم به ۳٫۵ + ۱٫۵ درصد تولید ناخالص داخلی برسد."
+          },
+          "sourceUrl": "https://www.kokoomus.fi/wp-content/uploads/2026/06/Tavoiteohjelma-HYVAKSYTTY.pdf"
         }
       ]
     },
     "PS": {
       "items": [
         {
-          "topic": {"en":"Core focus","fi":"Keskeinen painotus","fa":"تمرکز اصلی"},
-          "text": {"en":"Describes itself as patriotic and Christian-social and says national interest, Finnish sovereignty, internal fairness and the interests of ordinary Finnish citizens should guide policy.","fi":"Määrittelee itsensä isänmaalliseksi ja kristillissosiaaliseksi puolueeksi ja korostaa kansallista etua, Suomen itsemääräämisoikeutta, sisäistä oikeudenmukaisuutta ja tavallisten suomalaisten etua politiikan lähtökohtina.","fa":"خود را حزبی میهن‌گرا و مسیحی-اجتماعی معرفی می‌کند و منافع ملی، حاکمیت فنلاند، عدالت داخلی و منافع شهروندان عادی فنلاندی را مبنای سیاست خود می‌داند."},
-          "sourceUrl": "https://www.perussuomalaiset.fi/tietoa-meista/puolueohjelma/"
+          "topic": {
+            "en": "Taxes and economy",
+            "fi": "Verot ja talous",
+            "fa": "مالیات و اقتصاد"
+          },
+          "text": {
+            "en": "Wants no tax rises on work or business, and tax cuts when savings allow. Wants to fix public finances by about €9 billion by 2031, mostly through spending cuts.",
+            "fi": "Haluaa, ettei työn tai yrittämisen verotusta kiristetä ja että sitä kevennetään, kun säästöt sen sallivat. Haluaa sopeuttaa julkista taloutta noin 9 miljardilla vuoteen 2031 mennessä, pääosin menoja leikkaamalla.",
+            "fa": "می‌خواهد مالیات بر کار و کسب‌وکار افزایش نیابد و هر وقت صرفه‌جویی‌ها اجازه داد کم شود. می‌خواهد تا ۲۰۳۱ وضع مالی دولت را حدود ۹ میلیارد یورو بهبود دهد، بیشتر با کاهش هزینه‌ها."
+          },
+          "sourceUrl": "https://www.perussuomalaiset.fi/wp-content/uploads/2026/12/Talouspolitiikka2027webfinal.pdf"
         },
         {
-          "topic": {"en":"Immigration","fi":"Maahanmuutto","fa":"مهاجرت"},
-          "text": {"en":"Advocates a substantially stricter immigration policy and a strong reduction in immigration from outside the EU/EEA, arguing that current levels create fiscal, social, cultural and security costs.","fi":"Kannattaa selvästi nykyistä tiukempaa maahanmuuttopolitiikkaa ja EU-/ETA-alueen ulkopuolisen maahanmuuton voimakasta vähentämistä perustellen linjaa julkistaloudellisilla, sosiaalisilla, kulttuurisilla ja turvallisuuteen liittyvillä haitoilla.","fa":"از سیاست مهاجرتی به‌مراتب سخت‌گیرانه‌تر و کاهش شدید مهاجرت از خارج اتحادیه اروپا/منطقه اقتصادی اروپا حمایت می‌کند و برای این موضع به هزینه‌های مالی، اجتماعی، فرهنگی و امنیتی اشاره می‌کند."},
-          "sourceUrl": "https://www.perussuomalaiset.fi/tietoa-meista/puolueohjelma/maahanmuuttopoliittinen_ohjelma/"
+          "topic": {
+            "en": "Welfare and services",
+            "fi": "Hyvinvointi ja palvelut",
+            "fa": "رفاه و خدمات"
+          },
+          "text": {
+            "en": "Wants basic benefits, such as housing allowance, to require ten years of residence in Finland. Wants to stop paying benefits abroad.",
+            "fi": "Haluaa, että perusetuudet, kuten asumistuki, edellyttävät kymmenen vuoden asumista Suomessa. Haluaa lopettaa etuuksien maksamisen ulkomaille.",
+            "fa": "می‌خواهد دریافت مزایای پایه، مانند کمک‌هزینهٔ مسکن، مشروط به ده سال سکونت در فنلاند باشد. می‌خواهد پرداخت مزایا به خارج از کشور متوقف شود."
+          },
+          "sourceUrl": "https://www.perussuomalaiset.fi/wp-content/uploads/2026/12/Talouspolitiikka2027webfinal.pdf"
         },
         {
-          "topic": {"en":"Economy and EU","fi":"Talous ja EU","fa":"اقتصاد و اتحادیه اروپا"},
-          "text": {"en":"Calls for tighter public spending, lower taxes on work and everyday costs, and prioritisation of domestic workers, entrepreneurs and services; it is critical of deeper EU integration and of climate measures it considers too costly for households and industry.","fi":"Korostaa julkisten menojen hillintää, työn ja arjen kustannusten verotuksen keventämistä sekä kotimaisten työntekijöiden, yrittäjien ja palvelujen priorisointia; suhtautuu kriittisesti EU:n syvenevään integraatioon ja liian kalliiksi katsomiinsa ilmastotoimiin.","fa":"بر مهار هزینه‌های عمومی، کاهش مالیات بر کار و هزینه‌های روزمره و اولویت‌دادن به کارکنان، کارآفرینان و خدمات داخلی تأکید دارد؛ نسبت به تعمیق ادغام اتحادیه اروپا و سیاست‌های اقلیمی‌ای که آن‌ها را پرهزینه می‌داند منتقد است."},
-          "sourceUrl": "https://www.perussuomalaiset.fi/tietoa-meista/puolueohjelma/"
+          "topic": {
+            "en": "Immigration",
+            "fi": "Maahanmuutto",
+            "fa": "مهاجرت"
+          },
+          "text": {
+            "en": "Wants Finland to stop taking in asylum seekers and refugees and to help them in camps near their home regions instead. Wants to raise the income required for a work permit to about €3,000–3,200 a month, and later about €3,500.",
+            "fi": "Haluaa lopettaa turvapaikanhakijoiden ja pakolaisten vastaanoton ja auttaa heitä sen sijaan lähialueiden leireillä. Haluaa nostaa työluvan tulorajan noin 3 000–3 200 euroon kuussa ja myöhemmin noin 3 500 euroon.",
+            "fa": "می‌خواهد پذیرش پناهجو و پناهنده متوقف شود و به‌جایش در اردوگاه‌های نزدیک کشورهای مبدأ به آن‌ها کمک شود. می‌خواهد حداقل درآمد لازم برای اجازهٔ کار به حدود ۳۰۰۰ تا ۳۲۰۰ یورو در ماه و بعداً حدود ۳۵۰۰ یورو برسد."
+          },
+          "sourceUrl": "https://www.perussuomalaiset.fi/wp-content/uploads/2026/12/Maahanmuuttopolitiikka2027web_final.pdf"
+        },
+        {
+          "topic": {
+            "en": "Climate, EU and security",
+            "fi": "Ilmasto, EU ja turvallisuus",
+            "fa": "اقلیم، اتحادیه اروپا و امنیت"
+          },
+          "text": {
+            "en": "Wants to loosen Finland's climate targets, including the 2035 carbon neutrality goal, and to require less biofuel in road fuel. Wants the EU to stick to core tasks such as the single market and security, without more debt or transfers between countries.",
+            "fi": "Haluaa väljentää Suomen ilmastotavoitteita, myös vuoden 2035 hiilineutraaliustavoitetta, ja pienentää biopolttoaineiden jakeluvelvoitetta. Haluaa EU:n keskittyvän ydintehtäviin, kuten sisämarkkinoihin ja turvallisuuteen, ilman uutta velkaa tai tulonsiirtoja maiden välillä.",
+            "fa": "می‌خواهد هدف‌های اقلیمی فنلاند، از جمله کربن‌خنثی‌شدن تا ۲۰۳۵، سبک‌تر شود و سهم اجباری سوخت زیستی در سوخت خودرو کم شود. می‌خواهد اتحادیه اروپا به کارهای اصلی مانند بازار واحد و امنیت بپردازد، بدون بدهی تازه یا انتقال پول میان کشورها."
+          },
+          "sourceUrl": "https://www.perussuomalaiset.fi/wp-content/uploads/2026/12/Talouspolitiikka2027webfinal.pdf"
         }
       ]
     },
     "VIHR": {
       "items": [
         {
-          "topic": {"en":"Core focus","fi":"Keskeinen painotus","fa":"تمرکز اصلی"},
-          "text": {"en":"Puts climate, biodiversity, human rights, equality and a socially fair ecological transition at the centre of its politics.","fi":"Asettaa ilmaston, luonnon monimuotoisuuden, ihmisoikeudet, tasa-arvon ja sosiaalisesti oikeudenmukaisen ekologisen siirtymän politiikkansa ytimeen.","fa":"اقلیم، تنوع زیستی، حقوق بشر، برابری و گذار زیست‌محیطیِ عادلانه از نظر اجتماعی را در مرکز سیاست خود قرار می‌دهد."},
-          "sourceUrl": "https://www.vihreat.fi/ohjelmat/"
+          "topic": {
+            "en": "Taxes and economy",
+            "fi": "Verot ja talous",
+            "fa": "مالیات و اقتصاد"
+          },
+          "text": {
+            "en": "Wants to tax environmental harm more and cut business subsidies and tax breaks that damage the environment.",
+            "fi": "Haluaa verottaa ympäristöhaittoja enemmän ja karsia ympäristölle haitallisia yritys- ja verotukia.",
+            "fa": "می‌خواهد مالیات بر آسیب‌های زیست‌محیطی بیشتر شود و یارانه‌ها و معافیت‌های مالیاتیِ زیان‌بار برای محیط زیست حذف شوند."
+          },
+          "sourceUrl": "https://www.vihreat.fi/vaihtoehtobudjetti-2027/"
         },
         {
-          "topic": {"en":"Immigration","fi":"Maahanmuutto","fa":"مهاجرت"},
-          "text": {"en":"Supports easier work- and study-based immigration, removal of labour availability testing, longer job-search residence periods, easier family reunification and strong investment in integration, language learning and recognition of qualifications.","fi":"Kannattaa työ- ja opiskeluperäisen maahanmuuton helpottamista, saatavuusharkinnasta luopumista, pidempiä työnhakuaikoja oleskeluluvilla, perheenyhdistämisen helpottamista sekä vahvaa panostusta kotoutumiseen, kielikoulutukseen ja osaamisen tunnistamiseen.","fa":"از تسهیل مهاجرت کاری و تحصیلی، حذف آزمون دسترسی نیروی کار، مهلت طولانی‌تر جست‌وجوی کار، آسان‌ترشدن پیوستن خانواده و سرمایه‌گذاری جدی در ادغام، آموزش زبان و به‌رسمیت‌شناختن مدارک حمایت می‌کند."},
+          "topic": {
+            "en": "Welfare and services",
+            "fi": "Hyvinvointi ja palvelut",
+            "fa": "رفاه و خدمات"
+          },
+          "text": {
+            "en": "Wants to raise basic social security, such as minimum benefits, so that fewer people need last-resort social assistance.",
+            "fi": "Haluaa korottaa perusturvaa, jotta yhä harvempi tarvitsisi toimeentulotukea.",
+            "fa": "می‌خواهد مزایای پایهٔ تأمین اجتماعی را بالا ببرد تا افراد کمتری به کمک‌هزینهٔ معیشتی (آخرین پناه مالی) نیاز داشته باشند."
+          },
+          "sourceUrl": "https://www.vihreat.fi/vihreiden-puolueohjelma-2027-2031/"
+        },
+        {
+          "topic": {
+            "en": "Immigration",
+            "fi": "Maahanmuutto",
+            "fa": "مهاجرت"
+          },
+          "text": {
+            "en": "Wants to make it easier to come to Finland to work or study and to bring family, and to drop the labour market test. Wants more language teaching and recognition of foreign qualifications.",
+            "fi": "Haluaa helpottaa työn ja opiskelun perässä muuttamista ja perheenyhdistämistä sekä luopua saatavuusharkinnasta. Haluaa lisää kielikoulutusta ja ulkomailla hankitun osaamisen tunnustamista.",
+            "fa": "می‌خواهد آمدن برای کار و تحصیل و پیوستن خانواده آسان‌تر شود و «آزمون بازار کار» حذف شود. می‌خواهد آموزش زبان بیشتر شود و مدارک و مهارت‌های خارجی به رسمیت شناخته شوند."
+          },
           "sourceUrl": "https://www.vihreat.fi/maahanmuuttopoliittinen-ohjelma/"
         },
         {
-          "topic": {"en":"Economy and welfare","fi":"Talous ja hyvinvointi","fa":"اقتصاد و رفاه"},
-          "text": {"en":"Argues that public finances, welfare services and green investment must be put on a sustainable footing together, with climate costs distributed fairly and poverty and inequality reduced at the same time.","fi":"Katsoo, että julkinen talous, hyvinvointipalvelut ja vihreät investoinnit on saatava kestävälle pohjalle samanaikaisesti ja että ilmastotoimien kustannukset on jaettava oikeudenmukaisesti samalla kun köyhyyttä ja eriarvoisuutta vähennetään.","fa":"معتقد است پایداری مالی دولت، خدمات رفاهی و سرمایه‌گذاری سبز باید هم‌زمان تقویت شوند و هزینه سیاست اقلیمی به‌صورت عادلانه توزیع شود، در حالی که فقر و نابرابری نیز کاهش می‌یابد."},
-          "sourceUrl": "https://www.vihreat.fi/tavoitteet/talouden-uudistaminen/"
+          "topic": {
+            "en": "Climate and nature",
+            "fi": "Ilmasto ja luonto",
+            "fa": "اقلیم و طبیعت"
+          },
+          "text": {
+            "en": "Wants Finland to be carbon neutral by 2035 and later carbon negative, and to stop burning fossil fuels, peat and whole logs for energy. Wants to halt the loss of nature by 2030.",
+            "fi": "Haluaa Suomen hiilineutraaliksi 2035 mennessä ja sen jälkeen hiilinegatiiviseksi sekä lopettaa fossiilisten polttoaineiden, turpeen ja runkopuun polttamisen energiaksi. Haluaa pysäyttää luontokadon vuoteen 2030 mennessä.",
+            "fa": "می‌خواهد فنلاند تا ۲۰۳۵ کربن‌خنثی و سپس کربن‌منفی شود و سوزاندن سوخت فسیلی، تورب و تنهٔ درخت برای تولید انرژی پایان یابد. می‌خواهد نابودی طبیعت تا ۲۰۳۰ متوقف شود."
+          },
+          "sourceUrl": "https://www.vihreat.fi/vihreiden-puolueohjelma-2027-2031/"
         }
       ]
     },
     "VAS": {
       "items": [
         {
-          "topic": {"en":"Core focus","fi":"Keskeinen painotus","fa":"تمرکز اصلی"},
-          "text": {"en":"Defines its central goal as an ecologically sustainable and socially just society in which everyone has the material conditions for a dignified life.","fi":"Määrittelee keskeiseksi tavoitteekseen ekologisesti kestävän ja sosiaalisesti oikeudenmukaisen yhteiskunnan, jossa kaikilla on aineelliset edellytykset ihmisarvoiseen elämään.","fa":"هدف محوری خود را جامعه‌ای از نظر زیست‌محیطی پایدار و از نظر اجتماعی عادلانه می‌داند که در آن همه از شرایط مادی لازم برای زندگی باکرامت برخوردار باشند."},
-          "sourceUrl": "https://vasemmisto.fi/vasemmistoliiton-tavoitteet/periaateohjelma-tavoitteet/"
+          "topic": {
+            "en": "Taxes and economy",
+            "fi": "Verot ja talous",
+            "fa": "مالیات و اقتصاد"
+          },
+          "text": {
+            "en": "Wants to tax capital income on the same scale as earnings and to put a 1% wealth tax on assets above €1 million. Wants to keep corporate tax at 20% instead of cutting it.",
+            "fi": "Haluaa verottaa pääomatuloja samalla asteikolla kuin ansiotuloja ja säätää prosentin veron yli miljoonan euron omaisuuksille. Haluaa pitää yhteisöveron 20 prosentissa eikä alentaa sitä.",
+            "fa": "می‌خواهد درآمد سرمایه با همان جدول مالیاتیِ درآمد کار مالیات‌بندی شود و بر دارایی بیش از یک میلیون یورو سالانه یک درصد مالیات وضع شود. می‌خواهد مالیات شرکت‌ها به‌جای کاهش، روی ۲۰ درصد بماند."
+          },
+          "sourceUrl": "https://vasemmisto.fi/ohjelmat/vasemmistoliiton-vaihtoehtobudjetti-2027/"
         },
         {
-          "topic": {"en":"Public services and work","fi":"Julkiset palvelut ja työ","fa":"خدمات عمومی و کار"},
-          "text": {"en":"Prioritises strong publicly provided services, affordable care and education, worker well-being and reducing inequality rather than service cuts driven primarily by savings targets.","fi":"Painottaa vahvoja julkisia palveluja, kohtuuhintaista hoitoa ja koulutusta, työntekijöiden hyvinvointia sekä eriarvoisuuden vähentämistä säästötavoitteista lähtevien palveluleikkausten sijaan.","fa":"خدمات عمومی قوی، مراقبت و آموزش قابل‌دسترس، رفاه کارکنان و کاهش نابرابری را بر کاهش خدمات صرفاً با هدف صرفه‌جویی مقدم می‌داند."},
-          "sourceUrl": "https://vasemmisto.fi/vasemmistoliiton-kunta-ja-aluevaaliohjelma-2025/"
+          "topic": {
+            "en": "Welfare and services",
+            "fi": "Hyvinvointi ja palvelut",
+            "fa": "رفاه و خدمات"
+          },
+          "text": {
+            "en": "Wants to undo cuts to unemployment benefit and housing allowance. Wants non-urgent primary care within 7 days, at least 0.7 care workers per resident in elderly care, and lower client fees.",
+            "fi": "Haluaa perua työttömyysturvan ja asumistuen leikkaukset. Haluaa 7 päivän hoitotakuun, vanhustenhoitoon 0,7 hoitajan mitoituksen ja alemmat asiakasmaksut.",
+            "fa": "می‌خواهد کاهش مقرری بیکاری و کمک‌هزینهٔ مسکن لغو شود. می‌خواهد نوبت درمان غیرفوریِ پایه ظرف ۷ روز داده شود، در مراقبت از سالمندان برای هر نفر دست‌کم ۰٫۷ مراقب باشد و تعرفهٔ خدمات کم شود."
+          },
+          "sourceUrl": "https://vasemmisto.fi/ohjelmat/vasemmistoliiton-vaihtoehtobudjetti-2027/"
         },
         {
-          "topic": {"en":"Equality and minorities","fi":"Yhdenvertaisuus ja vähemmistöt","fa":"برابری و اقلیت‌ها"},
-          "text": {"en":"Treats equal rights, anti-discrimination and protection of linguistic and cultural minorities as core social-policy questions, alongside wider economic equality.","fi":"Pitää yhdenvertaisia oikeuksia, syrjimättömyyttä sekä kielellisten ja kulttuuristen vähemmistöjen suojaa keskeisinä yhteiskuntapoliittisina kysymyksinä taloudellisen tasa-arvon rinnalla.","fa":"حقوق برابر، مقابله با تبعیض و حمایت از اقلیت‌های زبانی و فرهنگی را در کنار برابری اقتصادی از مسائل اساسی سیاست اجتماعی می‌داند."},
-          "sourceUrl": "https://vasemmisto.fi/kotimaisten-kielivahemmistojen-ohjelma-julkaistu/"
+          "topic": {
+            "en": "Immigration",
+            "fi": "Maahanmuutto",
+            "fa": "مهاجرت"
+          },
+          "text": {
+            "en": "Wants to raise the yearly refugee quota to 2,500 (it has usually been 750). Wants to make it easier for immigrants' families to join them.",
+            "fi": "Haluaa nostaa vuotuisen pakolaiskiintiön 2 500 henkilöön (se on yleensä ollut 750). Haluaa helpottaa perheenyhdistämistä.",
+            "fa": "می‌خواهد سهمیهٔ سالانهٔ پذیرش پناهنده به ۲۵۰۰ نفر برسد (معمولاً ۷۵۰ نفر بوده است). می‌خواهد پیوستن خانوادهٔ مهاجران به آن‌ها آسان‌تر شود."
+          },
+          "sourceUrl": "https://vasemmisto.fi/ohjelmat/vasemmistoliiton-siirtolaispoliittinen-ohjelma/"
+        },
+        {
+          "topic": {
+            "en": "Climate, EU and security",
+            "fi": "Ilmasto, EU ja turvallisuus",
+            "fa": "اقلیم، اتحادیه اروپا و امنیت"
+          },
+          "text": {
+            "en": "Wants EU budget rules not to stop member states from making the investments needed for a fair climate transition.",
+            "fi": "Haluaa, etteivät EU:n finanssipolitiikan säännöt estä reilun ilmastosiirtymän vaatimia investointeja jäsenmaissa.",
+            "fa": "می‌خواهد قواعد بودجه‌ای اتحادیه اروپا مانع سرمایه‌گذاری‌های لازم کشورها برای گذار اقلیمیِ عادلانه نشود."
+          },
+          "sourceUrl": "https://vasemmisto.fi/eurovaalit/eurovaaliohjelma/"
         }
       ]
     },
     "KESK": {
       "items": [
         {
-          "topic": {"en":"Core focus","fi":"Keskeinen painotus","fa":"تمرکز اصلی"},
-          "text": {"en":"Presents itself as a moderate, conciliatory party for all of Finland, stressing regional vitality, families, community, equality, sustainability and reasonable livelihoods throughout the country.","fi":"Kuvaa itseään koko Suomen maltilliseksi ja sovittelevaksi puolueeksi, joka korostaa alueiden elinvoimaa, perheitä, yhteisöllisyyttä, tasa-arvoa, kestävyyttä ja kohtuullista toimeentuloa kaikkialla maassa.","fa":"خود را حزبی میانه‌رو و مصالحه‌جو برای سراسر فنلاند معرفی می‌کند و بر پویایی مناطق، خانواده، اجتماع، برابری، پایداری و معیشت مناسب در همه نقاط کشور تأکید دارد."},
-          "sourceUrl": "https://keskusta.fi/periaateohjelma-2026/"
+          "topic": {
+            "en": "Taxes and economy",
+            "fi": "Verot ja talous",
+            "fa": "مالیات و اقتصاد"
+          },
+          "text": {
+            "en": "Wants to cancel the cut in corporate tax from 20% to 18%. Wants to raise electricity tax on data centres and use the money to lower it for households.",
+            "fi": "Haluaa perua yhteisöveron alennuksen 20 prosentista 18 prosenttiin. Haluaa korottaa datakeskusten sähköveroa ja alentaa tuotolla kotitalouksien sähköveroa.",
+            "fa": "می‌خواهد کاهش مالیات شرکت‌ها از ۲۰ به ۱۸ درصد لغو شود. می‌خواهد مالیات برق مراکز داده را بالا ببرد و با درآمدش مالیات برق خانوارها را کم کند."
+          },
+          "sourceUrl": "https://keskusta.fi/wp-content/uploads/2026/11/Keskustan-vaihtoehtobudjetti-2027.pdf"
         },
         {
-          "topic": {"en":"Immigration","fi":"Maahanmuutto","fa":"مهاجرت"},
-          "text": {"en":"Supports managed work- and skills-based immigration tied to labour-market and growth needs, proposes a points-based model, wants foreign graduates to have a path to permanent residence and citizenship, and stresses commitment to Finnish laws and social norms as part of integration.","fi":"Kannattaa hallittua työ- ja osaamisperusteista maahanmuuttoa työmarkkinoiden ja kasvun tarpeisiin, esittää pisteytysmallia, haluaa Suomessa valmistuneille ulkomaalaisille polun pysyvään oleskeluun ja kansalaisuuteen sekä korostaa kotoutumisessa sitoutumista Suomen lakeihin ja yhteiskunnan pelisääntöihin.","fa":"از مهاجرت کاری و مهارت‌محورِ کنترل‌شده متناسب با نیاز بازار کار و رشد حمایت می‌کند، مدل امتیازی پیشنهاد می‌دهد، برای فارغ‌التحصیلان خارجی مسیر اقامت و شهروندی می‌خواهد و در ادغام بر پایبندی به قوانین و قواعد اجتماعی فنلاند تأکید می‌کند."},
+          "topic": {
+            "en": "Welfare and services",
+            "fi": "Hyvinvointi ja palvelut",
+            "fa": "رفاه و خدمات"
+          },
+          "text": {
+            "en": "Wants no new rises in health and social care client fees, and more funding for organisations that help children, disabled people and older people.",
+            "fi": "Haluaa estää uudet sote-asiakasmaksujen korotukset ja lisätä rahaa lapsia, vammaisia ja ikäihmisiä auttaville järjestöille.",
+            "fa": "می‌خواهد تعرفهٔ خدمات درمانی و اجتماعی دوباره افزایش نیابد و بودجهٔ سازمان‌های یاری‌رسان به کودکان، معلولان و سالمندان بیشتر شود."
+          },
+          "sourceUrl": "https://keskusta.fi/wp-content/uploads/2026/11/Keskustan-vaihtoehtobudjetti-2027.pdf"
+        },
+        {
+          "topic": {
+            "en": "Immigration",
+            "fi": "Maahanmuutto",
+            "fa": "مهاجرت"
+          },
+          "text": {
+            "en": "Wants controlled immigration for work and skills, chosen with a points system. Wants a path to permanent residence and citizenship for foreigners who graduate in Finland.",
+            "fi": "Haluaa hallittua työ- ja osaamisperusteista maahanmuuttoa pisteytysmallin avulla. Haluaa Suomessa valmistuneille ulkomaalaisille polun pysyvään oleskeluun ja kansalaisuuteen.",
+            "fa": "می‌خواهد مهاجرت کاری و مهارتی کنترل‌شده باشد و متقاضیان با نظام امتیازی انتخاب شوند. می‌خواهد خارجی‌هایی که در فنلاند فارغ‌التحصیل می‌شوند مسیر اقامت دائم و شهروندی داشته باشند."
+          },
           "sourceUrl": "https://keskusta.fi/ajankohtaista/uutiset/keskustalta-maahanmuuttopoliittinen-linjapaperi-keskiossa-suomalaiset-arvot-ja-pelisaannot/"
         },
         {
-          "topic": {"en":"Economy and regions","fi":"Talous ja alueet","fa":"اقتصاد و مناطق"},
-          "text": {"en":"Links economic policy to the viability of regions, local enterprise, agriculture and a sustainable transition, while emphasising moderation and keeping basic services and opportunities available outside the largest cities.","fi":"Kytkee talouspolitiikan alueiden elinvoimaan, paikalliseen yrittäjyyteen, maatalouteen ja kestävään siirtymään sekä korostaa kohtuullisuutta ja peruspalvelujen ja mahdollisuuksien säilymistä myös suurimpien kaupunkien ulkopuolella.","fa":"سیاست اقتصادی را با زنده‌ماندن مناطق، کسب‌وکار محلی، کشاورزی و گذار پایدار پیوند می‌دهد و بر حفظ خدمات پایه و فرصت‌ها در خارج از بزرگ‌ترین شهرها تأکید دارد."},
-          "sourceUrl": "https://keskusta.fi/periaateohjelma-2026/"
+          "topic": {
+            "en": "Climate and energy",
+            "fi": "Ilmasto ja energia",
+            "fa": "اقلیم و انرژی"
+          },
+          "text": {
+            "en": "Wants Finland to produce its own energy, with more nuclear power and secure supplies of wood chips and peat. Wants no wider taxation of bioenergy.",
+            "fi": "Haluaa Suomen energiaomavaraiseksi: lisää ydinvoimaa sekä metsähakkeen ja turpeen saatavuuden turvaamista. Ei halua laajentaa bioenergian verotusta.",
+            "fa": "می‌خواهد فنلاند در انرژی خودکفا شود: انرژی هسته‌ای بیشتر و تأمین مطمئن خرده‌چوب جنگلی و تورب. نمی‌خواهد مالیات بر انرژی زیستی گسترده‌تر شود."
+          },
+          "sourceUrl": "https://keskusta.fi/wp-content/uploads/2026/08/Keskustan-ilmasto-energia-ja-ymparistolinjaus-2026-1.pdf"
         }
       ]
     },
     "KD": {
       "items": [
         {
-          "topic": {"en":"Core focus","fi":"Keskeinen painotus","fa":"تمرکز اصلی"},
-          "text": {"en":"Builds its politics on Christian-democratic values, human dignity, family and community responsibility, support for vulnerable people and a socially responsible market economy.","fi":"Rakentaa politiikkansa kristillisdemokraattisille arvoille, ihmisarvolle, perheen ja yhteisön vastuulle, heikommassa asemassa olevien tukemiselle ja sosiaalisesti vastuulliselle markkinataloudelle.","fa":"سیاست خود را بر ارزش‌های دموکراسی مسیحی، کرامت انسانی، مسئولیت خانواده و جامعه، حمایت از افراد آسیب‌پذیر و اقتصاد بازار با مسئولیت اجتماعی بنا می‌کند."},
-          "sourceUrl": "https://www.kd.fi/politiikka/"
+          "topic": {
+            "en": "Taxes and economy",
+            "fi": "Verot ja talous",
+            "fa": "مالیات و اقتصاد"
+          },
+          "text": {
+            "en": "Wants to fix public finances by €9 billion, mostly through spending cuts. Wants VAT on food and medicines lowered to 12% and the general VAT rate raised to 26%.",
+            "fi": "Haluaa sopeuttaa julkista taloutta 9 miljardilla, pääosin menoja leikkaamalla. Haluaa laskea ruoan ja lääkkeiden arvonlisäveron 12 prosenttiin ja nostaa yleisen verokannan 26 prosenttiin.",
+            "fa": "می‌خواهد وضع مالی دولت را ۹ میلیارد یورو بهبود دهد، بیشتر با کاهش هزینه‌ها. می‌خواهد مالیات بر ارزش افزودهٔ غذا و دارو به ۱۲ درصد کاهش و نرخ عمومی آن به ۲۶ درصد افزایش یابد."
+          },
+          "sourceUrl": "https://www.kd.fi/kd-lehti/politiikka/lapsiperheilta-ja-elakelaisilta-ei-leikata-kristillisdemokraatit-sopeuttaisivat-taloutta-9-miljardilla-tinkimatta-tarkeimmista/"
         },
         {
-          "topic": {"en":"Immigration","fi":"Maahanmuutto","fa":"مهاجرت"},
-          "text": {"en":"Supports controlled and humane immigration, is positive toward work-based immigration and faster permits, favours quota-refugee intake, and stresses language learning, integration and making better use of immigrants' existing skills.","fi":"Kannattaa hallittua ja inhimillistä maahanmuuttoa, suhtautuu myönteisesti työperäiseen maahanmuuttoon ja lupaprosessien nopeuttamiseen, tukee kiintiöpakolaisjärjestelmää sekä korostaa kielikoulutusta, kotoutumista ja maahanmuuttajien osaamisen hyödyntämistä.","fa":"از مهاجرت کنترل‌شده و انسانی حمایت می‌کند، نسبت به مهاجرت کاری و تسریع مجوزها دیدگاه مثبت دارد، پذیرش پناهنده از مسیر سهمیه را تأیید می‌کند و بر آموزش زبان، ادغام و استفاده از مهارت‌های مهاجران تأکید دارد."},
-          "sourceUrl": "https://www.kd.fi/kristillisdemokraattiset-aakkoset/"
+          "topic": {
+            "en": "Welfare and services",
+            "fi": "Hyvinvointi ja palvelut",
+            "fa": "رفاه و خدمات"
+          },
+          "text": {
+            "en": "Wants families with children to be able to choose joint taxation. Wants older people to be able to share a carer and split the wage costs.",
+            "fi": "Haluaa lapsiperheille mahdollisuuden valita perheverotus. Haluaa hoitajapooleja, joissa ikäihmiset voivat yhdessä maksaa hoitajan palkkakulut.",
+            "fa": "می‌خواهد خانواده‌های دارای فرزند بتوانند مالیات مشترک خانوادگی را انتخاب کنند. می‌خواهد سالمندان بتوانند به‌طور گروهی یک مراقب استخدام کنند و دستمزدش را تقسیم کنند."
+          },
+          "sourceUrl": "https://www.kd.fi/ajankohtaista/nakokulmat/sari-essayah-puoluevaltuustossa-kristillisdemokraatit-esittaa-lapsiperheille-perheverotusta-ja-ikaantyvien-avuksi-hoitajapooleja/"
         },
         {
-          "topic": {"en":"Family and social policy","fi":"Perhe- ja sosiaalipolitiikka","fa":"خانواده و سیاست اجتماعی"},
-          "text": {"en":"Gives unusually high priority to family policy, children, older people and social cohesion, alongside education and access to health and social services.","fi":"Antaa poikkeuksellisen vahvan painon perhepolitiikalle, lapsille, ikääntyneille ja yhteisöllisyydelle sekä koulutukselle ja sosiaali- ja terveyspalvelujen saatavuudelle.","fa":"به سیاست خانواده، کودکان، سالمندان و انسجام اجتماعی وزن زیادی می‌دهد و هم‌زمان بر آموزش و دسترسی به خدمات اجتماعی و درمانی تأکید دارد."},
-          "sourceUrl": "https://www.kd.fi/ohjelmat/"
+          "topic": {
+            "en": "Immigration",
+            "fi": "Maahanmuutto",
+            "fa": "مهاجرت"
+          },
+          "text": {
+            "en": "Wants to help mainly quota refugees and persecuted people, and to attract more foreign experts. Wants immigrants to learn the language, commit to Finnish values and laws, and find work.",
+            "fi": "Haluaa auttaa erityisesti kiintiöpakolaisia ja vainoa pakenevia sekä houkutella lisää ulkomaisia asiantuntijoita. Haluaa, että maahanmuuttajat oppivat kielen, sitoutuvat suomalaisiin arvoihin ja lakeihin ja työllistyvät.",
+            "fa": "می‌خواهد کمک بیشتر به پناهندگان سهمیه‌ای و افراد تحت تعقیب برسد و متخصصان خارجی بیشتری جذب شوند. می‌خواهد مهاجران زبان یاد بگیرند، به ارزش‌ها و قوانین فنلاند پایبند باشند و کار پیدا کنند."
+          },
+          "sourceUrl": "https://www.kd.fi/uusi-maahanmuuttopoliittinen-ohjelma/"
+        },
+        {
+          "topic": {
+            "en": "Climate and energy",
+            "fi": "Ilmasto ja energia",
+            "fa": "اقلیم و انرژی"
+          },
+          "text": {
+            "en": "Wants nuclear power at the core of energy independence, including EU-wide type approval for small reactors. Wants domestic fuels such as wood and peat secured for emergencies.",
+            "fi": "Haluaa ydinvoiman energiaomavaraisuuden ytimeen ja pienreaktoreille EU-tason tyyppihyväksynnän. Haluaa turvata kotimaiset polttoaineet, kuten puun ja turpeen, huoltovarmuuden vuoksi.",
+            "fa": "می‌خواهد انرژی هسته‌ای محور خودکفایی انرژی باشد و رآکتورهای کوچک در سطح اتحادیه اروپا یک‌جا تأیید فنی بگیرند. می‌خواهد سوخت‌های داخلی مانند چوب و تورب برای شرایط اضطراری در دسترس بمانند."
+          },
+          "sourceUrl": "https://www.kd.fi/app/uploads/2026/08/Ymparisto-energia-ja-ilmasto-ohjelma_2026_.pdf"
         }
       ]
     },
     "LIIK": {
       "items": [
         {
-          "topic": {"en":"Core focus","fi":"Keskeinen painotus","fa":"تمرکز اصلی"},
-          "text": {"en":"Emphasises evidence- and expert-based decision-making, citizen participation outside traditional party blocs, individual responsibility and pragmatic problem-solving.","fi":"Korostaa tutkittuun tietoon ja asiantuntijuuteen perustuvaa päätöksentekoa, kansalaisten osallistumista perinteisten puolueleirien ulkopuolella, yksilön vastuuta ja käytännönläheistä ongelmanratkaisua.","fa":"بر تصمیم‌گیری مبتنی بر شواهد و نظر کارشناسی، مشارکت شهروندان فراتر از بلوک‌های سنتی حزبی، مسئولیت فردی و حل مسئله عمل‌گرایانه تأکید دارد."},
-          "sourceUrl": "https://www.liikenyt.fi/periaatteet"
-        },
-        {
-          "topic": {"en":"Economy","fi":"Talous","fa":"اقتصاد"},
-          "text": {"en":"Currently puts economic growth, entrepreneurship and private-sector job creation at the top of its agenda; its growth programme proposes lower corporate taxation for investment and reforms intended to make small-business growth easier.","fi":"Asettaa tällä hetkellä talouskasvun, yrittäjyyden ja yksityisen sektorin työpaikkojen luomisen politiikkansa kärkeen; kasvuohjelmassa esitetään investointeihin kannustavaa yhteisöverotusta ja pienten yritysten kasvua helpottavia uudistuksia.","fa":"در حال حاضر رشد اقتصادی، کارآفرینی و ایجاد شغل در بخش خصوصی را در صدر اولویت‌ها قرار داده و در برنامه رشد خود کاهش مالیات شرکت‌ها در ازای سرمایه‌گذاری و تسهیل رشد کسب‌وکارهای کوچک را پیشنهاد می‌کند."},
+          "topic": {
+            "en": "Taxes and economy",
+            "fi": "Verot ja talous",
+            "fa": "مالیات و اقتصاد"
+          },
+          "text": {
+            "en": "Wants to cut corporate tax to 15% for companies that invest and to charge new companies none for their first three years. Wants to lower VAT on food to 5%.",
+            "fi": "Haluaa alentaa investoivien yritysten yhteisöveron 15 prosenttiin ja vapauttaa uudet yritykset siitä kolmeksi ensimmäiseksi vuodeksi. Haluaa laskea ruoan arvonlisäveron 5 prosenttiin.",
+            "fa": "می‌خواهد مالیات شرکت‌هایی که سرمایه‌گذاری می‌کنند ۱۵ درصد شود و شرکت‌های نوپا سه سال اول از این مالیات معاف باشند. می‌خواهد مالیات بر ارزش افزودهٔ غذا به ۵ درصد کاهش یابد."
+          },
           "sourceUrl": "https://www.liikenyt.fi/ajankohtaista/liike-nyt-kasvuohjelma-2025"
         },
         {
-          "topic": {"en":"Climate and welfare","fi":"Ilmasto ja hyvinvointi","fa":"اقلیم و رفاه"},
-          "text": {"en":"Its basic principles accept climate change as a major risk and call for environmentally sustainable decisions, while also supporting a Nordic welfare safety net and a regulated market economy.","fi":"Perusperiaatteissa ilmastonmuutos tunnustetaan suureksi riskiksi ja päätöksiltä edellytetään ympäristökestävyyttä; samalla puolue tukee pohjoismaista hyvinvointiturvaa ja säädeltyä markkinataloutta.","fa":"در اصول پایه خود تغییر اقلیم را یک خطر بزرگ می‌داند و بر تصمیم‌های پایدار محیط‌زیستی تأکید می‌کند، در عین حال از شبکه ایمنی دولت رفاه نوردیک و اقتصاد بازارِ تنظیم‌شده حمایت دارد."},
-          "sourceUrl": "https://www.liikenyt.fi/periaatteet"
+          "topic": {
+            "en": "Welfare and services",
+            "fi": "Hyvinvointi ja palvelut",
+            "fa": "رفاه و خدمات"
+          },
+          "text": {
+            "en": "Wants to freeze yearly index increases to benefits other than pensions. Wants to replace only half of public-sector staff who retire.",
+            "fi": "Haluaa jäädyttää muiden etuuksien kuin eläkkeiden indeksikorotukset. Haluaa täyttää vain puolet julkiselta sektorilta eläköityvien tehtävistä.",
+            "fa": "می‌خواهد افزایش سالانهٔ مزایا (به‌جز بازنشستگی) متناسب با قیمت‌ها متوقف شود. می‌خواهد به‌جای کارکنان دولتیِ بازنشسته‌شده فقط نصف همان تعداد استخدام شود."
+          },
+          "sourceUrl": "https://www.liikenyt.fi/ajankohtaista/ryhmpuhe-652026"
+        },
+        {
+          "topic": {
+            "en": "Immigration",
+            "fi": "Maahanmuutto",
+            "fa": "مهاجرت"
+          },
+          "text": {
+            "en": "Wants more work-based immigration, with state recruitment offices abroad that also teach the language and Finnish society.",
+            "fi": "Haluaa lisää työperäistä maahanmuuttoa ja valtion rekrytointitoimistoja ulkomaille, joissa annetaan myös kieli- ja yhteiskuntakoulutusta.",
+            "fa": "می‌خواهد مهاجرت کاری بیشتر شود و دولت در خارج از کشور دفترهای جذب نیرو باز کند که زبان و آشنایی با جامعهٔ فنلاند هم آموزش دهند."
+          },
+          "sourceUrl": "https://www.liikenyt.fi/ajankohtaista/liike-nytin-vastaukset-hallitustunnustelijanbsppetteri-orpolta-saatuihin-kysymyksiin"
+        },
+        {
+          "topic": {
+            "en": "Defence",
+            "fi": "Puolustus",
+            "fa": "دفاع"
+          },
+          "text": {
+            "en": "Wants Finland to build up its own drone defence and to produce drones jointly with Ukraine.",
+            "fi": "Haluaa rakentaa Suomelle oman droonipuolustuksen ja aloittaa yhteistuotannon Ukrainan kanssa.",
+            "fa": "می‌خواهد فنلاند سامانهٔ دفاع پهپادی خودش را بسازد و تولید مشترک پهپاد با اوکراین را آغاز کند."
+          },
+          "sourceUrl": "https://www.liikenyt.fi/ajankohtaista/ryhmpuhe-652026"
         }
       ]
     }

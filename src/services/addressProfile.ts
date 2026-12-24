@@ -48,6 +48,8 @@ import { findPostalCodeForPoint } from './postalGeometry'
 export interface Indicator {
   metric: InsightMetric
   comparison: Comparison
+  /** The values ranked among, for drawing the ranking. */
+  values: number[]
   /** City-wide value, for the language shares only. */
   city?: number
   /** Among every postal code area in Finland, for postal code figures. */
@@ -101,7 +103,7 @@ function postalComparisons(profile: AddressProfile): void {
       return value === null ? [] : [{ id: area.code, value }]
     })
     const comparison = compareAmong(values, own.code)
-    return comparison ? [{ metric, comparison }] : []
+    return comparison ? [{ metric, comparison, values: values.map((item) => item.value) }] : []
   }
   profile.postalIndicators = (
     ['income', 'students', 'unemployed', 'employed', 'population'] as const
@@ -136,11 +138,11 @@ async function languageComparisons(name: string): Promise<Indicator[]> {
       ['language-other', 2, city.other],
     ] as const
   ).flatMap(([metric, index, cityValue]) => {
-    const comparison = compareAmong(
-      peers.map(([key, record]) => ({ id: key, value: record.l[index] })),
-      `pienalue:${name}`,
-    )
-    return comparison ? [{ metric, comparison, city: cityValue }] : []
+    const values = peers.map(([key, record]) => ({ id: key, value: record.l[index] }))
+    const comparison = compareAmong(values, `pienalue:${name}`)
+    return comparison
+      ? [{ metric, comparison, city: cityValue, values: values.map((item) => item.value) }]
+      : []
   })
 }
 

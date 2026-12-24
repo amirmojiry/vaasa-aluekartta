@@ -22,7 +22,7 @@ import {
 /** Categorical slots in fixed order; every bar also carries the address name. */
 const COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac']
 
-const { buildUrl, language } = useI18n()
+const { buildUrl, language, t } = useI18n()
 const { text, number, percent, year, distance, metric } = useAddressFormat()
 const words = computed(() => SAVED_MESSAGES[language.value])
 
@@ -211,6 +211,14 @@ const votes = computed(() =>
   }),
 )
 
+function partyHref(
+  entry: (typeof entries.value)[number],
+  party: { code: string; linked: boolean },
+): string | undefined {
+  if (!party.linked) return undefined
+  return buildUrl({ party: party.code, city: entry.profile.municipality.code })
+}
+
 function drawMap(): void {
   if (!mapElement.value) return
   map = L.map(mapElement.value).setView(VAASA_CENTER, 12)
@@ -328,7 +336,9 @@ onBeforeUnmount(() => {
         </section>
 
         <section class="address-card">
-          <h2><component :is="SECTION_ICONS.elections" class="ui-icon" />{{ text.elections }}</h2>
+          <h2>
+            <component :is="SECTION_ICONS.elections" class="ui-icon" />{{ t('navElections') }}
+          </h2>
           <div class="compare-rows">
             <div v-for="vote in votes" :key="vote.entry.address.id" class="compare-row">
               <h3>
@@ -342,7 +352,7 @@ onBeforeUnmount(() => {
               <p v-if="!vote.parties.length">{{ words.noData }}</p>
               <ol v-else class="address-votes">
                 <li v-for="party in vote.parties" :key="party.name">
-                  <a :href="party.linked ? buildUrl({ party: party.code }) : undefined">
+                  <a :href="partyHref(vote.entry, party)">
                     <PartyLogo :code="party.code" />{{ party.name }}
                   </a>
                   <strong>{{ party.share }}</strong>

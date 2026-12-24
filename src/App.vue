@@ -5,14 +5,11 @@ import SavedAddressesPage from '@/components/address/SavedAddressesPage.vue'
 import MetricAnalysisPage from '@/components/analysis/MetricAnalysisPage.vue'
 import PartyAnalysisPage from '@/components/analysis/PartyAnalysisPage.vue'
 import AreaDetail from '@/components/areas/AreaDetail.vue'
-import CityStatistics from '@/components/areas/CityStatistics.vue'
-import CityStatisticsSummary from '@/components/areas/CityStatisticsSummary.vue'
-import ElectionHistory from '@/components/areas/ElectionHistory.vue'
 import PienalueDetail from '@/components/areas/PienalueDetail.vue'
 import AddressSearch from '@/components/map/AddressSearch.vue'
 import SiteHeader, { type SiteSection } from '@/components/SiteHeader.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
-import VaasaMap from '@/components/map/VaasaMap.vue'
+import NationPage from '@/components/nation/NationPage.vue'
 import AreaPostalLinks from '@/components/postal/AreaPostalLinks.vue'
 import PostalCodeDetail from '@/components/postal/PostalCodeDetail.vue'
 import { AREA_BY_SLUG } from '@/config/areas'
@@ -63,18 +60,9 @@ const { t } = useI18n()
     <AreaPostalLinks :area-slug="selectedArea.slug" />
   </template>
 
-  <main v-else-if="showMap" class="home-map-section" :aria-label="t('statisticalAreas')">
-    <VaasaMap />
-  </main>
-  <main v-else-if="view === 'statistics'" class="home-map-section" :aria-label="t('navStatistics')">
-    <h1 class="visually-hidden">{{ t('navStatistics') }}</h1>
-    <CityStatisticsSummary />
-    <CityStatistics />
-  </main>
-  <main v-else-if="view === 'elections'" class="home-map-section" :aria-label="t('navElections')">
-    <h1 class="visually-hidden">{{ t('navElections') }}</h1>
-    <ElectionHistory city />
-  </main>
+  <NationPage v-else-if="showMap" view="map" />
+  <NationPage v-else-if="view === 'statistics'" view="statistics" />
+  <NationPage v-else-if="view === 'elections'" view="elections" />
   <main v-else class="home-hero">
     <h1>{{ t('homeTitle') }}</h1>
     <p>{{ t('homeLead') }}</p>
