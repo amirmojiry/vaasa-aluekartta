@@ -4,7 +4,6 @@ import L, { type Map } from 'leaflet'
 
 import SaveAddress from '@/components/address/SaveAddress.vue'
 import AddressSearch from '@/components/map/AddressSearch.vue'
-import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { TILE_LAYER } from '@/config/map'
 import { localizeAreaName, useI18n } from '@/i18n'
 import { shortAddress, useAddressFormat } from '@/services/addressFormat'
@@ -172,10 +171,6 @@ onBeforeUnmount(() => {
   <main class="area-detail-page address-page">
     <header class="area-detail-hero">
       <div class="area-detail-hero__inner">
-        <div class="area-detail-toolbar">
-          <a class="area-back-link" :href="buildUrl()">← {{ text.back }}</a>
-          <LanguageSwitcher />
-        </div>
         <p class="eyebrow">{{ text.eyebrow }}</p>
         <h1 dir="auto">{{ heading ?? text.invalid }}</h1>
         <nav v-if="areaLinks.length" class="address-page__areas" :aria-label="text.belongsTo">

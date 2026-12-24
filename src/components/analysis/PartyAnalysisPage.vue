@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import ThematicMap from '@/components/analysis/ThematicMap.vue'
 import { AREAS } from '@/config/areas'
 import type { AreaLevel, LocalizedAreaNames, LocalizedText } from '@/domain/areas'
@@ -329,15 +328,8 @@ void loadProfile()
 <template>
   <main class="party-page">
     <header class="party-page__hero">
-      <nav class="topbar" :aria-label="t('primaryNavigation')">
-        <a class="brand" :href="buildUrl()">
-          <span class="brand__mark" aria-hidden="true">VA</span>
-          <span>{{ t('appName') }}</span>
-        </a>
-        <LanguageSwitcher />
-      </nav>
       <div class="party-page__intro">
-        <a class="party-page__back" :href="buildUrl()">← {{ text.back }}</a>
+        <a class="party-page__back" :href="buildUrl({ view: 'map' })">← {{ text.back }}</a>
         <p>{{ props.partyCode }}</p>
         <h1>{{ partyName }}</h1>
         <p>{{ text.title }}. {{ text.intro }}</p>
@@ -518,13 +510,13 @@ void loadProfile()
   color: var(--ink);
 }
 .party-page__hero {
-  padding-bottom: 2rem;
+  padding: 1.75rem 0 2rem;
   background: var(--deep-green);
   color: #fff;
 }
 .party-page__intro {
   width: min(1100px, calc(100% - 2rem));
-  margin: 2rem auto 0;
+  margin: 0 auto;
 }
 .party-page__intro > p:first-of-type {
   margin: 0.5rem 0 0;

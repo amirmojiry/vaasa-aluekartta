@@ -5,7 +5,6 @@ import L, { type CircleMarker, type FeatureGroup, type Map, type Polygon } from 
 import AreaStatistics from '@/components/areas/AreaStatistics.vue'
 import AreaStatisticsSummary from '@/components/areas/AreaStatisticsSummary.vue'
 import AddressSearch from '@/components/map/AddressSearch.vue'
-import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import TechnicalInfo from '@/components/areas/TechnicalInfo.vue'
 import { AREAS } from '@/config/areas'
 import { TILE_LAYER, VAASA_CENTER } from '@/config/map'
@@ -33,7 +32,7 @@ const activePoiCategories = ref<PoiCategory[]>([])
 const poiLoading = ref(true)
 const poiFailed = ref(false)
 const poiSourceUrl = ref('https://www.openstreetmap.org/copyright')
-const homeHref = buildUrl()
+const homeHref = buildUrl({ view: 'map' })
 let map: Map | null = null
 let polygon: Polygon | null = null
 let poiGroup: FeatureGroup | null = null
@@ -191,7 +190,6 @@ onBeforeUnmount(() => {
       <div class="area-detail-hero__inner">
         <div class="area-detail-toolbar">
           <a class="area-back-link" :href="homeHref">← {{ t('backToMap') }}</a>
-          <LanguageSwitcher />
         </div>
         <h1>{{ title }}</h1>
         <a v-if="boundary" class="area-detail-parent-link" :href="parentHref">

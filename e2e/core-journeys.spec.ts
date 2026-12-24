@@ -147,6 +147,7 @@ test('loads from the GitHub Pages base path and preserves boundary level in brow
   page,
 }) => {
   await page.goto('/vaasa-aluekartta/?lang=en')
+  await page.getByRole('navigation').getByRole('link', { name: 'Map', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Statistical areas' })).toBeVisible()
 
   const minorButton = page.getByRole('button', { name: /Minor areas/ })
@@ -291,19 +292,19 @@ test('restores a shared major-area URL', async ({ page }) => {
 
 test('keeps the primary journey usable at a mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
+  const fits = () =>
+    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
+
   await page.goto('/vaasa-aluekartta/?lang=en')
+  const search = await page.getByRole('button', { name: 'Search' }).boundingBox()
+  expect(search?.height ?? 0).toBeGreaterThanOrEqual(44)
+  expect(await fits()).toBe(true)
 
-  const searchButton = page.getByRole('button', { name: 'Search' })
+  await page.getByRole('navigation').getByRole('link', { name: 'Map', exact: true }).click()
   const minorButton = page.getByRole('button', { name: /Minor areas/ })
-  const searchBox = await searchButton.boundingBox()
-  const minorBox = await minorButton.boundingBox()
-
-  expect(searchBox?.height ?? 0).toBeGreaterThanOrEqual(44)
-  expect(minorBox?.height ?? 0).toBeGreaterThanOrEqual(44)
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
-  ).toBe(true)
-
+  const minor = await minorButton.boundingBox()
+  expect(minor?.height ?? 0).toBeGreaterThanOrEqual(44)
+  expect(await fits()).toBe(true)
   await minorButton.click()
   await expect(page).toHaveURL(/level=pienalue/)
 })

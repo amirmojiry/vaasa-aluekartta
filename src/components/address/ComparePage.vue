@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import L, { type Map } from 'leaflet'
 
 import type { InsightMetric } from '@/addressI18n'
-import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { TILE_LAYER, VAASA_CENTER } from '@/config/map'
 import { localizeAreaName, useI18n } from '@/i18n'
 import { SAVED_MESSAGES } from '@/savedI18n'
@@ -229,7 +228,6 @@ onBeforeUnmount(() => {
           <a class="area-back-link" :href="buildUrl({ view: 'saved' })">
             ← {{ words.savedTitle }}
           </a>
-          <LanguageSwitcher />
         </div>
         <h1>{{ words.compareTitle }}</h1>
       </div>

@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 
 import AddressSearch from '@/components/map/AddressSearch.vue'
-import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { localeForLanguage, useI18n } from '@/i18n'
 import { SAVED_MESSAGES } from '@/savedI18n'
 import { shortAddress } from '@/services/addressFormat'
@@ -15,7 +14,6 @@ import {
   saveAddress,
   type SavedAddress,
 } from '@/services/savedAddresses'
-import { ADDRESS_MESSAGES } from '@/addressI18n'
 
 const { buildUrl, language } = useI18n()
 const text = computed(() => SAVED_MESSAGES[language.value])
@@ -62,10 +60,6 @@ function remove(item: SavedAddress): void {
   <main class="area-detail-page address-page">
     <header class="area-detail-hero">
       <div class="area-detail-hero__inner">
-        <div class="area-detail-toolbar">
-          <a class="area-back-link" :href="buildUrl()">← {{ ADDRESS_MESSAGES[language].back }}</a>
-          <LanguageSwitcher />
-        </div>
         <h1>{{ text.savedTitle }}</h1>
       </div>
     </header>
