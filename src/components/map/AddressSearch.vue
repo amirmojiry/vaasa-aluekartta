@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
+import { CITIES, cityByCode, cityInQuery } from '@/config/cities'
 import type { GeocodedAddress } from '@/domain/addressSearch'
 import { localeForLanguage, useI18n } from '@/i18n'
 import { SAVED_MESSAGES } from '@/savedI18n'
@@ -10,6 +11,31 @@ import { savedCount } from '@/services/savedAddresses'
 
 const { buildUrl, language } = useI18n()
 const query = ref('')
+// The city of the page being read; otherwise the last one chosen.
+const props = defineProps<{ city?: string }>()
+const CITY_KEY = 'vaasa-aluekartta:city'
+// Storage can be blocked; the choice then lasts for this page only.
+function storedCity(): string | null {
+  try {
+    return window.localStorage.getItem(CITY_KEY)
+  } catch {
+    return null
+  }
+}
+const cityCode = ref(cityByCode(storedCity()).code)
+watch(
+  () => props.city,
+  (code) => {
+    if (code) cityCode.value = code
+  },
+)
+function rememberCity(): void {
+  try {
+    window.localStorage.setItem(CITY_KEY, cityCode.value)
+  } catch {
+    // Not being able to remember the choice is harmless.
+  }
+}
 const places = ref<GeocodedAddress[]>([])
 const saved = computed(() => SAVED_MESSAGES[language.value])
 const savedLabel = computed(() =>
@@ -36,7 +62,8 @@ const messages = computed(() => {
       button: 'جستجو',
       searching: 'در حال جستجو…',
       notFound: 'آدرسی با این عبارت پیدا نشد.',
-      outside: 'این آدرس در محدوده مناطق نقشه‌شده واسا نیست.',
+      outside: 'این آدرس در شهر انتخاب‌شده نیست.',
+      city: 'شهر',
       unavailable: 'جستجوی آدرس موقتاً در دسترس نیست.',
       source: 'جستجوی آدرس با OpenStreetMap Nominatim / Photon',
     }
@@ -48,7 +75,8 @@ const messages = computed(() => {
       button: 'Hae',
       searching: 'Haetaan…',
       notFound: 'Osoitetta ei löytynyt tällä haulla.',
-      outside: 'Osoite ei sijaitse Vaasan kartoitetuilla alueilla.',
+      outside: 'Osoite ei sijaitse valitussa kaupungissa.',
+      city: 'Kaupunki',
       unavailable: 'Osoitehaku ei ole juuri nyt käytettävissä.',
       source: 'Osoitehaku: OpenStreetMap Nominatim / Photon',
     }
@@ -59,7 +87,8 @@ const messages = computed(() => {
     button: 'Search',
     searching: 'Searching…',
     notFound: 'No address was found for that search.',
-    outside: 'This address is outside the mapped Vaasa areas.',
+    outside: 'This address is not in the selected city.',
+    city: 'City',
     unavailable: 'Address search is temporarily unavailable.',
     source: 'Address search: OpenStreetMap Nominatim / Photon',
   }
@@ -74,7 +103,10 @@ async function submitSearch(): Promise<void> {
   places.value = []
 
   try {
-    const result = await lookupAddress(normalized, language.value)
+    // Keep the selector honest when the address names another city.
+    cityCode.value = cityInQuery(normalized).city?.code ?? cityCode.value
+    rememberCity()
+    const result = await lookupAddress(normalized, language.value, cityByCode(cityCode.value))
     if (result.kind === 'found') {
       window.location.assign(addressHref(result.address))
     } else if (result.kind === 'suggestions') {
@@ -96,6 +128,16 @@ async function submitSearch(): Promise<void> {
     <form class="address-search__form" @submit.prevent="submitSearch">
       <label class="address-search__label" for="vaasa-address-search">{{ messages.label }}</label>
       <div class="address-search__controls">
+        <select
+          v-model="cityCode"
+          class="address-search__city"
+          :aria-label="messages.city"
+          @change="rememberCity"
+        >
+          <option v-for="item in CITIES" :key="item.code" :value="item.code">
+            {{ item.names[language] }}
+          </option>
+        </select>
         <!-- prettier-ignore -->
         <input
           id="vaasa-address-search"

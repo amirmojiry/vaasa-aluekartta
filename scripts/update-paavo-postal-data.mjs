@@ -2,40 +2,13 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { livingMetrics } from './lib/paavo-living.mjs'
+import { normalizedMetrics, postalCode } from './lib/paavo-metrics.mjs'
 
 const WFS_URL = 'https://geo.stat.fi/geoserver/postialue/wfs'
 const MAJOR_BOUNDARIES = resolve('public/data/vaasa-suuralueet.geojson')
 const CURRENT_OUTPUT = resolve('public/data/paavo-postal-areas.geojson')
 const HISTORY_OUTPUT = resolve('public/data/paavo-postal-history.json')
 const MIN_STATISTICS_YEAR = 2012
-
-function numberOrNull(value) {
-  if (value === null || value === undefined || value === '' || value === '..' || value === '...') {
-    return null
-  }
-  const parsed = typeof value === 'number' ? value : Number(value)
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null
-}
-
-function propertyNumber(properties, keys) {
-  for (const key of keys) {
-    const value = numberOrNull(properties[key])
-    if (value !== null) return value
-  }
-  return null
-}
-
-function postalCode(properties) {
-  for (const value of [
-    properties.postinumeroalue,
-    properties.postinumero,
-    properties.pno,
-    properties.posti_alue,
-  ]) {
-    if (typeof value === 'string' && /^\d{5}$/.test(value)) return value
-  }
-  return null
-}
 
 function outerRings(geometry) {
   if (!geometry) return []
@@ -206,27 +179,6 @@ async function fetchRelease(releaseYear, bounds) {
     throw new Error(`Paavo ${releaseYear} response is not a GeoJSON FeatureCollection`)
   }
   return { url: url.href, payload }
-}
-
-function normalizedMetrics(properties) {
-  const population = propertyNumber(properties, ['he_vakiy', 'vaesto', 'population'])
-  const employed = propertyNumber(properties, ['pt_tyoll', 'tyoll'])
-  const unemployed = propertyNumber(properties, ['pt_tyott', 'tyot'])
-  const students = propertyNumber(properties, ['pt_opisk', 'opisk'])
-  // Paavo WFS: hr_tuy is residents aged 18+ total, hr_ktu is average income, and hr_mtu is median income.
-  const averageIncome = propertyNumber(properties, ['hr_ktu', 'hr_tulot', 'tulot'])
-  const share = (value) =>
-    value === null || population === null || population <= 0 ? null : (value / population) * 100
-  return {
-    population,
-    employed,
-    unemployed,
-    students,
-    average_income: averageIncome,
-    employed_share: share(employed),
-    unemployed_share: share(unemployed),
-    student_share: share(students),
-  }
 }
 
 async function main() {

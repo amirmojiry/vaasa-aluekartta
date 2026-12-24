@@ -102,3 +102,7 @@
   text-align: start;
   text-decoration: none;
 }
+
+.address-search__controls .address-search__city {
+  flex: 0 0 auto;
+}

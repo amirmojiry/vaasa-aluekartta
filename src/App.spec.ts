@@ -43,7 +43,7 @@ describe('App', () => {
   it('keeps the home page to a heading, the search box and the menu', async () => {
     const wrapper = await mountAt('')
 
-    expect(wrapper.get('h1').text()).toContain('Vaasa address')
+    expect(wrapper.get('h1').text()).toContain('your address')
     expect(wrapper.get('a[href*="lang=fi"]').text()).toContain('FI')
     expect(has(wrapper, 'Address search')).toBe(true)
     expect(has(wrapper, 'Map preview')).toBe(false)

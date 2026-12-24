@@ -229,6 +229,34 @@ test('suggests the building when the exact address is unknown', async ({ page })
   await expect(page).toHaveURL(/view=address/)
 })
 
+test('describes a Tampere address with postal code and city-wide figures', async ({ page }) => {
+  await page.route('https://nominatim.openstreetmap.org/search**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        {
+          display_name: '5, Hämeenkatu, Tampere',
+          lat: '61.4978',
+          lon: '23.7610',
+          address: { house_number: '5' },
+        },
+      ]),
+    }),
+  )
+
+  await page.goto('/vaasa-aluekartta/?lang=en')
+  await page.getByRole('combobox', { name: 'City' }).selectOption({ label: 'Tampere' })
+  await page.getByRole('searchbox', { name: 'Search address' }).fill('Hämeenkatu 5')
+  await page.getByRole('button', { name: 'Search' }).click()
+
+  await expect(page).toHaveURL(/view=address/)
+  await expect(page.getByRole('heading', { name: /Who lives in this postal code/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Mother tongue/ })).toBeVisible()
+  await expect(page.getByText('not yet available for Tampere')).toBeVisible()
+  await expect(page.getByText(/Ranked among \d+ Tampere postal codes/)).toBeVisible()
+})
+
 test('suggests an address for a misspelled street', async ({ page }) => {
   await page.route('https://nominatim.openstreetmap.org/search**', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),

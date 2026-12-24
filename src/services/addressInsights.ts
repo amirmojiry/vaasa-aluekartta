@@ -1,9 +1,6 @@
 import type { PoiCategory, PoiFeature } from '@/domain/pois'
 
 /** Areas with fewer residents than this are not ranked: their shares swing too much. */
-/** The Paavo snapshot also holds neighbouring municipalities. */
-export const VAASA_MUNICIPALITY = '905'
-
 export const MIN_POSTAL_POPULATION = 150
 export const MIN_MINOR_AREA_POPULATION = 100
 
