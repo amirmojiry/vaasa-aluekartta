@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 22
       - name: Install osmium
-        run: pip install osmium
+        run: pip install 'osmium>=4,<5'
       - name: Download the Finland extract
         run: curl -sS -L --fail --retry 3 -o "$RUNNER_TEMP/finland.osm.pbf" https://download.geofabrik.de/europe/finland-latest.osm.pbf
       - name: Extract places
