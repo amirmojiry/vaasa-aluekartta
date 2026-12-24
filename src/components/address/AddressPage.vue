@@ -249,8 +249,6 @@ onBeforeUnmount(() => {
             </ul>
           </section>
 
-          <p v-if="!inVaasa" class="address-card">{{ text.noPlaces(cityName) }}</p>
-
           <section v-if="places.length" id="daily-life" class="address-card">
             <h2>{{ text.daily }}</h2>
             <ul class="address-places">
@@ -397,12 +395,12 @@ onBeforeUnmount(() => {
         </template>
 
         <section class="address-card">
-          <h2>{{ inVaasa ? text.map : text.addressMap }}</h2>
+          <h2>{{ text.map }}</h2>
           <div
             ref="mapElement"
             class="map-canvas address-map"
             role="region"
-            :aria-label="inVaasa ? text.map : text.addressMap"
+            :aria-label="text.map"
           />
         </section>
 

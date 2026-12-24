@@ -31,7 +31,7 @@ import {
   fetchElectionStatisticsDatabase,
   topParties,
 } from './electionStatistics'
-import { fetchPoiFeatureCollection } from './poiData'
+import { fetchCityPoiFeatureCollection, fetchPoiFeatureCollection } from './poiData'
 import { fetchMajorAreaPopulationHistoryDatabase } from './populationHistory'
 import { fetchPostalCodeCollection, postalMetricValue } from './postalData'
 import { findPostalCodeForPoint } from './postalGeometry'
@@ -205,6 +205,11 @@ export async function loadAddressProfile(lat: number, lon: number): Promise<Addr
       profile.postalCollection = postal
       profile.postal = findPostalCodeForPoint(lat, lon, postal.areas)
       postalComparisons(profile)
+      await attempt(async () => {
+        const collection = await fetchCityPoiFeatureCollection(found.city.code)
+        profile.places = nearestPlaces(collection.features, lat, lon)
+        profile.placesDate = collection.generatedAt?.slice(0, 10) ?? ''
+      })
     })
     if (elsewhere || profile.outside) return profile
   }

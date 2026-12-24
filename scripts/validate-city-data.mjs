@@ -8,6 +8,7 @@ function assert(condition, message) {
 }
 
 const files = (await readdir(DIRECTORY)).filter((name) => name.endsWith('.json'))
+const KINDS = ['supermarkets', 'bus-stops', 'schools', 'daycare', 'healthcare', 'parks-playgrounds']
 assert(files.length, 'no city files')
 
 for (const name of files) {
@@ -24,6 +25,14 @@ for (const name of files) {
   assert(Math.abs(finnish + swedish + other - 100) < 0.01, `${name} language shares`)
   const total = city.election.parties.reduce((sum, party) => sum + party.percent, 0)
   assert(total > 98 && total < 102, `${name} party shares add up to ${total}`)
+
+  const places = JSON.parse(await readFile(resolve(DIRECTORY, `${city.code}-pois.geojson`), 'utf8'))
+  assert(places.source?.licence === 'ODbL 1.0', `${city.code} places licence`)
+  for (const kind of KINDS)
+    assert(
+      places.features.some((feature) => feature.properties.category === kind),
+      `${city.code} has no ${kind}`,
+    )
 }
 
 console.log(`City snapshots validated: ${files.length}`)

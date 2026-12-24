@@ -18,7 +18,7 @@ const messages = {
     navSaved: 'Saved addresses',
     homeTitle: 'What is it like to live at your address?',
     homeLead:
-      'Type a street address in Vaasa, Seinäjoki or Tampere to see incomes and homes, languages spoken and how people voted.',
+      'Type a street address in Vaasa, Seinäjoki or Tampere to see shops and buses nearby, incomes and homes, languages spoken and how people voted.',
     primaryNavigation: 'Primary navigation',
     homeAria: 'Vaasa Aluekartta home',
     majorAreas: 'Major areas',
@@ -137,7 +137,7 @@ const messages = {
     navSaved: 'Tallennetut osoitteet',
     homeTitle: 'Millaista osoitteessasi on asua?',
     homeLead:
-      'Kirjoita katuosoite Vaasasta, Seinäjoelta tai Tampereelta, niin näet tulot ja asunnot, puhutut kielet ja sen, miten alueella äänestettiin.',
+      'Kirjoita katuosoite Vaasasta, Seinäjoelta tai Tampereelta, niin näet lähikaupat ja bussit, tulot ja asunnot, puhutut kielet ja sen, miten alueella äänestettiin.',
     primaryNavigation: 'Päänavigointi',
     homeAria: 'Vaasan aluekartan etusivu',
     majorAreas: 'Suuralueet',
@@ -256,7 +256,7 @@ const messages = {
     navSaved: 'آدرس‌های ذخیره‌شده',
     homeTitle: 'زندگی در آدرسِ شما چطور است؟',
     homeLead:
-      'آدرسی در واسا، سینه‌یوکی یا تامپره بنویسید تا درآمد و خانه‌ها، زبان مردم و رأی را ببینید.',
+      'آدرسی در واسا، سینه‌یوکی یا تامپره بنویسید تا فروشگاه و اتوبوس نزدیک، درآمد و خانه‌ها، زبان مردم و رأی را ببینید.',
     primaryNavigation: 'ناوبری اصلی',
     homeAria: 'صفحه اصلی نقشه مناطق واسا',
     majorAreas: 'مناطق بزرگ',
