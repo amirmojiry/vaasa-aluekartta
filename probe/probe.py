@@ -33,3 +33,25 @@ attempt('vr', lambda: wfs('https://kartta.hel.fi/ws/geoserver/avoindata/wfs', 'a
 for layer in ['seutukartta_pien_2021', 'seutukartta_tila_2021']:
     attempt(layer, lambda l=layer: wfs('https://kartta.hsy.fi/geoserver/wfs', 'taustakartat_ja_aluejaot:' + l, 6))
 json.dump(out, open('probe/result.json', 'w'), ensure_ascii=False)
+
+full = {}
+try:
+    data = wfs('https://kartta.hel.fi/ws/geoserver/avoindata/wfs', 'avoindata:Aluesarjat_vaestorakenne_vr_2025', 1000)
+    rows = [f['properties'] for f in data['features']]
+    groups = {}
+    for r in rows:
+        key = str(r.get('kokotun'))[:2]
+        g = groups.setdefault(key, {'areas': 0, 'population': 0, 'lang': 0, 'missing_lang': 0, 'names': []})
+        g['areas'] += 1
+        g['population'] += r.get('vr_vakiy') or 0
+        parts = [r.get(k) for k in ('vr_kiel_su_sa', 'vr_kiel_ru', 'vr_kiel_vier')]
+        if any(p is None for p in parts):
+            g['missing_lang'] += 1
+        else:
+            g['lang'] += sum(parts)
+        if len(g['names']) < 6:
+            g['names'].append([r.get('nimi'), r.get('kokotun'), r.get('vr_vakiy'), parts])
+    out['groups'] = groups
+except Exception as error:
+    out['groups'] = str(error)
+json.dump(out, open('probe/result.json', 'w'), ensure_ascii=False)
