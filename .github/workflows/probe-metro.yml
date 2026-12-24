@@ -2,7 +2,7 @@ name: Probe metro sources
 on:
   push:
     branches: [claude/metro-languages]
-    paths: [probe/probe.py, .github/workflows/probe-metro.yml]
+    paths: [scripts/update-language-areas.py, .github/workflows/probe-metro.yml]
 permissions:
   contents: write
 jobs:
@@ -10,10 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 probe/probe.py
+      - run: python3 scripts/update-language-areas.py > probe/log.txt 2>&1 || true
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add probe/result.json
-          git commit -m 'probe: metro sources'
+          git add probe/log.txt
+          git add public/data/language-areas 2>/dev/null || true
+          git commit -m 'data: neighbourhood languages'
           git push
