@@ -407,7 +407,7 @@ onBeforeUnmount(() => {
                 <span>
                   {{ municipalParty(result.code) }}
                   <small v-if="cityShare(result.code)">
-                    · {{ cityName }}: {{ cityShare(result.code) }}
+                    {{ cityName }}: {{ cityShare(result.code) }}
                   </small>
                 </span>
                 <strong>{{ percent(result.percent) }}</strong>

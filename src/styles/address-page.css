@@ -347,3 +347,7 @@
   font-style: normal;
   font-weight: 700;
 }
+
+.address-votes small {
+  display: block;
+}
