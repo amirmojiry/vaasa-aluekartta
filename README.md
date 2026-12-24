@@ -10,9 +10,13 @@ The application is a client-side Vue application deployed as a static GitHub Pag
 
 ## What the application provides
 
+### Home page and menu
+
+The home page holds only a heading and the address search. A menu on every page links to the map (`?view=map`), city statistics (`?view=statistics`), city election history (`?view=elections`) and saved addresses (`?view=saved`).
+
 ### Interactive Vaasa map
 
-The home page contains a Leaflet/OpenStreetMap map with selectable Vaasa statistical boundaries.
+The map page contains a Leaflet/OpenStreetMap map with selectable Vaasa statistical boundaries.
 
 - Switch between **12 suuralueet** and the currently mapped **pienalueet**.
 - Click a polygon to open its dedicated area page.
@@ -38,7 +42,7 @@ The displayed reference year is tied to the underlying dataset. Major-area popul
 
 ### City statistics and election history
 
-Below the home map, the site provides Vaasa-wide statistical summaries and election information, including links into the dedicated thematic and party-analysis pages.
+The statistics and election pages provide Vaasa-wide summaries, including links into the dedicated thematic and party-analysis pages.
 
 The city summary includes source-backed indicators such as population, employment, unemployment, students, language distribution, and the Vaasa-wide average taxable income where available. Election components expose party results and historical comparisons rather than presenting political figures without their election context.
 

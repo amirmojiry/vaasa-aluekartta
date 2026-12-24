@@ -45,47 +45,6 @@ a {
   outline-offset: 3px;
 }
 
-.app-shell {
-  min-height: 100vh;
-}
-
-.hero {
-  position: relative;
-  overflow: hidden;
-  padding: 0 clamp(1.25rem, 4vw, 4.5rem);
-  color: #f9f5ec;
-  background: linear-gradient(135deg, #082f2d 0%, #0d4944 62%, #17645d 100%);
-}
-
-.hero::after {
-  position: absolute;
-  top: -9rem;
-  right: -8rem;
-  width: 23rem;
-  height: 23rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 3rem rgba(255, 255, 255, 0.03),
-    0 0 0 6rem rgba(255, 255, 255, 0.018);
-  content: '';
-}
-
-.hero--compact {
-  min-height: 5rem;
-}
-
-.topbar {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 1280px;
-  min-height: 5rem;
-  margin: 0 auto;
-}
-
 .brand {
   display: inline-flex;
   gap: 0.75rem;
@@ -103,11 +62,6 @@ a {
   background: var(--orange);
   font-size: 0.75rem;
   letter-spacing: 0.04em;
-}
-
-.topbar__link {
-  font-size: 0.9rem;
-  text-underline-offset: 0.25rem;
 }
 
 .eyebrow {
@@ -155,7 +109,7 @@ h2 {
   padding: 0.5rem 0.5rem 1rem;
 }
 
-.map-card h2,
+.map-card h1,
 .info-panel h2,
 .technical-panel h2 {
   margin-bottom: 0;
@@ -275,21 +229,6 @@ summary {
 }
 
 @media (max-width: 560px) {
-  .hero {
-    padding-inline: 1rem;
-  }
-
-  .topbar {
-    gap: 0.75rem;
-    min-height: 4.5rem;
-    padding-block: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .topbar__actions {
-    flex-wrap: wrap;
-  }
-
   .map-card {
     padding: 0.75rem;
   }

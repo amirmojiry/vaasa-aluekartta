@@ -3,7 +3,6 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import L, { type FeatureGroup, type Map, type Polygon } from 'leaflet'
 
-import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import PostalHistoryChart from '@/components/postal/PostalHistoryChart.vue'
 import PostalStatisticsSummary from '@/components/postal/PostalStatisticsSummary.vue'
 import { AREAS } from '@/config/areas'
@@ -261,8 +260,7 @@ onBeforeUnmount(() => {
     <header class="area-detail-hero">
       <div class="area-detail-hero__inner">
         <div class="area-detail-toolbar">
-          <a class="area-back-link" :href="buildUrl({ level: 'postal' })">← {{ labels.back }}</a
-          ><LanguageSwitcher />
+          <a class="area-back-link" :href="buildUrl({ level: 'postal' })">← {{ labels.back }}</a>
         </div>
         <p class="eyebrow">Paavo · Statistics Finland</p>
         <h1>{{ title }}</h1>

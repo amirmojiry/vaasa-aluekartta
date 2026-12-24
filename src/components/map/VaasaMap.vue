@@ -7,7 +7,6 @@ import L, {
   type PathOptions,
 } from 'leaflet'
 
-import AddressSearch from '@/components/map/AddressSearch.vue'
 import { AREAS } from '@/config/areas'
 import { BOUNDARY_LAYERS } from '@/config/boundaries'
 import { INITIAL_ZOOM, TILE_LAYER, VAASA_CENTER } from '@/config/map'
@@ -789,12 +788,10 @@ onBeforeUnmount(() => {
     <div class="map-card__header">
       <div>
         <p class="eyebrow">{{ t('interactiveMap') }}</p>
-        <h2 id="map-title">{{ t('statisticalAreas') }}</h2>
+        <h1 id="map-title">{{ t('statisticalAreas') }}</h1>
       </div>
       <span class="map-card__status" role="status" aria-live="polite">{{ mapStatus }}</span>
     </div>
-
-    <AddressSearch />
 
     <div class="boundary-level-control" :aria-label="t('boundaryLevel')">
       <button

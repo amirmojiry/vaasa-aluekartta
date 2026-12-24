@@ -2,7 +2,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import ThematicMap from '@/components/analysis/ThematicMap.vue'
 import { AREAS } from '@/config/areas'
 import type { LocalizedAreaNames } from '@/domain/areas'
@@ -229,14 +228,8 @@ watch([() => props.metric, level], () => {
 <template>
   <main class="analysis-page">
     <header class="analysis-page__hero">
-      <nav class="topbar" :aria-label="t('primaryNavigation')">
-        <a class="brand" :href="buildUrl()"
-          ><span class="brand__mark" aria-hidden="true">VA</span><span>{{ t('appName') }}</span></a
-        >
-        <LanguageSwitcher />
-      </nav>
       <div class="analysis-page__intro">
-        <a class="analysis-page__back" :href="buildUrl()">← {{ text.back }}</a>
+        <a class="analysis-page__back" :href="buildUrl({ view: 'map' })">← {{ text.back }}</a>
         <h1>{{ title }}</h1>
         <p>{{ text.intro }}</p>
       </div>
@@ -346,13 +339,13 @@ watch([() => props.metric, level], () => {
   color: var(--ink);
 }
 .analysis-page__hero {
-  padding: 0 0 2rem;
+  padding: 1.75rem 0 2rem;
   background: var(--deep-green);
   color: #fff;
 }
 .analysis-page__intro {
   width: min(1100px, calc(100% - 2rem));
-  margin: 2rem auto 0;
+  margin: 0 auto;
 }
 .analysis-page__intro h1 {
   margin: 0.45rem 0;

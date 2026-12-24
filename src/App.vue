@@ -9,7 +9,8 @@ import CityStatistics from '@/components/areas/CityStatistics.vue'
 import CityStatisticsSummary from '@/components/areas/CityStatisticsSummary.vue'
 import ElectionHistory from '@/components/areas/ElectionHistory.vue'
 import PienalueDetail from '@/components/areas/PienalueDetail.vue'
-import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
+import AddressSearch from '@/components/map/AddressSearch.vue'
+import SiteHeader, { type SiteSection } from '@/components/SiteHeader.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import VaasaMap from '@/components/map/VaasaMap.vue'
 import AreaPostalLinks from '@/components/postal/AreaPostalLinks.vue'
@@ -30,11 +31,23 @@ const pienalueParam = searchParams.get('pienalue')
 const pienalueRelationId =
   pienalueParam && /^\d+$/.test(pienalueParam) ? Number(pienalueParam) : null
 const view = searchParams.get('view')
-const { buildUrl, t } = useI18n()
-const homeHref = buildUrl()
+// Links shared before the map had its own page carry only the boundary level.
+const showMap = view === 'map' || (!view && searchParams.has('level'))
+const isDetail = Boolean(
+  partyCode || analysisMetric || postalCode || pienalueRelationId || selectedArea,
+)
+function currentSection(): SiteSection | undefined {
+  if (view === 'saved' || view === 'compare') return 'saved'
+  if (view === 'address' || isDetail) return undefined
+  if (showMap) return 'map'
+  return view === 'statistics' || view === 'elections' ? view : 'home'
+}
+const { t } = useI18n()
 </script>
 
 <template>
+  <SiteHeader :current="currentSection()" />
+
   <AddressPage v-if="view === 'address'" />
   <SavedAddressesPage v-else-if="view === 'saved'" />
   <ComparePage v-else-if="view === 'compare'" />
@@ -50,25 +63,22 @@ const homeHref = buildUrl()
     <AreaPostalLinks :area-slug="selectedArea.slug" />
   </template>
 
-  <main v-else class="app-shell">
-    <header class="hero hero--compact">
-      <nav class="topbar" :aria-label="t('primaryNavigation')">
-        <a class="brand" :href="homeHref" :aria-label="t('homeAria')">
-          <span class="brand__mark" aria-hidden="true">VA</span>
-          <span>{{ t('appName') }}</span>
-        </a>
-        <div class="topbar__actions">
-          <LanguageSwitcher />
-        </div>
-      </nav>
-    </header>
-
-    <section class="home-map-section" :aria-label="t('statisticalAreas')">
-      <VaasaMap />
-      <CityStatisticsSummary />
-      <CityStatistics />
-      <ElectionHistory city />
-    </section>
+  <main v-else-if="showMap" class="home-map-section" :aria-label="t('statisticalAreas')">
+    <VaasaMap />
+  </main>
+  <main v-else-if="view === 'statistics'" class="home-map-section" :aria-label="t('navStatistics')">
+    <h1 class="visually-hidden">{{ t('navStatistics') }}</h1>
+    <CityStatisticsSummary />
+    <CityStatistics />
+  </main>
+  <main v-else-if="view === 'elections'" class="home-map-section" :aria-label="t('navElections')">
+    <h1 class="visually-hidden">{{ t('navElections') }}</h1>
+    <ElectionHistory city />
+  </main>
+  <main v-else class="home-hero">
+    <h1>{{ t('homeTitle') }}</h1>
+    <p>{{ t('homeLead') }}</p>
+    <AddressSearch />
   </main>
 
   <SiteFooter />
