@@ -228,6 +228,32 @@ test('suggests the building when the exact address is unknown', async ({ page })
   await expect(page).toHaveURL(/view=address/)
 })
 
+test('suggests an address for a misspelled street', async ({ page }) => {
+  await page.route('https://nominatim.openstreetmap.org/search**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
+  )
+  await page.route('https://photon.komoot.io/api/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        features: [
+          {
+            geometry: { coordinates: [21.62, 63.095] },
+            properties: { street: 'Teststreet', housenumber: '3', city: 'Vaasa' },
+          },
+        ],
+      }),
+    }),
+  )
+
+  await page.goto('/vaasa-aluekartta/?lang=en')
+  await page.getByRole('searchbox', { name: 'Search address' }).fill('Testsreet 3 B')
+  await page.getByRole('button', { name: 'Search' }).click()
+  await page.getByRole('link', { name: 'Teststreet 3, Vaasa' }).click()
+  await expect(page).toHaveURL(/view=address/)
+})
+
 test('saves addresses under custom names and compares them', async ({ page }) => {
   const open = async (lat: string, label: string, name: string) => {
     await page.goto(

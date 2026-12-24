@@ -88,8 +88,7 @@
   list-style: none;
 }
 
-.address-search__suggestions a,
-.address-search__suggestions button {
+.address-search__suggestions a {
   display: block;
   width: 100%;
   min-height: 44px;
@@ -102,5 +101,4 @@
   font-weight: 700;
   text-align: start;
   text-decoration: none;
-  cursor: pointer;
 }

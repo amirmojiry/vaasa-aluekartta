@@ -144,7 +144,7 @@ A matching Vaasa address opens its own shareable page (`?view=address&addressLat
 
 Postal-code rankings include only Vaasa postal codes (Paavo municipality 905) and have at least 150 residents. Minor-area rankings require at least 100 residents. Walking time assumes a route 1.3 times the straight line at 80 m per minute; it is not routed.
 
-If the exact address is unknown (for example because of a stair letter), the search suggests the building or street instead. Misspelled street names are matched against `public/data/vaasa-streets.json`, which `npm run data:update` builds from OpenStreetMap.
+If the exact address is unknown (for example because of a stair letter), the search suggests the building or street instead. If Nominatim finds nothing, for example because of a typo, the submitted street name and house number are sent to the public [Photon](https://photon.komoot.io/) service for suggestions.
 
 Addresses can be saved under a custom name (`?view=saved`) and two to five of them compared side by side (`?view=compare`). Saved addresses stay in the browser's local storage; nothing is uploaded.
 
@@ -401,7 +401,7 @@ The current application is usable in production, but its datasets have explicit 
 2. Several demographic and socioeconomic indicators are historical and come from different reference years.
 3. Election voting districts can differ from statistical-area boundaries; non-exact coverage is labelled and excluded from exact rankings.
 4. The POI file is a snapshot and can become outdated as OpenStreetMap changes.
-5. Address search depends on public Nominatim availability after explicit user submission.
+5. Address search depends on public Nominatim (and, for typos, Photon) availability after explicit user submission.
 6. Localized area/Wikipedia metadata depends on the source identifiers and translations available during the latest metadata refresh.
 
 These limitations are surfaced in the application where they materially affect interpretation.
