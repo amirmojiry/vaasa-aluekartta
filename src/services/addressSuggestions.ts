@@ -117,9 +117,10 @@ export async function lookupAddress(query: string, language: AppLanguage): Promi
   if (places.length)
     return { kind: 'suggestions', places: places.slice(0, MAX_SUGGESTIONS), queries: [] }
 
-  const queries = similarStreets(street, await fetchStreetNames()).map((name) =>
-    number ? `${name} ${number}` : name,
-  )
+  const queries = similarStreets(street, await fetchStreetNames())
+    .map((name) => (number ? `${name} ${number}` : name))
+    // Offering the very text that just failed would send the visitor in circles.
+    .filter((suggestion) => suggestion.toLocaleLowerCase('fi') !== query.toLocaleLowerCase('fi'))
   if (queries.length) return { kind: 'suggestions', places: [], queries }
   return { kind: direct.length ? 'outside' : 'notFound' }
 }

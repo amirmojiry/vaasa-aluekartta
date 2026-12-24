@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { loadSavedAddresses, removeAddress, saveAddress } from '@/services/savedAddresses'
+import {
+  loadSavedAddresses,
+  removeAddress,
+  saveAddress,
+  savedCount,
+} from '@/services/savedAddresses'
 
 const home = { name: 'Home', label: 'Wolffintie 34', lat: 63.1055601, lon: 21.5937871 }
 
@@ -12,7 +17,9 @@ describe('saved addresses', () => {
     saveAddress({ ...home, name: '  Office ' })
     const all = loadSavedAddresses()
     expect(all.map((item) => item.name)).toEqual(['Office'])
+    expect(savedCount.value).toBe(1)
     removeAddress(all[0]!.id)
+    expect(savedCount.value).toBe(0)
     expect(loadSavedAddresses()).toEqual([])
   })
 

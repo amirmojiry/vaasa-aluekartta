@@ -1,3 +1,5 @@
+import { ref } from 'vue'
+
 /** Addresses the visitor keeps in this browser. Nothing is sent anywhere. */
 
 const STORAGE_KEY = 'vaasa-aluekartta:saved-addresses'
@@ -39,10 +41,14 @@ export function loadSavedAddresses(): SavedAddress[] {
   }
 }
 
+/** Shared so every link showing the count follows saves and removals. */
+export const savedCount = ref(loadSavedAddresses().length)
+
 /** Returns false when the browser refuses storage (private mode, full quota). */
 function store(addresses: SavedAddress[]): boolean {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(addresses))
+    savedCount.value = addresses.length
     return true
   } catch {
     return false

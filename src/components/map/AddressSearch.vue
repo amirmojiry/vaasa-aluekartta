@@ -6,14 +6,16 @@ import { localeForLanguage, useI18n } from '@/i18n'
 import { SAVED_MESSAGES } from '@/savedI18n'
 import { shortAddress } from '@/services/addressFormat'
 import { lookupAddress } from '@/services/addressSuggestions'
-import { loadSavedAddresses } from '@/services/savedAddresses'
+import { savedCount } from '@/services/savedAddresses'
 
 const { buildUrl, language } = useI18n()
 const query = ref('')
 const places = ref<GeocodedAddress[]>([])
 const queries = ref<string[]>([])
 const saved = computed(() => SAVED_MESSAGES[language.value])
-const savedCount = new Intl.NumberFormat(localeForLanguage()).format(loadSavedAddresses().length)
+const savedLabel = computed(() =>
+  saved.value.savedLink(new Intl.NumberFormat(localeForLanguage()).format(savedCount.value)),
+)
 
 function addressHref(address: GeocodedAddress): string {
   return buildUrl({
@@ -138,7 +140,7 @@ async function submitSearch(): Promise<void> {
     </div>
 
     <a class="address-search__source" :href="buildUrl({ view: 'saved' })">
-      {{ saved.savedLink(savedCount) }}
+      {{ savedLabel }}
     </a>
 
     <a

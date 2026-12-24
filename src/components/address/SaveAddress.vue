@@ -13,7 +13,7 @@ import {
 } from '@/services/savedAddresses'
 
 const props = defineProps<{ label: string; lat: number; lon: number }>()
-const { buildUrl, language } = useI18n()
+const { language } = useI18n()
 const text = computed(() => SAVED_MESSAGES[language.value])
 
 const id = addressId(props.lat, props.lon)
@@ -53,6 +53,5 @@ function remove(): void {
       </button>
     </div>
     <p v-if="status" class="address-card__note" role="status">{{ text[status] }}</p>
-    <a :href="buildUrl({ view: 'saved' })">{{ text.savedLink(String(all.length)) }}</a>
   </form>
 </template>
