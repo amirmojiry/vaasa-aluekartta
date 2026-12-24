@@ -12,6 +12,7 @@ const postal: PostalCodeArea = {
   code: '65100',
   nameFi: 'Vaasa keskusta',
   nameSv: 'Vasa centrum',
+  municipality: '905',
   releaseYear: 2026,
   statisticsYear: 2024,
   population: 100,

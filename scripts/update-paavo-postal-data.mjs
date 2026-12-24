@@ -280,6 +280,7 @@ async function main() {
                 name_fi: String(feature.properties?.nimi ?? code),
                 name_sv: String(feature.properties?.namn ?? feature.properties?.nimi ?? code),
                 statistics_year: statisticsYear,
+                municipality: String(feature.properties?.kunta ?? ''),
                 ...normalizedMetrics(feature.properties ?? {}),
                 ...livingMetrics(feature.properties ?? {}),
               },

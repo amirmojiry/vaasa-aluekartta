@@ -31,6 +31,8 @@ export interface PostalCodeArea {
   code: string
   nameFi: string
   nameSv: string
+  /** Official municipality code; Vaasa is 905. */
+  municipality: string
   releaseYear: number | null
   statisticsYear: number
   population: number | null

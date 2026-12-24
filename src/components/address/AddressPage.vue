@@ -19,10 +19,10 @@ import { localeForLanguage, localizeAreaName, useI18n } from '@/i18n'
 import {
   compareAmong,
   distanceMetres,
-  isMostlyInside,
   MIN_MINOR_AREA_POPULATION,
   MIN_POSTAL_POPULATION,
   nearestPlaces,
+  VAASA_MUNICIPALITY,
   walkingMinutes,
   type Comparison,
   type NearbyPlace,
@@ -248,7 +248,7 @@ const highlights = computed(() => {
         key: 'vote',
         title: text.value.voteLead(party, percent(first.percent)),
         detail: elections.value.strongest
-          ? text.value.voteHighest(party)
+          ? `${text.value.voteHighest(party)} · ${year(elections.value.event.year)}`
           : `${electionScope.value} · ${year(elections.value.event.year)}`,
         href: buildUrl({ party: first.party }),
       })
@@ -310,13 +310,11 @@ async function load(): Promise<void> {
     }
   }
 
-  let cityRings: AreaBoundary['rings'] = []
   await attempt(async () => {
     const [minorAreas, majorAreas] = await Promise.all([
       fetchPienalueBoundaries(AREAS),
       fetchAreaRecords(AREAS),
     ])
-    cityRings = [...majorAreas.values()].flatMap((area) => area.rings)
     minor.value = findPienalueForPoint(lat, lon, minorAreas)
     major.value =
       (minor.value
@@ -334,7 +332,9 @@ async function load(): Promise<void> {
       const collection = await fetchPostalCodeCollection()
       postalCollection.value = collection
       postal.value = findPostalCodeForPoint(lat, lon, collection.areas)
-      cityPostals.value = collection.areas.filter((area) => isMostlyInside(area, cityRings))
+      cityPostals.value = collection.areas.filter(
+        (area) => area.municipality === VAASA_MUNICIPALITY,
+      )
     }),
     attempt(async () => {
       const collection = await fetchPoiFeatureCollection()

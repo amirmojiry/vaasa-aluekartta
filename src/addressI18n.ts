@@ -230,7 +230,7 @@ const en: AddressMessages = {
   },
   scope: {
     postal: (total) => `of ${total} Vaasa postal codes`,
-    minor: (total) => `of ${total} Vaasa minor areas`,
+    minor: (total) => `of ${total} Vaasa minor areas with data (none in Vähäkyrö)`,
   },
   walkHighlight: (place, metres, minutes) =>
     `${place}: ${metres} away, about ${minutes} min on foot`,
@@ -413,7 +413,7 @@ const fi: AddressMessages = {
   },
   scope: {
     postal: (total) => `${total} Vaasan postinumeroalueesta`,
-    minor: (total) => `${total} Vaasan pienalueesta`,
+    minor: (total) => `${total} Vaasan pienalueesta, joista on tietoa (ei Vähäkyröstä)`,
   },
   walkHighlight: (place, metres, minutes) => `${place}: ${metres}, noin ${minutes} min kävellen`,
   voteLead: (party, percent) => `${party} sai eniten ääniä: ${percent}`,
@@ -596,7 +596,7 @@ const fa: AddressMessages = {
   },
   scope: {
     postal: (total) => `میان ${total} کد پستی واسا`,
-    minor: (total) => `میان ${total} منطقه کوچک واسا`,
+    minor: (total) => `میان ${total} منطقه کوچک واسا که داده دارند (وهه‌کورو داده ندارد)`,
   },
   walkHighlight: (place, metres, minutes) =>
     `${place}: ${metres} فاصله، حدود ${minutes} دقیقه پیاده`,

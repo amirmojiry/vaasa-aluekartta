@@ -86,6 +86,7 @@ const postalBoundary = {
         code: '65100',
         name_fi: 'Vaasa Keskusta',
         name_sv: 'Vasa centrum',
+        municipality: '905',
         statistics_year: 2024,
         population: 1000,
         employed: 500,

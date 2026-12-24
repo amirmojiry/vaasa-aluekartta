@@ -142,7 +142,7 @@ A matching Vaasa address opens its own shareable page (`?view=address&addressLat
 - homes and neighbours from Paavo: age, children, older residents, household types, renting, home size and apartment blocks;
 - postal-code statistics, mother-tongue shares, election results, and a map.
 
-Postal-code rankings include only areas that lie mostly inside Vaasa and have at least 150 residents. Minor-area rankings require at least 100 residents. Walking time assumes a route 1.3 times the straight line at 80 m per minute; it is not routed.
+Postal-code rankings include only Vaasa postal codes (Paavo municipality 905) and have at least 150 residents. Minor-area rankings require at least 100 residents. Walking time assumes a route 1.3 times the straight line at 80 m per minute; it is not routed.
 
 This is a navigation aid, not an authoritative legal boundary or address determination.
 

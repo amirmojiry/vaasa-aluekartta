@@ -1,10 +1,9 @@
-import type { BoundaryRing } from '@/domain/areas'
 import type { PoiCategory, PoiFeature } from '@/domain/pois'
-import type { PostalCodeArea } from '@/domain/postal'
-import { pointInRings } from '@/services/addressSearch'
-import { pointInPostalArea, postalRingsForLeaflet } from '@/services/postalGeometry'
 
 /** Areas with fewer residents than this are not ranked: their shares swing too much. */
+/** The Paavo snapshot also holds neighbouring municipalities. */
+export const VAASA_MUNICIPALITY = '905'
+
 export const MIN_POSTAL_POPULATION = 150
 export const MIN_MINOR_AREA_POPULATION = 100
 
@@ -139,30 +138,4 @@ export function nearestPlaces(features: PoiFeature[], lat: number, lon: number):
       },
     ]
   })
-}
-
-/**
- * The Paavo snapshot also holds neighbouring municipalities. A postal area counts as Vaasa
- * when most of a sample grid over it falls inside the city's major areas.
- */
-export function isMostlyInside(postal: PostalCodeArea, cityRings: BoundaryRing[]): boolean {
-  const points = postalRingsForLeaflet(postal).flat()
-  if (!points.length) return false
-  const lats = points.map(([lat]) => lat)
-  const lons = points.map(([, lon]) => lon)
-  const [minLat, maxLat] = [Math.min(...lats), Math.max(...lats)]
-  const [minLon, maxLon] = [Math.min(...lons), Math.max(...lons)]
-  const steps = 24
-  let sampled = 0
-  let inside = 0
-  for (let row = 0; row < steps; row += 1) {
-    for (let column = 0; column < steps; column += 1) {
-      const lat = minLat + ((row + 0.5) / steps) * (maxLat - minLat)
-      const lon = minLon + ((column + 0.5) / steps) * (maxLon - minLon)
-      if (!pointInPostalArea(lat, lon, postal)) continue
-      sampled += 1
-      if (pointInRings(lat, lon, cityRings)) inside += 1
-    }
-  }
-  return sampled > 0 && inside / sampled > 0.5
 }

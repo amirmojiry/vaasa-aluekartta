@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import type { PoiCategory, PoiFeature } from '@/domain/pois'
-import type { PostalCodeArea } from '@/domain/postal'
 import {
   compareAmong,
   distanceMetres,
-  isMostlyInside,
   nearestPlaces,
   walkingMinutes,
 } from '@/services/addressInsights'
@@ -54,30 +52,5 @@ describe('address insights', () => {
     expect(places.find((place) => place.kind === 'grocery')?.feature.properties.name).toBe('Sale')
     expect(places.find((place) => place.kind === 'pharmacy')?.withinKilometre).toBe(1)
     expect(places.find((place) => place.kind === 'health')).toBeUndefined()
-  })
-
-  it('keeps only postal areas that lie mostly inside the city', () => {
-    const postal = {
-      geometry: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [21, 63],
-            [22, 63],
-            [22, 64],
-            [21, 64],
-            [21, 63],
-          ],
-        ],
-      },
-    } as PostalCodeArea
-    const westOf = (lon: number): Array<[number, number]> => [
-      [62, 20],
-      [65, 20],
-      [65, lon],
-      [62, lon],
-    ]
-    expect(isMostlyInside(postal, [westOf(21.8)])).toBe(true)
-    expect(isMostlyInside(postal, [westOf(21.2)])).toBe(false)
   })
 })
