@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PartyLogo from '@/components/ui/PartyLogo.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import ElectionLineChart from '@/components/areas/ElectionLineChart.vue'
@@ -174,7 +175,10 @@ onBeforeUnmount(() => {
       <div class="party-bars">
         <div v-for="party in latestTopParties" :key="party.party" class="party-bar-row">
           <div class="party-bar-row__label">
-            <span>{{ party.party }} · {{ partyName(party.party) }}</span>
+            <span class="party-bar-row__name">
+              <PartyLogo :code="party.party" />
+              {{ party.party }} · {{ partyName(party.party) }}
+            </span>
             <strong>
               {{ percentFormatter.format(party.percent) }}% ·
               {{ numberFormatter.format(party.votes) }} {{ t('votes') }}
@@ -268,6 +272,7 @@ onBeforeUnmount(() => {
                   </template>
                 </td>
                 <td>
+                  <PartyLogo :code="party.party" />
                   <strong>{{ party.party }}</strong> · {{ partyName(party.party) }}
                 </td>
                 <td>{{ numberFormatter.format(party.votes) }}</td>

@@ -189,7 +189,7 @@ test('opens a page about a searched address', async ({ page }) => {
   await expect(page).toHaveURL(/view=address/)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Test address, Vaasa')
   await expect(page.getByRole('heading', { name: 'What stands out here' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Everyday life from this door' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Daily life' })).toBeVisible()
 
   const areas = page.getByRole('navigation', { name: 'This address belongs to' })
   await expect(areas.getByRole('link', { name: /Major area/ })).toHaveAttribute(
@@ -252,7 +252,7 @@ test('describes a Tampere address with postal code and city-wide figures', async
   await expect(page).toHaveURL(/view=address/)
   await expect(page.getByRole('heading', { name: /Who lives in this postal code/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: /Mother tongue/ })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Everyday life from this door' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Daily life' })).toBeVisible()
   await expect(page.getByText(/Ranked among \d+ Tampere postal codes/)).toBeVisible()
   await expect(page.getByText(/in Finland$/).first()).toBeVisible()
   await expect(page.getByRole('heading', { name: /How your voting district voted/ })).toBeVisible()
@@ -304,7 +304,7 @@ test('saves addresses under custom names and compares them', async ({ page }) =>
   await page.getByRole('checkbox', { name: 'Near work' }).check()
   await page.getByRole('link', { name: 'Compare 2 addresses' }).click()
 
-  await expect(page.getByRole('heading', { name: 'Everyday life from this door' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Daily life' })).toBeVisible()
   await expect(page.getByRole('link', { name: /Home option/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /Near work/ })).toBeVisible()
   await page.setViewportSize({ width: 390, height: 844 })

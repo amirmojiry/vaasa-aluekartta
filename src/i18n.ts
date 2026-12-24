@@ -123,6 +123,7 @@ const messages = {
     partyProfileSources: 'Official sources',
     designedBy: 'Design: Amir Mojiri',
     siteVersion: 'Version',
+    logoCredits: 'Logo sources',
   },
   fi: {
     appName: 'Suomen naapurustot',
@@ -242,6 +243,7 @@ const messages = {
     partyProfileSources: 'Viralliset lähteet',
     designedBy: 'Suunnittelu: Amir Mojiri',
     siteVersion: 'Versio',
+    logoCredits: 'Logojen lähteet',
   },
   fa: {
     appName: 'محله‌های فنلاند',
@@ -361,6 +363,7 @@ const messages = {
     partyProfileSources: 'منابع رسمی',
     designedBy: 'طراحی: امیر مجیری',
     siteVersion: 'نسخه',
+    logoCredits: 'منبع لوگوها',
   },
 } as const
 

@@ -13,6 +13,7 @@ import './styles/pois.css'
 import './styles/address-search.css'
 import './styles/postal.css'
 import './styles/address-page.css'
+import './styles/icons.css'
 import './styles/site-header.css'
 
 createApp(App).mount('#app')

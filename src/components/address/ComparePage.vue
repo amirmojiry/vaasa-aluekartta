@@ -9,6 +9,8 @@ import { SAVED_MESSAGES } from '@/savedI18n'
 import type { PlaceKind } from '@/services/addressInsights'
 import { shortAddress, useAddressFormat } from '@/services/addressFormat'
 import { loadAddressProfile, type AddressProfile } from '@/services/addressProfile'
+import PartyLogo from '@/components/ui/PartyLogo.vue'
+import { PLACE_ICONS, SECTION_ICONS } from '@/config/icons'
 import { topParties } from '@/services/electionStatistics'
 import {
   loadSavedAddresses,
@@ -52,6 +54,7 @@ interface Bar {
 interface Row {
   key: string
   title: string
+  icon?: (typeof PLACE_ICONS)[PlaceKind]
   tag: string
   bars: Bar[]
 }
@@ -75,6 +78,7 @@ function row(
     {
       key,
       title,
+      icon: PLACE_ICONS[key as PlaceKind],
       tag: prefer === 'smallest' ? words.value.closest : words.value.highest,
       bars: entries.value.map((entry, index) => {
         const value = values[index] ?? null
@@ -127,10 +131,18 @@ function metricRows(group: 'postalIndicators' | 'livingIndicators' | 'languageIn
 
 const sections = computed(() =>
   [
-    { key: 'daily', title: text.value.daily, rows: distanceRows.value },
-    { key: 'residents', title: text.value.residents, rows: metricRows('postalIndicators') },
-    { key: 'homes', title: text.value.homes, rows: metricRows('livingIndicators') },
-    { key: 'languages', title: text.value.languages, rows: metricRows('languageIndicators') },
+    { key: 'daily' as const, title: text.value.daily, rows: distanceRows.value },
+    {
+      key: 'residents' as const,
+      title: text.value.residents,
+      rows: metricRows('postalIndicators'),
+    },
+    { key: 'homes' as const, title: text.value.homes, rows: metricRows('livingIndicators') },
+    {
+      key: 'languages' as const,
+      title: text.value.languages,
+      rows: metricRows('languageIndicators'),
+    },
   ].filter((section) => section.rows.length),
 )
 
@@ -176,6 +188,8 @@ const votes = computed(() =>
         year: vote.year,
         note: district ? text.value.district(district.name) : text.value.wholeCity(city),
         parties: vote.parties.slice(0, 3).map((result) => ({
+          code: result.code,
+          linked: Boolean(entry.profile.municipal?.parties[result.code]),
           name: entry.profile.municipal?.parties[result.code]?.[language.value] ?? result.code,
           share: percent(result.percent),
         })),
@@ -187,6 +201,8 @@ const votes = computed(() =>
       year: election?.event.year,
       parties: election
         ? topParties(election.event, 3).map((result) => ({
+            code: result.party,
+            linked: Boolean(election.database.parties[result.party]),
             name: election.database.parties[result.party]?.[language.value] ?? result.party,
             share: percent(result.percent),
           }))
@@ -281,13 +297,15 @@ onBeforeUnmount(() => {
         </ul>
 
         <section v-for="section in sections" :key="section.key" class="address-card">
-          <h2>{{ section.title }}</h2>
+          <h2><component :is="SECTION_ICONS[section.key]" class="ui-icon" />{{ section.title }}</h2>
           <p v-if="samePostal && section.key === 'residents'" class="address-card__note">
             {{ words.samePostal }}
           </p>
           <div class="compare-rows">
             <div v-for="item in section.rows" :key="item.key" class="compare-row">
-              <h3>{{ item.title }}</h3>
+              <h3>
+                <component :is="item.icon" v-if="item.icon" class="ui-icon" />{{ item.title }}
+              </h3>
               <ul>
                 <li v-for="bar in item.bars" :key="bar.entry.address.id">
                   <span class="compare-row__name">
@@ -310,7 +328,7 @@ onBeforeUnmount(() => {
         </section>
 
         <section class="address-card">
-          <h2>{{ text.elections }}</h2>
+          <h2><component :is="SECTION_ICONS.elections" class="ui-icon" />{{ text.elections }}</h2>
           <div class="compare-rows">
             <div v-for="vote in votes" :key="vote.entry.address.id" class="compare-row">
               <h3>
@@ -324,7 +342,9 @@ onBeforeUnmount(() => {
               <p v-if="!vote.parties.length">{{ words.noData }}</p>
               <ol v-else class="address-votes">
                 <li v-for="party in vote.parties" :key="party.name">
-                  <span>{{ party.name }}</span>
+                  <a :href="party.linked ? buildUrl({ party: party.code }) : undefined">
+                    <PartyLogo :code="party.code" />{{ party.name }}
+                  </a>
                   <strong>{{ party.share }}</strong>
                 </li>
               </ol>
@@ -334,7 +354,7 @@ onBeforeUnmount(() => {
       </template>
 
       <section v-if="chosen.length >= MIN_COMPARED" class="address-card">
-        <h2>{{ text.map }}</h2>
+        <h2><component :is="SECTION_ICONS.map" class="ui-icon" />{{ text.map }}</h2>
         <div ref="mapElement" class="map-canvas address-map" role="region" :aria-label="text.map" />
       </section>
       <p v-if="!loading" class="address-card__note">{{ text.aboutText }} {{ text.dailyNote }}</p>

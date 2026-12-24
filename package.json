@@ -1,7 +1,7 @@
 {
   "name": "vaasa-aluekartta",
   "private": true,
-  "version": "1.8.0",
+  "version": "1.9.0",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
@@ -13,7 +13,7 @@
     "data:update": "node scripts/update-osm-boundaries.mjs && node scripts/update-wikipedia-localization.mjs && node scripts/enrich-wikidata-metadata.mjs && node scripts/update-paavo-postal-data.mjs && npm run stats:check && npm run income:check && npm run pois:check && npm run paavo:check && npm run finland:check",
     "wiki:update": "node scripts/update-osm-boundaries.mjs && node scripts/update-wikipedia-localization.mjs",
     "pois:update": "node scripts/update-osm-boundaries.mjs && node scripts/update-osm-pois.mjs",
-    "paavo:update": "node scripts/update-osm-boundaries.mjs && node scripts/update-paavo-postal-data.mjs && npm run paavo:check && npm run cities:check",
+    "paavo:update": "node scripts/update-osm-boundaries.mjs && node scripts/update-paavo-postal-data.mjs && npm run paavo:check && npm run finland:check",
     "events:update": "node scripts/update-events.mjs && npm run events:check",
     "events:check": "node scripts/validate-events.mjs",
     "events:locations": "node scripts/resolve-event-locations.mjs && npm run events:locations:check",
@@ -35,6 +35,7 @@
     "finland:check": "node scripts/validate-finland-data.mjs"
   },
   "dependencies": {
+    "@lucide/vue": "1.96.0",
     "leaflet": "1.9.4",
     "vue": "3.5.40"
   },

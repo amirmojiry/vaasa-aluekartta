@@ -1,0 +1,39 @@
+.ui-icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  margin-inline-end: 0.4em;
+  vertical-align: -0.2em;
+}
+
+.party-logo,
+.shop-logo {
+  flex: none;
+  box-sizing: border-box;
+  width: 3rem;
+  height: 1.75rem;
+  padding: 0.15rem;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+}
+
+.party-logo {
+  display: inline-block;
+  margin-inline-end: 0.5rem;
+  vertical-align: middle;
+}
+
+.party-logo--letters {
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4rem;
+  text-align: center;
+}
+
+.shop-logo {
+  display: block;
+  width: 5rem;
+}

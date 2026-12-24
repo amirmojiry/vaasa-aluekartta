@@ -4,6 +4,9 @@ import L, { type Map } from 'leaflet'
 
 import SaveAddress from '@/components/address/SaveAddress.vue'
 import AddressSearch from '@/components/map/AddressSearch.vue'
+import PartyLogo from '@/components/ui/PartyLogo.vue'
+import { PLACE_ICONS, SECTION_ICONS } from '@/config/icons'
+import { shopLogo } from '@/config/shops'
 import { VAASA } from '@/config/municipalities'
 import { TILE_LAYER } from '@/config/map'
 import { localizeAreaName, useI18n } from '@/i18n'
@@ -140,7 +143,8 @@ const highlights = computed(() => {
       href: '#daily-life',
     })
 
-  if (elections.value) {
+  // One vote highlight: the voting district's, where it is known.
+  if (elections.value && !district.value) {
     const [first] = topParties(elections.value.event, 1)
     if (first) {
       const party = partyName(first.party)
@@ -168,6 +172,11 @@ const highlights = computed(() => {
   }
   return items
 })
+
+/** Only parties with a page of their own are linked. */
+function partyPage(code: string): string | undefined {
+  return municipal.value?.parties[code] ? buildUrl({ party: code }) : undefined
+}
 
 function cityShare(code: string): string | null {
   const share = municipal.value?.election?.parties.find((result) => result.code === code)?.percent
@@ -249,7 +258,9 @@ onBeforeUnmount(() => {
       <template v-if="address && !outside">
         <template v-if="!loading">
           <section class="address-card" aria-labelledby="highlights-title">
-            <h2 id="highlights-title">{{ text.highlights }}</h2>
+            <h2 id="highlights-title">
+              <component :is="SECTION_ICONS.highlights" class="ui-icon" />{{ text.highlights }}
+            </h2>
             <p v-if="!highlights.length">{{ text.noHighlights(cityName) }}</p>
             <ul v-else class="address-highlights">
               <li v-for="item in highlights" :key="item.key">
@@ -262,10 +273,21 @@ onBeforeUnmount(() => {
           </section>
 
           <section v-if="places.length" id="daily-life" class="address-card">
-            <h2>{{ text.daily }}</h2>
+            <h2><component :is="SECTION_ICONS.daily" class="ui-icon" />{{ text.daily }}</h2>
             <ul class="address-places">
               <li v-for="place in places" :key="place.kind">
-                <span class="address-places__kind">{{ text.places[place.kind] }}</span>
+                <span class="address-places__kind">
+                  <component :is="PLACE_ICONS[place.kind]" class="ui-icon" />{{
+                    text.places[place.kind]
+                  }}
+                </span>
+                <!-- prettier-ignore -->
+                <img
+                  v-if="place.kind === 'grocery' && shopLogo(place.feature.properties.name)"
+                  class="shop-logo"
+                  :src="shopLogo(place.feature.properties.name)!"
+                  alt=""
+                >
                 <a :href="placeUrl(place)" target="_blank" rel="noreferrer" dir="auto">
                   {{ localizedPoiName(place.feature, language) }}
                 </a>
@@ -278,7 +300,9 @@ onBeforeUnmount(() => {
                 </small>
               </li>
               <li v-if="centre">
-                <span class="address-places__kind">{{ text.centre }}</span>
+                <span class="address-places__kind">
+                  <component :is="PLACE_ICONS.centre" class="ui-icon" />{{ text.centre }}
+                </span>
                 <strong>{{ distance(centre.metres) }}</strong>
                 <small v-if="centre.minutes !== null">{{
                   text.walk(number(centre.minutes))
@@ -290,7 +314,8 @@ onBeforeUnmount(() => {
 
           <section v-if="postalIndicators.length" id="residents" class="address-card">
             <h2>
-              {{ text.residents }} <small>{{ year(postal!.statisticsYear) }}</small>
+              <component :is="SECTION_ICONS.residents" class="ui-icon" />{{ text.residents }}
+              <small>{{ year(postal!.statisticsYear) }}</small>
             </h2>
             <dl class="address-stats">
               <div v-for="item in postalIndicators" :key="item.metric">
@@ -318,7 +343,8 @@ onBeforeUnmount(() => {
 
           <section v-if="livingIndicators.length" id="homes" class="address-card">
             <h2>
-              {{ text.homes }} <small>Paavo {{ year(postal!.releaseYear!) }}</small>
+              <component :is="SECTION_ICONS.homes" class="ui-icon" />{{ text.homes }}
+              <small>Paavo {{ year(postal!.releaseYear!) }}</small>
             </h2>
             <dl class="address-stats">
               <div v-for="item in livingIndicators" :key="item.metric">
@@ -337,7 +363,8 @@ onBeforeUnmount(() => {
 
           <section v-if="languageIndicators.length" class="address-card">
             <h2>
-              {{ text.languages }} <small>{{ year(2015) }}</small>
+              <component :is="SECTION_ICONS.languages" class="ui-icon" />{{ text.languages }}
+              <small>{{ year(2015) }}</small>
             </h2>
             <dl class="address-stats">
               <div v-for="item in languageIndicators" :key="item.metric">
@@ -354,11 +381,14 @@ onBeforeUnmount(() => {
 
           <section v-if="elections" class="address-card">
             <h2>
-              {{ text.elections }} <small>{{ year(elections.event.year) }}</small>
+              <component :is="SECTION_ICONS.elections" class="ui-icon" />{{ text.elections }}
+              <small>{{ year(elections.event.year) }}</small>
             </h2>
             <ol class="address-votes">
               <li v-for="result in topParties(elections.event, 3)" :key="result.party">
-                <a :href="buildUrl({ party: result.party })">{{ partyName(result.party) }}</a>
+                <a :href="buildUrl({ party: result.party })">
+                  <PartyLogo :code="result.party" />{{ partyName(result.party) }}
+                </a>
                 <strong>{{ percent(result.percent) }}</strong>
               </li>
             </ol>
@@ -377,7 +407,10 @@ onBeforeUnmount(() => {
         <template v-if="municipal">
           <section v-if="municipal.language" class="address-card">
             <h2>
-              {{ text.cityLanguages(cityName) }} <small>{{ year(municipal.language.year) }}</small>
+              <component :is="SECTION_ICONS.languages" class="ui-icon" />{{
+                text.cityLanguages(cityName)
+              }}
+              <small>{{ year(municipal.language.year) }}</small>
             </h2>
             <dl class="address-stats">
               <div v-for="item in municipalLanguages" :key="item.metric">
@@ -399,13 +432,18 @@ onBeforeUnmount(() => {
 
           <section v-if="district" id="votes" class="address-card">
             <h2>
-              {{ text.districtElections }} <small>{{ year(district.year) }}</small>
+              <component :is="SECTION_ICONS.elections" class="ui-icon" />{{
+                text.districtElections
+              }}
+              <small>{{ year(district.year) }}</small>
             </h2>
             <p class="address-card__note">{{ text.district(district.name) }}</p>
             <ol class="address-votes">
               <li v-for="result in district.parties.slice(0, 5)" :key="result.code">
                 <span>
-                  {{ municipalParty(result.code) }}
+                  <a :href="partyPage(result.code)">
+                    <PartyLogo :code="result.code" />{{ municipalParty(result.code) }}
+                  </a>
                   <small v-if="cityShare(result.code)">
                     {{ cityName }}: {{ cityShare(result.code) }}
                   </small>
@@ -425,11 +463,16 @@ onBeforeUnmount(() => {
 
           <section v-else-if="municipal.election" id="votes" class="address-card">
             <h2>
-              {{ text.cityElections(cityName) }} <small>{{ year(municipal.election.year) }}</small>
+              <component :is="SECTION_ICONS.elections" class="ui-icon" />{{
+                text.cityElections(cityName)
+              }}
+              <small>{{ year(municipal.election.year) }}</small>
             </h2>
             <ol class="address-votes">
               <li v-for="result in municipal.election.parties.slice(0, 3)" :key="result.code">
-                <span>{{ municipalParty(result.code) }}</span>
+                <a :href="partyPage(result.code)">
+                  <PartyLogo :code="result.code" />{{ municipalParty(result.code) }}
+                </a>
                 <strong>{{ percent(result.percent) }}</strong>
               </li>
             </ol>
@@ -443,7 +486,7 @@ onBeforeUnmount(() => {
         </template>
 
         <section class="address-card">
-          <h2>{{ text.map }}</h2>
+          <h2><component :is="SECTION_ICONS.map" class="ui-icon" />{{ text.map }}</h2>
           <div
             ref="mapElement"
             class="map-canvas address-map"
