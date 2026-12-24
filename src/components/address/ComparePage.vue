@@ -169,11 +169,13 @@ const votes = computed(() =>
     const municipal = entry.profile.municipal?.election
     if (municipal) {
       const city = entry.profile.municipality.names[language.value]
+      const district = entry.profile.district
+      const vote = district ?? municipal
       return {
         entry,
-        year: municipal.year,
-        note: text.value.wholeCity(city),
-        parties: municipal.parties.slice(0, 3).map((result) => ({
+        year: vote.year,
+        note: district ? text.value.district(district.name) : text.value.wholeCity(city),
+        parties: vote.parties.slice(0, 3).map((result) => ({
           name: entry.profile.municipal?.parties[result.code]?.[language.value] ?? result.code,
           share: percent(result.percent),
         })),
@@ -224,7 +226,7 @@ onMounted(async () => {
       address,
       color: COLORS[index]!,
       badge: index + 1,
-      profile: await loadAddressProfile(address.lat, address.lon),
+      profile: await loadAddressProfile(address.lat, address.lon, address.label),
     })),
   )
   loading.value = false

@@ -45,6 +45,9 @@ export interface AddressMessages {
   compare: string
   cityAverage: (city: string) => string
   wholeCity: (city: string) => string
+  district: (name: string) => string
+  districtElections: string
+  districtNote: string
   median: string
   nationalRankOf: (rank: number, total: number) => string
   notPublished: string
@@ -100,6 +103,9 @@ const en: AddressMessages = {
   compare: 'Compare all areas',
   cityAverage: (city) => `${city} average`,
   wholeCity: (city) => `All of ${city}, not only this neighbourhood.`,
+  district: (name) => `Voting district: ${name}`,
+  districtElections: 'How your voting district voted',
+  districtNote: 'The district is matched from the street address.',
   median: 'Median',
   nationalRankOf: (rank, total) => `#${rank} of ${total} in Finland`,
   notPublished: 'Not published',
@@ -289,6 +295,9 @@ const fi: AddressMessages = {
   compare: 'Vertaa kaikkia alueita',
   cityAverage: (city) => `Keskiarvo (${city})`,
   wholeCity: (city) => `Koko kunta (${city}), ei vain tämä kaupunginosa.`,
+  district: (name) => `Äänestysalue: ${name}`,
+  districtElections: 'Näin äänestysalueellasi äänestettiin',
+  districtNote: 'Äänestysalue on päätelty katuosoitteesta.',
   median: 'Mediaani',
   nationalRankOf: (rank, total) => `Koko Suomi: ${rank}. / ${total}`,
   notPublished: 'Ei julkaista',
@@ -477,6 +486,9 @@ const fa: AddressMessages = {
   compare: 'مقایسه همه مناطق',
   cityAverage: (city) => `میانگین ${city}`,
   wholeCity: (city) => `مربوط به کل شهر ${city} است، نه فقط این محله.`,
+  district: (name) => `حوزهٔ رأی‌گیری: ${name}`,
+  districtElections: 'رأی حوزهٔ رأی‌گیری شما',
+  districtNote: 'حوزه از روی آدرس خیابان تشخیص داده شده است.',
   median: 'میانه',
   nationalRankOf: (rank, total) =>
     `در کل فنلاند: رتبه ${rank.toLocaleString('fa-IR')} از ${total.toLocaleString('fa-IR')}`,

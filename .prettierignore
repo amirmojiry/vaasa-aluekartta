@@ -11,3 +11,4 @@ public/tools/osm-hierarchy-demo/index.html
 test-results/
 playwright-report/
 public/data/municipalities/
+public/data/districts/

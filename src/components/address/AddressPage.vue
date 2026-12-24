@@ -36,6 +36,7 @@ const town = computed(() => profile.value?.municipality ?? VAASA)
 const inVaasa = computed(() => town.value.code === VAASA.code)
 const cityName = computed(() => town.value.names[language.value])
 const municipal = computed(() => profile.value?.municipal ?? null)
+const district = computed(() => profile.value?.district ?? null)
 const municipalLanguages = computed(() => {
   const data = municipal.value?.language
   if (!data) return []
@@ -153,18 +154,25 @@ const highlights = computed(() => {
       })
     }
   }
-  const vote = municipal.value?.election
+  const vote = district.value ?? municipal.value?.election
   const [leader] = vote?.parties ?? []
   if (vote && leader) {
     items.push({
       key: 'vote',
       title: text.value.voteLead(municipalParty(leader.code), percent(leader.percent)),
-      detail: `${text.value.wholeCity(cityName.value)} · ${year(vote.year)}`,
+      detail: district.value
+        ? `${text.value.district(district.value.name)} · ${year(vote.year)}`
+        : `${text.value.wholeCity(cityName.value)} · ${year(vote.year)}`,
       href: '#votes',
     })
   }
   return items
 })
+
+function cityShare(code: string): string | null {
+  const share = municipal.value?.election?.parties.find((result) => result.code === code)?.percent
+  return share === undefined ? null : percent(share)
+}
 
 function municipalParty(code: string): string {
   return municipal.value?.parties[code]?.[language.value] ?? code
@@ -192,7 +200,7 @@ function drawMap(): void {
 
 onMounted(async () => {
   if (!address) return
-  profile.value = await loadAddressProfile(address.lat, address.lon)
+  profile.value = await loadAddressProfile(address.lat, address.lon, address.displayName)
   loading.value = false
   if (!outside.value) drawMap()
 })
@@ -389,7 +397,33 @@ onBeforeUnmount(() => {
             </p>
           </section>
 
-          <section v-if="municipal.election" id="votes" class="address-card">
+          <section v-if="district" id="votes" class="address-card">
+            <h2>
+              {{ text.districtElections }} <small>{{ year(district.year) }}</small>
+            </h2>
+            <p class="address-card__note">{{ text.district(district.name) }}</p>
+            <ol class="address-votes">
+              <li v-for="result in district.parties.slice(0, 5)" :key="result.code">
+                <span>
+                  {{ municipalParty(result.code) }}
+                  <small v-if="cityShare(result.code)">
+                    {{ cityName }}: {{ cityShare(result.code) }}
+                  </small>
+                </span>
+                <strong>{{ percent(result.percent) }}</strong>
+              </li>
+            </ol>
+            <p class="address-card__note">
+              {{ text.districtNote }}
+              <a :href="district.sourceUrl" target="_blank" rel="noreferrer">
+                Statistics Finland
+              </a>
+              ·
+              <a href="https://dvv.fi/" target="_blank" rel="noreferrer">DVV (CC BY 4.0)</a>
+            </p>
+          </section>
+
+          <section v-else-if="municipal.election" id="votes" class="address-card">
             <h2>
               {{ text.cityElections(cityName) }} <small>{{ year(municipal.election.year) }}</small>
             </h2>
