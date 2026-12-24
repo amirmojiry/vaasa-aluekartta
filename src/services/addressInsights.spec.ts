@@ -36,6 +36,9 @@ describe('address insights', () => {
     expect(distanceMetres(63.1, 21.6, 63.11, 21.6)).toBeCloseTo(1112, 0)
     expect(walkingMinutes(800)).toBe(13)
     expect(walkingMinutes(5)).toBe(1)
+    // Half an hour is the longest walk worth quoting.
+    expect(walkingMinutes(1800)).toBe(29)
+    expect(walkingMinutes(15_200)).toBeNull()
   })
 
   it('finds the nearest grocery and pharmacy', () => {

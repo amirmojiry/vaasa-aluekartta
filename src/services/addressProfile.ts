@@ -78,7 +78,7 @@ export interface AddressProfile {
   places: NearbyPlace[]
   placesDate: string
   /** Distance to Vaasa Market Square; null elsewhere. */
-  centre: { metres: number; minutes: number } | null
+  centre: { metres: number; minutes: number | null } | null
   election: ElectionSummary | null
 }
 

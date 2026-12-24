@@ -66,8 +66,12 @@ export function distanceMetres(
   return 2 * 6_371_000 * Math.asin(Math.sqrt(a))
 }
 
-export function walkingMinutes(straightLineMetres: number): number {
-  return Math.max(1, Math.round((straightLineMetres * DETOUR_FACTOR) / WALKING_METRES_PER_MINUTE))
+/** Longer than this nobody walks to run an errand, so only the distance is given. */
+const MAX_WALK_MINUTES = 30
+
+export function walkingMinutes(straightLineMetres: number): number | null {
+  const minutes = Math.round((straightLineMetres * DETOUR_FACTOR) / WALKING_METRES_PER_MINUTE)
+  return minutes > MAX_WALK_MINUTES ? null : Math.max(1, minutes)
 }
 
 export type PlaceKind =
@@ -115,7 +119,8 @@ export interface NearbyPlace {
   kind: PlaceKind
   feature: PoiFeature
   metres: number
-  minutes: number
+  /** Null when too far to walk. */
+  minutes: number | null
   /** Matching places within one kilometre in a straight line. */
   withinKilometre: number
 }

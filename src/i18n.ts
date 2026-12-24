@@ -6,7 +6,7 @@ export type AppLanguage = 'en' | 'fi' | 'fa'
 
 const messages = {
   en: {
-    appName: 'Vaasa Aluekartta',
+    appName: 'Finland Neighbourhoods',
     language: 'Language',
     english: 'English',
     finnishLanguage: 'Suomi',
@@ -20,7 +20,7 @@ const messages = {
     homeLead:
       'Type a street address anywhere in Finland to see shops and buses nearby, incomes and homes, languages spoken and how people voted.',
     primaryNavigation: 'Primary navigation',
-    homeAria: 'Vaasa Aluekartta home',
+    homeAria: 'Finland Neighbourhoods home',
     majorAreas: 'Major areas',
     minorAreas: 'Minor areas',
     interactiveMap: 'Interactive map',
@@ -125,7 +125,7 @@ const messages = {
     siteVersion: 'Version',
   },
   fi: {
-    appName: 'Vaasan aluekartta',
+    appName: 'Suomen naapurustot',
     language: 'Kieli',
     english: 'English',
     finnishLanguage: 'Suomi',
@@ -139,7 +139,7 @@ const messages = {
     homeLead:
       'Kirjoita katuosoite mistä tahansa Suomesta, niin näet lähikaupat ja bussit, tulot ja asunnot, puhutut kielet ja sen, miten alueella äänestettiin.',
     primaryNavigation: 'Päänavigointi',
-    homeAria: 'Vaasan aluekartan etusivu',
+    homeAria: 'Suomen naapurustot, etusivu',
     majorAreas: 'Suuralueet',
     minorAreas: 'Pienalueet',
     interactiveMap: 'Interaktiivinen kartta',
@@ -244,7 +244,7 @@ const messages = {
     siteVersion: 'Versio',
   },
   fa: {
-    appName: 'نقشه مناطق واسا',
+    appName: 'محله‌های فنلاند',
     language: 'زبان',
     english: 'English',
     finnishLanguage: 'Suomi',
@@ -258,7 +258,7 @@ const messages = {
     homeLead:
       'آدرسی در هر جای فنلاند بنویسید تا فروشگاه و اتوبوس نزدیک، درآمد و خانه‌ها، زبان مردم و رأی را ببینید.',
     primaryNavigation: 'ناوبری اصلی',
-    homeAria: 'صفحه اصلی نقشه مناطق واسا',
+    homeAria: 'صفحه اصلی محله‌های فنلاند',
     majorAreas: 'مناطق بزرگ',
     minorAreas: 'مناطق کوچک',
     interactiveMap: 'نقشه تعاملی',

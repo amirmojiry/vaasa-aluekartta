@@ -59,6 +59,7 @@ export interface AddressMessages {
   claims: Record<InsightMetric, Record<Ranked, string>>
   scope: { postal: (total: string, city: string) => string; minor: (total: string) => string }
   walkHighlight: (place: string, metres: string, minutes: string) => string
+  distanceHighlight: (place: string, metres: string) => string
   voteLead: (party: string, percent: string) => string
   voteHighest: (party: string) => string
   coverage: { partial: string; associated: string }
@@ -80,7 +81,7 @@ const en: AddressMessages = {
   noHighlights: (city) => `No indicator puts this neighbourhood near the top or bottom of ${city}.`,
   daily: 'Everyday life from this door',
   dailyNote:
-    'Distances are straight lines. Walking times are estimates that add 30% for streets and assume 80 m per minute. Places come from OpenStreetMap and may be incomplete.',
+    'Distances are straight lines. Walking times are estimates that add 30% for streets and assume 80 m per minute; they are shown up to 30 minutes. Places come from OpenStreetMap and may be incomplete.',
   residents: 'Who lives in this postal code',
   residentsNote: (total, city) =>
     `Ranked among ${total} ${city} postal codes with at least 150 residents. Shares are of all residents.`,
@@ -244,6 +245,7 @@ const en: AddressMessages = {
   },
   walkHighlight: (place, metres, minutes) =>
     `${place}: ${metres} away, about ${minutes} min on foot`,
+  distanceHighlight: (place, metres) => `${place}: ${metres} away`,
   voteLead: (party, percent) => `${party} got the most votes: ${percent}`,
   voteHighest: (party) => `${party}'s strongest district among those with exact boundaries`,
   coverage: {
@@ -268,7 +270,7 @@ const fi: AddressMessages = {
   noHighlights: (city) => `Mikään mittari ei nosta aluetta kärkeen tai häntäpäähän (${city}).`,
   daily: 'Arki tältä ovelta',
   dailyNote:
-    'Etäisyydet ovat linnuntietä. Kävelyajat ovat arvioita: 30 % lisää katuverkosta, 80 m minuutissa. Kohteet ovat OpenStreetMapista ja voivat olla puutteellisia.',
+    'Etäisyydet ovat linnuntietä. Kävelyajat ovat arvioita: 30 % lisää katuverkosta, 80 m minuutissa; ne näytetään enintään 30 minuuttiin asti. Kohteet ovat OpenStreetMapista ja voivat olla puutteellisia.',
   residents: 'Keitä postinumeroalueella asuu',
   residentsNote: (total, city) =>
     `Sijoitus vähintään 150 asukkaan postinumeroalueiden joukossa (${city}, ${total} aluetta). Osuudet ovat kaikista asukkaista.`,
@@ -431,6 +433,7 @@ const fi: AddressMessages = {
     minor: (total) => `${total} Vaasan pienalueesta, joista on tietoa (ei Vähäkyröstä)`,
   },
   walkHighlight: (place, metres, minutes) => `${place}: ${metres}, noin ${minutes} min kävellen`,
+  distanceHighlight: (place, metres) => `${place}: ${metres}`,
   voteLead: (party, percent) => `${party} sai eniten ääniä: ${percent}`,
   voteHighest: (party) => `Puolueen ${party} vahvin alue tarkasti rajatuista`,
   coverage: {
@@ -455,7 +458,7 @@ const fa: AddressMessages = {
   noHighlights: (city) => `در هیچ شاخصی این محله جزو بالاترین یا پایین‌ترین‌های ${city} نیست.`,
   daily: 'زندگی روزمره از همین در',
   dailyNote:
-    'فاصله‌ها خط مستقیم‌اند. زمان پیاده‌روی تخمینی است: ۳۰٪ اضافه برای پیچ خیابان‌ها و ۸۰ متر در دقیقه. مکان‌ها از OpenStreetMap هستند و ممکن است کامل نباشند.',
+    'فاصله‌ها خط مستقیم‌اند. زمان پیاده‌روی تخمینی است: ۳۰٪ اضافه برای پیچ خیابان‌ها و ۸۰ متر در دقیقه، و فقط تا ۳۰ دقیقه نشان داده می‌شود. مکان‌ها از OpenStreetMap هستند و ممکن است کامل نباشند.',
   residents: 'چه کسانی در این کد پستی زندگی می‌کنند',
   residentsNote: (total, city) =>
     `رتبه‌ها میان ${total.toLocaleString('fa-IR')} کد پستی ${city} با دست‌کم ۱۵۰ ساکن است. درصدها نسبت به کل ساکنان‌اند.`,
@@ -621,6 +624,7 @@ const fa: AddressMessages = {
   },
   walkHighlight: (place, metres, minutes) =>
     `${place}: ${metres} فاصله، حدود ${minutes} دقیقه پیاده`,
+  distanceHighlight: (place, metres) => `${place}: ${metres} فاصله`,
   voteLead: (party, percent) => `${party} بیشترین رأی را آورد: ${percent}`,
   voteHighest: (party) => `بالاترین رأی ${party} در میان حوزه‌هایی با مرز دقیق`,
   coverage: {
