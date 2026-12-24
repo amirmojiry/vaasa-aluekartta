@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import L, { type Map } from 'leaflet'
 
 import type { InsightMetric } from '@/addressI18n'
+import { cityLabel } from '@/config/cities'
 import { TILE_LAYER, VAASA_CENTER } from '@/config/map'
 import { localizeAreaName, useI18n } from '@/i18n'
 import { SAVED_MESSAGES } from '@/savedI18n'
@@ -104,7 +105,10 @@ const distanceRows = computed(() => [
       distance,
     ),
   ),
-  ...row('centre', text.value.centre, 'smallest', (profile) => profile.centre.metres, distance),
+  // Distance to Vaasa's square means nothing when another city is being compared.
+  ...(entries.value.every((entry) => entry.profile.centre)
+    ? row('centre', text.value.centre, 'smallest', (profile) => profile.centre?.metres, distance)
+    : []),
 ])
 
 function metricRows(group: 'postalIndicators' | 'livingIndicators' | 'languageIndicators'): Row[] {
@@ -163,8 +167,22 @@ function addressHref(address: SavedAddress): string {
 const votes = computed(() =>
   entries.value.map((entry) => {
     const election = entry.profile.election
+    const municipal = entry.profile.municipal?.election
+    if (municipal) {
+      const city = cityLabel(entry.profile.city, language.value)
+      return {
+        entry,
+        year: municipal.year,
+        note: text.value.wholeCity(city),
+        parties: municipal.parties.slice(0, 3).map((result) => ({
+          name: entry.profile.municipal?.parties[result.code]?.[language.value] ?? result.code,
+          share: percent(result.percent),
+        })),
+      }
+    }
     return {
       entry,
+      note: '',
       year: election?.event.year,
       parties: election
         ? topParties(election.event, 3).map((result) => ({
@@ -254,7 +272,9 @@ onBeforeUnmount(() => {
               <strong dir="auto">{{ entry.address.name }}</strong>
               <small dir="auto">{{ shortAddress(entry.address.label) }}</small>
               <small>{{ areaName(entry.profile) }}</small>
-              <b>{{ words.closestTo(number(count), number(distanceRows.length)) }}</b>
+              <b v-if="distanceRows.length && entry.profile.places.length">
+                {{ words.closestTo(number(count), number(distanceRows.length)) }}
+              </b>
             </a>
           </li>
         </ul>
@@ -299,6 +319,7 @@ onBeforeUnmount(() => {
                 <span dir="auto">{{ vote.entry.address.name }}</span>
                 <small v-if="vote.year">{{ year(vote.year) }}</small>
               </h3>
+              <p v-if="vote.note" class="address-card__note">{{ vote.note }}</p>
               <p v-if="!vote.parties.length">{{ words.noData }}</p>
               <ol v-else class="address-votes">
                 <li v-for="party in vote.parties" :key="party.name">

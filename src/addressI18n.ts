@@ -25,22 +25,27 @@ export interface AddressMessages {
   minor: string
   postal: string
   highlights: string
-  noHighlights: string
+  noHighlights: (city: string) => string
   daily: string
   dailyNote: string
   residents: string
   homes: string
   years: (value: string) => string
   squareMetres: (value: string) => string
-  residentsNote: (total: number) => string
+  residentsNote: (total: number, city: string) => string
   languages: string
+  cityLanguages: (city: string) => string
+  cityElections: (city: string) => string
+  addressMap: string
   elections: string
   map: string
   about: string
   aboutText: string
   placesDate: string
   compare: string
-  cityAverage: string
+  cityAverage: (city: string) => string
+  wholeCity: (city: string) => string
+  noPlaces: (city: string) => string
   median: string
   rankOf: (rank: number, total: number) => string
   metres: (value: string) => string
@@ -51,7 +56,7 @@ export interface AddressMessages {
   places: Record<PlaceKind, string>
   metrics: Record<InsightMetric, string>
   claims: Record<InsightMetric, Record<Ranked, string>>
-  scope: { postal: (total: string) => string; minor: (total: string) => string }
+  scope: { postal: (total: string, city: string) => string; minor: (total: string) => string }
   walkHighlight: (place: string, metres: string, minutes: string) => string
   voteLead: (party: string, percent: string) => string
   voteHighest: (party: string) => string
@@ -64,23 +69,26 @@ const en: AddressMessages = {
   eyebrow: 'About this address',
   loading: 'Gathering information about this address…',
   invalid: 'This link does not contain a valid address.',
-  outside: 'This address is outside the mapped Vaasa areas.',
+  outside: 'This address is not in a supported city (Vaasa, Seinäjoki or Tampere).',
   belongsTo: 'This address belongs to',
   major: 'Major area',
   minor: 'Minor area',
   postal: 'Postal code',
   highlights: 'What stands out here',
-  noHighlights: 'No indicator puts this neighbourhood near the top or bottom of Vaasa.',
+  noHighlights: (city) => `No indicator puts this neighbourhood near the top or bottom of ${city}.`,
   daily: 'Everyday life from this door',
   dailyNote:
     'Distances are straight lines. Walking times are estimates that add 30% for streets and assume 80 m per minute. Places come from OpenStreetMap and may be incomplete.',
   residents: 'Who lives in this postal code',
-  residentsNote: (total) =>
-    `Ranked among ${total} Vaasa postal codes with at least 150 residents. Shares are of all residents.`,
+  residentsNote: (total, city) =>
+    `Ranked among ${total} ${city} postal codes with at least 150 residents. Shares are of all residents.`,
   homes: 'Homes and neighbours',
   years: (value) => `${value} years`,
   squareMetres: (value) => `${value} m²`,
   languages: 'Mother tongue in this area',
+  cityLanguages: (city) => `Mother tongue in ${city}`,
+  cityElections: (city) => `How ${city} voted`,
+  addressMap: 'Address on the map',
   elections: 'How this district voted',
   map: 'Address and nearest places',
   about: 'Sources and limits',
@@ -88,7 +96,9 @@ const en: AddressMessages = {
     'Figures describe the surrounding statistical area, not this building. Each section shows its own year.',
   placesDate: 'Places snapshot',
   compare: 'Compare all areas',
-  cityAverage: 'Vaasa average',
+  cityAverage: (city) => `${city} average`,
+  wholeCity: (city) => `All of ${city}, not only this neighbourhood.`,
+  noPlaces: (city) => `Nearby shops, stops and services are not yet available for ${city}.`,
   median: 'Median',
   rankOf: (rank, total) => `#${rank} of ${total}`,
   metres: (value) => `${value} m`,
@@ -227,7 +237,7 @@ const en: AddressMessages = {
     },
   },
   scope: {
-    postal: (total) => `of ${total} Vaasa postal codes`,
+    postal: (total, city) => `of ${total} ${city} postal codes`,
     minor: (total) => `of ${total} Vaasa minor areas with data (none in Vähäkyrö)`,
   },
   walkHighlight: (place, metres, minutes) =>
@@ -246,23 +256,26 @@ const fi: AddressMessages = {
   eyebrow: 'Tietoa osoitteesta',
   loading: 'Haetaan osoitteen tietoja…',
   invalid: 'Linkissä ei ole kelvollista osoitetta.',
-  outside: 'Osoite ei sijaitse Vaasan kartoitetuilla alueilla.',
+  outside: 'Osoite ei sijaitse tuetussa kaupungissa (Vaasa, Seinäjoki tai Tampere).',
   belongsTo: 'Osoite kuuluu alueisiin',
   major: 'Suuralue',
   minor: 'Pienalue',
   postal: 'Postinumero',
   highlights: 'Mikä täällä erottuu',
-  noHighlights: 'Mikään mittari ei nosta aluetta Vaasan kärkeen tai häntäpäähän.',
+  noHighlights: (city) => `Mikään mittari ei nosta aluetta ${city} kärkeen tai häntäpäähän.`,
   daily: 'Arki tältä ovelta',
   dailyNote:
     'Etäisyydet ovat linnuntietä. Kävelyajat ovat arvioita: 30 % lisää katuverkosta, 80 m minuutissa. Kohteet ovat OpenStreetMapista ja voivat olla puutteellisia.',
   residents: 'Keitä postinumeroalueella asuu',
-  residentsNote: (total) =>
-    `Sijoitus ${total} vähintään 150 asukkaan Vaasan postinumeroalueen joukossa. Osuudet ovat kaikista asukkaista.`,
+  residentsNote: (total, city) =>
+    `Sijoitus ${total} vähintään 150 asukkaan ${city} postinumeroalueen joukossa. Osuudet ovat kaikista asukkaista.`,
   homes: 'Asunnot ja naapurit',
   years: (value) => `${value} vuotta`,
   squareMetres: (value) => `${value} m²`,
   languages: 'Äidinkieli alueella',
+  cityLanguages: (city) => `Äidinkieli (${city} alue)`,
+  cityElections: (city) => `Näin äänestettiin (${city} alue)`,
+  addressMap: 'Osoite kartalla',
   elections: 'Näin alue äänesti',
   map: 'Osoite ja lähimmät kohteet',
   about: 'Lähteet ja rajoitukset',
@@ -270,7 +283,9 @@ const fi: AddressMessages = {
     'Luvut kuvaavat ympäröivää tilastoaluetta, eivät tätä rakennusta. Jokaisessa osiossa näkyy oma vuotensa.',
   placesDate: 'Kohdetiedot poimittu',
   compare: 'Vertaa kaikkia alueita',
-  cityAverage: 'Vaasan keskiarvo',
+  cityAverage: (city) => `${city} keskiarvo`,
+  wholeCity: (city) => `Koko ${city} alue, ei vain tämä kaupunginosa.`,
+  noPlaces: (city) => `Lähikaupat, pysäkit ja palvelut eivät ole vielä saatavilla (${city} alue).`,
   median: 'Mediaani',
   rankOf: (rank, total) => `sija ${rank}/${total}`,
   metres: (value) => `${value} m`,
@@ -409,7 +424,7 @@ const fi: AddressMessages = {
     },
   },
   scope: {
-    postal: (total) => `${total} Vaasan postinumeroalueesta`,
+    postal: (total, city) => `${total} ${city} postinumeroalueesta`,
     minor: (total) => `${total} Vaasan pienalueesta, joista on tietoa (ei Vähäkyröstä)`,
   },
   walkHighlight: (place, metres, minutes) => `${place}: ${metres}, noin ${minutes} min kävellen`,
@@ -427,23 +442,26 @@ const fa: AddressMessages = {
   eyebrow: 'دربارهٔ این آدرس',
   loading: 'در حال جمع‌آوری اطلاعات این آدرس…',
   invalid: 'این پیوند آدرس معتبری ندارد.',
-  outside: 'این آدرس در محدوده مناطق نقشه‌شده واسا نیست.',
+  outside: 'این آدرس در شهرهای پشتیبانی‌شده (واسا، سینه‌یوکی، تامپره) نیست.',
   belongsTo: 'این آدرس در این محدوده‌هاست',
   major: 'منطقه بزرگ',
   minor: 'منطقه کوچک',
   postal: 'کد پستی',
   highlights: 'چه چیزی این‌جا خاص است',
-  noHighlights: 'در هیچ شاخصی این محله جزو بالاترین یا پایین‌ترین‌های واسا نیست.',
+  noHighlights: (city) => `در هیچ شاخصی این محله جزو بالاترین یا پایین‌ترین‌های ${city} نیست.`,
   daily: 'زندگی روزمره از همین در',
   dailyNote:
     'فاصله‌ها خط مستقیم‌اند. زمان پیاده‌روی تخمینی است: ۳۰٪ اضافه برای پیچ خیابان‌ها و ۸۰ متر در دقیقه. مکان‌ها از OpenStreetMap هستند و ممکن است کامل نباشند.',
   residents: 'چه کسانی در این کد پستی زندگی می‌کنند',
-  residentsNote: (total) =>
-    `رتبه‌ها میان ${total.toLocaleString('fa-IR')} کد پستی واسا با دست‌کم ۱۵۰ ساکن است. درصدها نسبت به کل ساکنان‌اند.`,
+  residentsNote: (total, city) =>
+    `رتبه‌ها میان ${total.toLocaleString('fa-IR')} کد پستی ${city} با دست‌کم ۱۵۰ ساکن است. درصدها نسبت به کل ساکنان‌اند.`,
   homes: 'خانه‌ها و همسایه‌ها',
   years: (value) => `${value} سال`,
   squareMetres: (value) => `${value} متر مربع`,
   languages: 'زبان مادری در این منطقه',
+  cityLanguages: (city) => `زبان مادری در ${city}`,
+  cityElections: (city) => `رأی مردم ${city}`,
+  addressMap: 'آدرس روی نقشه',
   elections: 'رأی این حوزه',
   map: 'آدرس و نزدیک‌ترین مکان‌ها',
   about: 'منابع و محدودیت‌ها',
@@ -451,7 +469,9 @@ const fa: AddressMessages = {
     'اعداد مربوط به منطقه آماری اطراف‌اند، نه خود این ساختمان. سال هر بخش کنارش نوشته شده است.',
   placesDate: 'تاریخ برداشت مکان‌ها',
   compare: 'مقایسه همه مناطق',
-  cityAverage: 'میانگین واسا',
+  cityAverage: (city) => `میانگین ${city}`,
+  wholeCity: (city) => `مربوط به کل شهر ${city} است، نه فقط این محله.`,
+  noPlaces: (city) => `فروشگاه، ایستگاه و خدمات نزدیک هنوز برای ${city} در دسترس نیست.`,
   median: 'میانه',
   rankOf: (rank, total) =>
     `رتبه ${rank.toLocaleString('fa-IR')} از ${total.toLocaleString('fa-IR')}`,
@@ -591,7 +611,7 @@ const fa: AddressMessages = {
     },
   },
   scope: {
-    postal: (total) => `میان ${total} کد پستی واسا`,
+    postal: (total, city) => `میان ${total} کد پستی ${city}`,
     minor: (total) => `میان ${total} منطقه کوچک واسا که داده دارند (وهه‌کورو داده ندارد)`,
   },
   walkHighlight: (place, metres, minutes) =>

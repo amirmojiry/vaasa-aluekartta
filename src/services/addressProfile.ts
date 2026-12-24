@@ -1,5 +1,6 @@
 /** Everything the address page and the comparison know about one point. */
 import { AREAS } from '@/config/areas'
+import { VAASA, type City } from '@/config/cities'
 import { VAASA_CENTER } from '@/config/map'
 import type { AreaBoundary, PienalueBoundary } from '@/domain/areas'
 import type {
@@ -15,7 +16,6 @@ import {
   MIN_MINOR_AREA_POPULATION,
   MIN_POSTAL_POPULATION,
   nearestPlaces,
-  VAASA_MUNICIPALITY,
   walkingMinutes,
   type Comparison,
   type NearbyPlace,
@@ -23,6 +23,7 @@ import {
 import { findPienalueForPoint, pointInRings } from './addressSearch'
 import { fetchStatisticsDatabase } from './areaStatistics'
 import { fetchAreaRecords, fetchPienalueBoundaries } from './boundaryData'
+import { findCity, type CityData } from './cityData'
 import { buildCityStatisticsSnapshot } from './cityStatistics'
 import {
   featuredElection,
@@ -51,6 +52,11 @@ export interface ElectionSummary {
 
 export interface AddressProfile {
   outside: boolean
+  city: City
+  /** City-wide figures, for cities without finer areas. */
+  municipal:
+    | (Pick<CityData, 'language' | 'election'> & { parties: ElectionStatisticsDatabase['parties'] })
+    | null
   partialFailure: boolean
   minor: PienalueBoundary | null
   major: AreaBoundary | null
@@ -61,7 +67,8 @@ export interface AddressProfile {
   languageIndicators: Indicator[]
   places: NearbyPlace[]
   placesDate: string
-  centre: { metres: number; minutes: number }
+  /** Distance to Vaasa Market Square; null elsewhere. */
+  centre: { metres: number; minutes: number } | null
   election: ElectionSummary | null
 }
 
@@ -70,7 +77,7 @@ function postalComparisons(profile: AddressProfile): void {
   if (!own || !profile.postalCollection) return
   const peers = profile.postalCollection.areas.filter(
     (area) =>
-      area.municipality === VAASA_MUNICIPALITY && (area.population ?? 0) >= MIN_POSTAL_POPULATION,
+      area.municipality === profile.city.code && (area.population ?? 0) >= MIN_POSTAL_POPULATION,
   )
   const compare = (metric: InsightMetric, pick: (area: PostalCodeArea) => number | null) => {
     const values = peers.flatMap((area) => {
@@ -142,6 +149,8 @@ export async function loadAddressProfile(lat: number, lon: number): Promise<Addr
   const metres = distanceMetres(lat, lon, centreLat, centreLon)
   const profile: AddressProfile = {
     outside: false,
+    city: VAASA,
+    municipal: null,
     partialFailure: false,
     minor: null,
     major: null,
@@ -175,7 +184,30 @@ export async function loadAddressProfile(lat: number, lon: number): Promise<Addr
         : [...majorAreas.values()].find((area) => pointInRings(lat, lon, area.rings))) ?? null
     profile.outside = !profile.major && !profile.minor
   })
-  if (profile.outside) return profile
+  // Asked even when the Vaasa boundaries failed to load, so that another city's
+  // address is never described with Vaasa's places and figures.
+  if (!profile.major && !profile.minor) {
+    let elsewhere = false
+    await attempt(async () => {
+      const found = await findCity(lat, lon)
+      if (!found) return
+      elsewhere = true
+      const { postal, language, election } = found.data
+      profile.outside = false
+      // Nothing about Vaasa is missing from this page.
+      profile.partialFailure = false
+      profile.city = found.city
+      profile.centre = null
+      profile.municipal = { language, election, parties: {} }
+      await attempt(async () => {
+        profile.municipal!.parties = (await fetchElectionStatisticsDatabase()).parties
+      })
+      profile.postalCollection = postal
+      profile.postal = findPostalCodeForPoint(lat, lon, postal.areas)
+      postalComparisons(profile)
+    })
+    if (elsewhere || profile.outside) return profile
+  }
 
   await Promise.all([
     attempt(async () => {

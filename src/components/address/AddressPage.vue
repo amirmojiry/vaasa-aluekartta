@@ -4,6 +4,7 @@ import L, { type Map } from 'leaflet'
 
 import SaveAddress from '@/components/address/SaveAddress.vue'
 import AddressSearch from '@/components/map/AddressSearch.vue'
+import { cityLabel, VAASA } from '@/config/cities'
 import { TILE_LAYER } from '@/config/map'
 import { localizeAreaName, useI18n } from '@/i18n'
 import { shortAddress, useAddressFormat } from '@/services/addressFormat'
@@ -30,6 +31,20 @@ const postalCollection = computed(() => profile.value?.postalCollection ?? null)
 const places = computed(() => profile.value?.places ?? [])
 const placesDate = computed(() => profile.value?.placesDate ?? '')
 const centre = computed(() => profile.value?.centre ?? null)
+const city = computed(() => profile.value?.city ?? VAASA)
+// Only Vaasa has area, ranking and party pages to link to.
+const inVaasa = computed(() => city.value === VAASA)
+const cityName = computed(() => cityLabel(city.value, language.value))
+const municipal = computed(() => profile.value?.municipal ?? null)
+const municipalLanguages = computed(() => {
+  const data = municipal.value?.language
+  if (!data) return []
+  return [
+    { metric: 'language-finnish' as const, share: data.finnish },
+    { metric: 'language-swedish' as const, share: data.swedish },
+    { metric: 'language-other' as const, share: data.other },
+  ]
+})
 const elections = computed(() => profile.value?.election ?? null)
 const mapElement = ref<HTMLElement | null>(null)
 let map: Map | null = null
@@ -42,13 +57,16 @@ const minorName = computed(() =>
 )
 const postalName = computed(() => {
   if (!postal.value) return ''
+  // Swedish names are the ones used in bilingual Vaasa; elsewhere Finnish is the common one.
   const name =
-    language.value === 'fi' ? postal.value.nameFi : postal.value.nameSv || postal.value.nameFi
+    language.value !== 'fi' && inVaasa.value
+      ? postal.value.nameSv || postal.value.nameFi
+      : postal.value.nameFi
   return `${postal.value.code} · ${name}`
 })
 
 const areaLinks = computed(() => {
-  const links: Array<{ label: string; name: string; href: string }> = []
+  const links: Array<{ label: string; name: string; href: string | undefined }> = []
   const marker = address
     ? { addressLat: address.lat, addressLon: address.lon, addressLabel: address.displayName }
     : {}
@@ -68,7 +86,7 @@ const areaLinks = computed(() => {
     links.push({
       label: text.value.postal,
       name: postalName.value,
-      href: buildUrl({ postal: postal.value.code, ...marker }),
+      href: inVaasa.value ? buildUrl({ postal: postal.value.code, ...marker }) : undefined,
     })
   return links
 })
@@ -78,7 +96,7 @@ type LinkedIndicator = Indicator & { href: string }
 const linked = (items: Indicator[], level?: 'postal' | 'pienalue'): LinkedIndicator[] =>
   items.map((item) => ({
     ...item,
-    href: level ? buildUrl({ metric: item.metric, level }) : '',
+    href: level && inVaasa.value ? buildUrl({ metric: item.metric, level }) : '',
   }))
 const postalIndicators = computed(() => linked(profile.value?.postalIndicators ?? [], 'postal'))
 const livingIndicators = computed(() => linked(profile.value?.livingIndicators ?? []))
@@ -94,8 +112,8 @@ const highlights = computed(() => {
     items.push({
       key: indicator.metric,
       title: text.value.claims[indicator.metric][standing],
-      detail: `${format(indicator.metric, value)} · ${text.value.scope[scope](number(total))} · ${year(dataYear)}`,
-      href: indicator.href,
+      detail: `${format(indicator.metric, value)} · ${text.value.scope[scope](number(total), cityName.value)} · ${year(dataYear)}`,
+      href: indicator.href || '#residents',
     })
   }
   for (const indicator of postalIndicators.value)
@@ -131,8 +149,22 @@ const highlights = computed(() => {
       })
     }
   }
+  const vote = municipal.value?.election
+  const [leader] = vote?.parties ?? []
+  if (vote && leader) {
+    items.push({
+      key: 'vote',
+      title: text.value.voteLead(municipalParty(leader.code), percent(leader.percent)),
+      detail: `${text.value.wholeCity(cityName.value)} · ${year(vote.year)}`,
+      href: '#votes',
+    })
+  }
   return items
 })
+
+function municipalParty(code: string): string {
+  return municipal.value?.parties[code]?.[language.value] ?? code
+}
 
 const electionScope = computed(() => elections.value?.dataset.scope[language.value] ?? '')
 
@@ -174,16 +206,21 @@ onBeforeUnmount(() => {
         <p class="eyebrow">{{ text.eyebrow }}</p>
         <h1 dir="auto">{{ heading ?? text.invalid }}</h1>
         <nav v-if="areaLinks.length" class="address-page__areas" :aria-label="text.belongsTo">
-          <a v-for="link in areaLinks" :key="link.label" :href="link.href">
+          <component
+            :is="link.href ? 'a' : 'span'"
+            v-for="link in areaLinks"
+            :key="link.label"
+            :href="link.href"
+          >
             <small>{{ link.label }}</small>
             <strong>{{ link.name }}</strong>
-          </a>
+          </component>
         </nav>
       </div>
     </header>
 
     <div class="address-page__body">
-      <AddressSearch />
+      <AddressSearch :city="profile?.city.code" />
       <SaveAddress
         v-if="address && !loading && !outside"
         :label="address.displayName"
@@ -192,14 +229,16 @@ onBeforeUnmount(() => {
       />
 
       <p v-if="loading" class="address-card" role="status">{{ text.loading }}</p>
-      <p v-else-if="outside" class="address-card" role="status">{{ text.outside }}</p>
+      <p v-else-if="outside && !partialFailure" class="address-card" role="status">
+        {{ text.outside }}
+      </p>
       <p v-if="partialFailure" class="address-card" role="alert">{{ text.failed }}</p>
 
       <template v-if="address && !outside">
         <template v-if="!loading">
           <section class="address-card" aria-labelledby="highlights-title">
             <h2 id="highlights-title">{{ text.highlights }}</h2>
-            <p v-if="!highlights.length">{{ text.noHighlights }}</p>
+            <p v-if="!highlights.length">{{ text.noHighlights(cityName) }}</p>
             <ul v-else class="address-highlights">
               <li v-for="item in highlights" :key="item.key">
                 <a :href="item.href">
@@ -209,6 +248,8 @@ onBeforeUnmount(() => {
               </li>
             </ul>
           </section>
+
+          <p v-if="!inVaasa" class="address-card">{{ text.noPlaces(cityName) }}</p>
 
           <section v-if="places.length" id="daily-life" class="address-card">
             <h2>{{ text.daily }}</h2>
@@ -235,14 +276,15 @@ onBeforeUnmount(() => {
             <p class="address-card__note">{{ text.dailyNote }}</p>
           </section>
 
-          <section v-if="postalIndicators.length" class="address-card">
+          <section v-if="postalIndicators.length" id="residents" class="address-card">
             <h2>
               {{ text.residents }} <small>{{ year(postal!.statisticsYear) }}</small>
             </h2>
             <dl class="address-stats">
               <div v-for="item in postalIndicators" :key="item.metric">
                 <dt>
-                  <a :href="item.href">{{ text.metrics[item.metric] }}</a>
+                  <a v-if="item.href" :href="item.href">{{ text.metrics[item.metric] }}</a>
+                  <template v-else>{{ text.metrics[item.metric] }}</template>
                 </dt>
                 <dd>
                   <strong>{{ format(item.metric, item.comparison.value) }}</strong>
@@ -252,7 +294,7 @@ onBeforeUnmount(() => {
               </div>
             </dl>
             <p class="address-card__note">
-              {{ text.residentsNote(postalIndicators[0]!.comparison.total) }}
+              {{ text.residentsNote(postalIndicators[0]!.comparison.total, cityName) }}
               <a :href="postalCollection?.sourceUrl" target="_blank" rel="noreferrer">
                 Statistics Finland · Paavo
               </a>
@@ -286,7 +328,7 @@ onBeforeUnmount(() => {
                 </dt>
                 <dd>
                   <strong>{{ percent(item.comparison.value) }}</strong>
-                  <span>{{ text.cityAverage }}: {{ percent(item.city!) }}</span>
+                  <span>{{ text.cityAverage(cityName) }}: {{ percent(item.city!) }}</span>
                 </dd>
               </div>
             </dl>
@@ -314,13 +356,53 @@ onBeforeUnmount(() => {
           </section>
         </template>
 
+        <template v-if="municipal">
+          <section class="address-card">
+            <h2>
+              {{ text.cityLanguages(cityName) }} <small>{{ year(municipal.language.year) }}</small>
+            </h2>
+            <dl class="address-stats">
+              <div v-for="item in municipalLanguages" :key="item.metric">
+                <dt>{{ text.metrics[item.metric] }}</dt>
+                <dd>
+                  <strong>{{ percent(item.share) }}</strong>
+                </dd>
+              </div>
+            </dl>
+            <p class="address-card__note">
+              {{ text.wholeCity(cityName) }}
+              <a :href="municipal.language.sourceUrl" target="_blank" rel="noreferrer">
+                Statistics Finland
+              </a>
+            </p>
+          </section>
+
+          <section id="votes" class="address-card">
+            <h2>
+              {{ text.cityElections(cityName) }} <small>{{ year(municipal.election.year) }}</small>
+            </h2>
+            <ol class="address-votes">
+              <li v-for="result in municipal.election.parties.slice(0, 3)" :key="result.code">
+                <span>{{ municipalParty(result.code) }}</span>
+                <strong>{{ percent(result.percent) }}</strong>
+              </li>
+            </ol>
+            <p class="address-card__note">
+              {{ text.wholeCity(cityName) }}
+              <a :href="municipal.election.sourceUrl" target="_blank" rel="noreferrer">
+                Statistics Finland
+              </a>
+            </p>
+          </section>
+        </template>
+
         <section class="address-card">
-          <h2>{{ text.map }}</h2>
+          <h2>{{ inVaasa ? text.map : text.addressMap }}</h2>
           <div
             ref="mapElement"
             class="map-canvas address-map"
             role="region"
-            :aria-label="text.map"
+            :aria-label="inVaasa ? text.map : text.addressMap"
           />
         </section>
 

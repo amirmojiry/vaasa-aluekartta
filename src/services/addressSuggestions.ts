@@ -1,4 +1,4 @@
-import type { PienalueBoundary } from '@/domain/areas'
+import { cityInQuery, VAASA, type City } from '@/config/cities'
 import type { GeocodedAddress } from '@/domain/addressSearch'
 import type { AppLanguage } from '@/i18n'
 import {
@@ -8,6 +8,8 @@ import {
   vaasaViewbox,
 } from './addressSearch'
 import { fetchAreaRecords, fetchPienalueBoundaries } from './boundaryData'
+import { fetchCityData } from './cityData'
+import { findPostalCodeForPoint } from './postalGeometry'
 import { searchPhoton, uniqueAddresses } from './photonSearch'
 import { AREAS } from '@/config/areas'
 
@@ -81,35 +83,64 @@ export type AddressLookup =
   | { kind: 'outside' }
   | { kind: 'notFound' }
 
-async function vaasaTest(boundaries: PienalueBoundary[]) {
-  // Some minor areas are unmapped, so a major area alone still counts as Vaasa.
-  const majorAreas = await fetchAreaRecords(AREAS)
-  const rings = [...majorAreas.values()].flatMap((area) => area.rings)
-  return (place: GeocodedAddress) =>
-    Boolean(findPienalueForPoint(place.lat, place.lon, boundaries)) ||
-    pointInRings(place.lat, place.lon, rings)
+/** Where to search, and whether a result is really in that city. */
+interface SearchArea {
+  viewbox: string | null
+  contains: (place: GeocodedAddress) => boolean
 }
 
-export async function lookupAddress(query: string, language: AppLanguage): Promise<AddressLookup> {
-  const boundaries = await fetchPienalueBoundaries(AREAS)
-  const inVaasa = await vaasaTest(boundaries)
-  const search = (text: string) => searchAddressCandidates(text, language, boundaries)
-  const { street, number } = parseStreetQuery(query)
+async function searchArea(city: City): Promise<SearchArea> {
+  if (city !== VAASA) {
+    const data = await fetchCityData(city.code)
+    return {
+      viewbox: data.bbox.join(','),
+      contains: (place) => Boolean(findPostalCodeForPoint(place.lat, place.lon, data.postal.areas)),
+    }
+  }
+  // Some minor areas are unmapped, so a major area alone still counts as Vaasa.
+  const [boundaries, majorAreas] = await Promise.all([
+    fetchPienalueBoundaries(AREAS),
+    fetchAreaRecords(AREAS),
+  ])
+  const rings = [...majorAreas.values()].flatMap((area) => area.rings)
+  return {
+    viewbox: vaasaViewbox(boundaries),
+    contains: (place) =>
+      Boolean(findPienalueForPoint(place.lat, place.lon, boundaries)) ||
+      pointInRings(place.lat, place.lon, rings),
+  }
+}
 
-  const direct = await search(query)
-  const local = direct.filter(inVaasa)
+export async function lookupAddress(
+  input: string,
+  language: AppLanguage,
+  selected: City = VAASA,
+): Promise<AddressLookup> {
+  // A city written in the address wins over the selected one.
+  const named = cityInQuery(input)
+  const city = named.city ?? selected
+  const query = named.rest
+  const area = await searchArea(city)
+  const search = (text: string) => searchAddressCandidates(text, language, area.viewbox)
+  const inCity = area.contains
+  const { street, number } = parseStreetQuery(query)
+  const cityName = city.names.fi
+
+  // The same street name exists in many towns, so always say which one.
+  const direct = await search(query.includes(',') ? query : `${query}, ${cityName}`)
+  const local = direct.filter(inCity)
   const exact = local.find((place) => matchesHouseNumber(number, place.houseNumber))
   if (exact) return { kind: 'found', address: exact }
 
   let places: GeocodedAddress[] = []
-  if (number) places = (await search(`${street} ${number}, Vaasa`)).filter(inVaasa)
+  if (number) places = (await search(`${street} ${number}, ${cityName}`)).filter(inCity)
   if (!places.length) places = local
-  if (!places.length) places = (await search(`${street}, Vaasa`)).filter(inVaasa)
+  if (!places.length) places = (await search(`${street}, ${cityName}`)).filter(inCity)
   if (!places.length) {
     // Both spellings may be wrong, so ask the typo-tolerant service last.
     const wanted = number ? `${street} ${number}` : street
-    const fuzzy = (await searchPhoton(wanted, vaasaViewbox(boundaries)))
-      .filter(inVaasa)
+    const fuzzy = (await searchPhoton(wanted, area.viewbox))
+      .filter(inCity)
       .filter((place) => similarStreets(street, place.names).length)
     // Prefer the asked building over the rest of its street.
     const building = fuzzy.filter((place) => matchesHouseNumber(number, place.houseNumber))

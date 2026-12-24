@@ -113,6 +113,21 @@ async function fetchJson<T>(url: string): Promise<T> {
   return (await response.json()) as T
 }
 
+export interface PostalSnapshot {
+  releaseYear: number
+  statisticsYear: number
+  sourceUrl: string
+  features: PostalSnapshotFeature[]
+}
+
+export function postalCollectionFrom(snapshot: PostalSnapshot): PostalCodeCollection {
+  const { releaseYear, statisticsYear, sourceUrl } = snapshot
+  const areas = snapshot.features
+    .map((feature) => featureToArea(feature, releaseYear))
+    .sort((left, right) => left.code.localeCompare(right.code))
+  return { areas, sourceUrl, statisticsYear, releaseYear }
+}
+
 async function loadPostalCollection(): Promise<PostalCodeCollection> {
   const payload = await fetchJson<PostalSnapshotCollection>(POSTAL_DATA_URL)
   if (payload.type !== 'FeatureCollection' || !Array.isArray(payload.features)) {
@@ -123,15 +138,12 @@ async function loadPostalCollection(): Promise<PostalCodeCollection> {
   if (!Number.isFinite(releaseYear) || !Number.isFinite(statisticsYear)) {
     throw new Error('Local Paavo snapshot metadata is invalid')
   }
-  const areas = payload.features
-    .map((feature) => featureToArea(feature, releaseYear))
-    .sort((left, right) => left.code.localeCompare(right.code))
-  return {
-    areas,
-    sourceUrl: payload.metadata.source_url,
-    statisticsYear,
+  return postalCollectionFrom({
     releaseYear,
-  }
+    statisticsYear,
+    sourceUrl: payload.metadata.source_url,
+    features: payload.features,
+  })
 }
 
 async function loadHistoryDatabase(): Promise<PostalHistoryDatabase> {

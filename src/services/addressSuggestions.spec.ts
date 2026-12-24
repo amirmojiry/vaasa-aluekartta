@@ -6,6 +6,7 @@ import {
   parseStreetQuery,
   similarStreets,
 } from '@/services/addressSuggestions'
+import { cityInQuery } from '@/config/cities'
 import { parsePhotonFeatures, uniqueAddresses } from '@/services/photonSearch'
 
 describe('address suggestions', () => {
@@ -64,5 +65,16 @@ describe('address suggestions', () => {
     expect(uniqueAddresses(places).map((place) => place.displayName)).toEqual([
       'Kauppapuistikko 10, Vaasa',
     ])
+  })
+
+  it('takes the city from the end of the address, but not from a street name', () => {
+    expect(cityInQuery('Hämeenkatu 5, Tampere')).toMatchObject({
+      city: { code: '837' },
+      rest: 'Hämeenkatu 5',
+    })
+    expect(cityInQuery('Kirkkokatu 2 seinäjoki').city?.code).toBe('743')
+    // "Vaasantie" is a street, and a lone word is what the person is looking for.
+    expect(cityInQuery('Vaasantie 3').city).toBeNull()
+    expect(cityInQuery('Tampere').city).toBeNull()
   })
 })

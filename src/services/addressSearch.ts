@@ -74,12 +74,12 @@ export function vaasaViewbox(boundaries: PienalueBoundary[]): string | null {
 export async function searchAddressCandidates(
   query: string,
   language: AppLanguage,
-  boundaries: PienalueBoundary[],
+  viewbox: string | null,
 ): Promise<GeocodedAddress[]> {
   const normalizedQuery = query.trim()
   if (!normalizedQuery) return []
 
-  const cacheKey = `${language}:${normalizedQuery.toLocaleLowerCase()}`
+  const cacheKey = `${language}:${viewbox}:${normalizedQuery.toLocaleLowerCase()}`
   const cached = requestCache.get(cacheKey)
   if (cached) return cached
 
@@ -91,7 +91,6 @@ export async function searchAddressCandidates(
     countrycodes: 'fi',
     'accept-language': language,
   })
-  const viewbox = vaasaViewbox(boundaries)
   if (viewbox) params.set('viewbox', viewbox)
 
   await respectRateLimit()
@@ -128,6 +127,6 @@ export async function searchAndLocateAddress(
   language: AppLanguage,
   boundaries: PienalueBoundary[],
 ): Promise<LocatedAddress | null> {
-  const candidates = await searchAddressCandidates(query, language, boundaries)
+  const candidates = await searchAddressCandidates(query, language, vaasaViewbox(boundaries))
   return locateBestAddressCandidate(candidates, boundaries)
 }

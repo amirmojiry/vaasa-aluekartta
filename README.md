@@ -10,6 +10,10 @@ The application is a client-side Vue application deployed as a static GitHub Pag
 
 ## What the application provides
 
+### Cities
+
+Addresses can be looked up in Vaasa, Seinäjoki and Tampere (`src/config/cities.ts`). Vaasa keeps its finer statistical areas, nearby places and district election results. The other cities show Paavo postal code figures, ranked within the city, plus mother tongues (Statistics Finland table 11rm) and the 2023 parliamentary election (table 13sw) for the whole municipality. Their snapshots in `public/data/cities/` are committed; refresh them with `npm run cities:update` (behind a proxy, set `NODE_USE_ENV_PROXY=1`).
+
 ### Home page and menu
 
 The home page holds only a heading and the address search. A menu on every page links to the map (`?view=map`), city statistics (`?view=statistics`), city election history (`?view=elections`) and saved addresses (`?view=saved`).
