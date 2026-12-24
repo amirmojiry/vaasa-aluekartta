@@ -1,0 +1,98 @@
+{
+  "RKP": {
+    "file": "rkp.png",
+    "licence": "Public domain",
+    "author": "Schwedische Volkspartei (RKP)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ruotsalainen_kansanpuolue_Teillogo.svg"
+  },
+  "SDP": {
+    "file": "sdp.png",
+    "licence": "Public domain",
+    "author": "SEK (finnish)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sozialdemokratische_Partei_Finnlands_Logo.svg"
+  },
+  "KOK": {
+    "file": "kok.png",
+    "licence": "Public domain",
+    "author": "Unknown authorUnknown author",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nationale_Sammlungspartei_(Finnland)_logo.svg"
+  },
+  "PS": {
+    "file": "ps.png",
+    "licence": "Public domain",
+    "author": "Unknown authorUnknown author",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:PS_vertical_logo.png"
+  },
+  "VIHR": {
+    "file": "vihr.png",
+    "licence": "Public domain",
+    "author": "Kerros Helsinki Oy",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vihre%C3%A4t.svg"
+  },
+  "VAS": {
+    "file": "vas.png",
+    "licence": "Public domain",
+    "author": "Vasemmistoliitto",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vasemmistoliitto_Logo_2018.svg"
+  },
+  "KESK": {
+    "file": "kesk.png",
+    "licence": "Public domain",
+    "author": "Centre Party of Finland",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Keskusta_2026.svg"
+  },
+  "KD": {
+    "file": "kd.png",
+    "licence": "Public domain",
+    "author": "Christan Democrats of Finland",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Christian_Democrats_(Finland)_logo_2022.svg"
+  },
+  "LIIK": {
+    "file": "liik.png",
+    "licence": "CC BY-SA 4.0",
+    "author": "Unknown authorUnknown author",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Liike_Nyt.png"
+  },
+  "LIB": {
+    "file": "lib.png",
+    "licence": "Public domain",
+    "author": "Liberaalipuolue - Vapaus valita",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Liberaalipuolue.png"
+  },
+  "s-market": {
+    "file": "s-market.png",
+    "licence": "CC BY-SA 4.0",
+    "author": "Kelapummi123",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:S-marketVanha.svg"
+  },
+  "prisma": {
+    "file": "prisma.png",
+    "licence": "Public domain",
+    "author": "Suomen Osuuskauppojen Keskuskunta",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Prisma_(supermarket)_logo.svg"
+  },
+  "k-market": {
+    "file": "k-market.png",
+    "licence": "Public domain",
+    "author": "Kesko",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:K-Market.svg"
+  },
+  "k-supermarket": {
+    "file": "k-supermarket.png",
+    "licence": "Public domain",
+    "author": "Kesko",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:K-Supermarket_logo_2017.svg"
+  },
+  "k-citymarket": {
+    "file": "k-citymarket.png",
+    "licence": "Public domain",
+    "author": "The original uploader was Pyscowicz at Finnish Wikipedia.",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:K-Citymarket_logo_2016.svg"
+  },
+  "lidl": {
+    "file": "lidl.png",
+    "licence": "Public domain",
+    "author": "Lidl Stiftung &amp; Co. KG",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lidl-Logo.svg"
+  }
+}
