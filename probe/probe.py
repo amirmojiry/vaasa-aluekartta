@@ -12,15 +12,6 @@ def attempt(name, task):
     except Exception as error:
         out[name] = str(error)
 
-API = 'https://stat.hel.fi/pxweb/api/v1/fi'
-for path in ['', '/Aluesarjat', '/Aluesarjat/vrm', '/Aluesarjat/vrm/vaerak', '/Aluesarjat/Aluesarjat__vrm__vaerak']:
-    attempt('list' + path, lambda p=path: json.loads(get(API + p))[:80])
-for path in ['/Aluesarjat/vrm/vaerak', '/Aluesarjat/Aluesarjat__vrm__vaerak']:
-    for table in ['alu_vaerak_004p.px', '004p.px']:
-        attempt(f'table{path}/{table}', lambda u=f'{API}{path}/{table}': [
-            {'code': v['code'], 'n': len(v['values']), 'items': list(zip(v['values'], v['valueTexts']))}
-            for v in json.loads(get(u))['variables']])
-
 def wfs(base, layer, count):
     query = urllib.parse.urlencode({'service': 'WFS', 'version': '2.0.0', 'request': 'GetFeature',
         'typeNames': layer, 'count': count, 'outputFormat': 'application/json', 'srsName': 'EPSG:4326'})
@@ -29,29 +20,26 @@ def wfs(base, layer, count):
         {'properties': f['properties'], 'geometry': f['geometry']['type'] if f['geometry'] else None}
         for f in data['features']]}
 
-attempt('vr', lambda: wfs('https://kartta.hel.fi/ws/geoserver/avoindata/wfs', 'avoindata:Aluesarjat_vaestorakenne_vr_2025', 4))
-for layer in ['seutukartta_pien_2021', 'seutukartta_tila_2021']:
-    attempt(layer, lambda l=layer: wfs('https://kartta.hsy.fi/geoserver/wfs', 'taustakartat_ja_aluejaot:' + l, 6))
-json.dump(out, open('probe/result.json', 'w'), ensure_ascii=False)
 
-full = {}
+API = 'https://stat.hel.fi/api/v1/fi'
+def table(name):
+    for path in ['/Aluesarjat/vrm/vaerak', '/Aluesarjat/Aluesarjat__vrm__vaerak']:
+        try:
+            meta = json.loads(get(f'{API}{path}/alu_vaerak_{name}.px'))
+            return {'path': path, 'variables': [{'code': v['code'], 'n': len(v['values']),
+                'items': list(zip(v['values'], v['valueTexts']))} for v in meta['variables']]}
+        except Exception as error:
+            last = str(error)
+    return last
+for name in ['004v', '004x', '004p']:
+    attempt(name, lambda n=name: table(n))
+for path in ['', '/Aluesarjat', '/Aluesarjat/vrm', '/Aluesarjat/vrm/vaerak']:
+    attempt('list' + path, lambda p=path: json.loads(get(API + p))[:60])
 try:
     data = wfs('https://kartta.hel.fi/ws/geoserver/avoindata/wfs', 'avoindata:Aluesarjat_vaestorakenne_vr_2025', 1000)
-    rows = [f['properties'] for f in data['features']]
-    groups = {}
-    for r in rows:
-        key = str(r.get('kokotun'))[:2]
-        g = groups.setdefault(key, {'areas': 0, 'population': 0, 'lang': 0, 'missing_lang': 0, 'names': []})
-        g['areas'] += 1
-        g['population'] += r.get('vr_vakiy') or 0
-        parts = [r.get(k) for k in ('vr_kiel_su_sa', 'vr_kiel_ru', 'vr_kiel_vier')]
-        if any(p is None for p in parts):
-            g['missing_lang'] += 1
-        else:
-            g['lang'] += sum(parts)
-        if len(g['names']) < 6:
-            g['names'].append([r.get('nimi'), r.get('kokotun'), r.get('vr_vakiy'), parts])
-    out['groups'] = groups
+    out['codes'] = [[f['properties']['kokotun'], f['properties']['nimi'], f['properties']['vr_vakiy']] for f in data['features']]
 except Exception as error:
-    out['groups'] = str(error)
+    out['codes'] = str(error)
+caps = get('https://kartta.hel.fi/ws/geoserver/avoindata/wfs?service=WFS&request=GetCapabilities')
+out['layers'] = [n for n in re.findall(r'<(?:wfs:)?Name>([^<]+)</', caps) if re.search('Aluesarjat|Seutu|PKS|_alue_jako|jako', n)]
 json.dump(out, open('probe/result.json', 'w'), ensure_ascii=False)
