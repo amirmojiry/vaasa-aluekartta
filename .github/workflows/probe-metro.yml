@@ -1,0 +1,19 @@
+name: Probe metro sources
+on:
+  push:
+    branches: [claude/metro-languages]
+    paths: [probe/probe.py, .github/workflows/probe-metro.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 probe/probe.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add probe/result.json
+          git commit -m 'probe: metro sources'
+          git push
