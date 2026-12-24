@@ -90,9 +90,12 @@ async function figures() {
     country: table.SSS,
     municipalities: Object.fromEntries(Object.entries(table).filter(([code]) => code !== 'SSS')),
   })
+  // The table also lists merged municipalities, without figures.
+  return new Set(Object.keys(table).filter((code) => table[code].population !== null))
 }
 
-async function elections() {
+/** `current` lists today's municipalities; ones merged since an election are left out. */
+async function elections(current) {
   const meta = await variables(HISTORY)
   const area = codeOf(meta, 'kunta')
   const party = codeOf(meta, 'puolue')
@@ -156,6 +159,7 @@ async function elections() {
   const byShare = (left, right) => right.percent - left.percent
   const latest = {}
   for (const [code, years] of history) {
+    if (code !== 'SSS' && !current.has(code)) continue
     for (const parties of Object.values(years)) parties.sort(byShare)
     const own = [...(districts.get(code)?.values() ?? [])]
     for (const district of own) district.parties.sort(byShare)
@@ -173,9 +177,8 @@ async function elections() {
     country: history.get('SSS'),
     latest,
   })
-  console.log(`${history.size - 1} municipalities with election history`)
+  console.log(`${Object.keys(latest).length} municipalities with election history`)
 }
 
 await mkdir(resolve(OUTPUT, 'elections'), { recursive: true })
-await figures()
-await elections()
+await elections(await figures())

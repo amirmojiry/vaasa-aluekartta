@@ -12,6 +12,10 @@ assert(figures.country.population > 5_000_000, 'country population')
 
 const elections = await read('elections.json')
 assert(Object.keys(elections.latest).length >= 290, 'too few municipalities in elections')
+assert(
+  Object.keys(elections.latest).every((code) => figures.municipalities[code]),
+  'election results for a municipality that no longer exists',
+)
 for (const code of ['091', '905']) {
   const { history, districts } = await read(`elections/${code}.json`)
   const total = history['2023'].reduce((sum, party) => sum + party.percent, 0)
