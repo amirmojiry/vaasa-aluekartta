@@ -4,7 +4,7 @@ import L, { type Map } from 'leaflet'
 
 import SaveAddress from '@/components/address/SaveAddress.vue'
 import AddressSearch from '@/components/map/AddressSearch.vue'
-import { cityLabel, VAASA } from '@/config/cities'
+import { VAASA } from '@/config/municipalities'
 import { TILE_LAYER } from '@/config/map'
 import { localizeAreaName, useI18n } from '@/i18n'
 import { shortAddress, useAddressFormat } from '@/services/addressFormat'
@@ -31,10 +31,10 @@ const postalCollection = computed(() => profile.value?.postalCollection ?? null)
 const places = computed(() => profile.value?.places ?? [])
 const placesDate = computed(() => profile.value?.placesDate ?? '')
 const centre = computed(() => profile.value?.centre ?? null)
-const city = computed(() => profile.value?.city ?? VAASA)
+const town = computed(() => profile.value?.municipality ?? VAASA)
 // Only Vaasa has area, ranking and party pages to link to.
-const inVaasa = computed(() => city.value === VAASA)
-const cityName = computed(() => cityLabel(city.value, language.value))
+const inVaasa = computed(() => town.value.code === VAASA.code)
+const cityName = computed(() => town.value.names[language.value])
 const municipal = computed(() => profile.value?.municipal ?? null)
 const municipalLanguages = computed(() => {
   const data = municipal.value?.language
@@ -82,6 +82,7 @@ const areaLinks = computed(() => {
       name: majorName.value,
       href: buildUrl({ area: major.value.slug, ...marker }),
     })
+  if (!inVaasa.value) links.push({ label: text.value.town, name: cityName.value, href: undefined })
   if (postal.value)
     links.push({
       label: text.value.postal,
@@ -220,7 +221,7 @@ onBeforeUnmount(() => {
     </header>
 
     <div class="address-page__body">
-      <AddressSearch :city="profile?.city.code" />
+      <AddressSearch />
       <SaveAddress
         v-if="address && !loading && !outside"
         :label="address.displayName"
@@ -287,6 +288,9 @@ onBeforeUnmount(() => {
                 <dd>
                   <strong>{{ format(item.metric, item.comparison.value) }}</strong>
                   <span>{{ text.rankOf(item.comparison.rank, item.comparison.total) }}</span>
+                  <span v-if="item.national">
+                    {{ text.nationalRankOf(item.national.rank, item.national.total) }}
+                  </span>
                   <span>{{ text.median }}: {{ format(item.metric, item.comparison.median) }}</span>
                 </dd>
               </div>
@@ -309,6 +313,9 @@ onBeforeUnmount(() => {
                 <dd>
                   <strong>{{ format(item.metric, item.comparison.value) }}</strong>
                   <span>{{ text.rankOf(item.comparison.rank, item.comparison.total) }}</span>
+                  <span v-if="item.national">
+                    {{ text.nationalRankOf(item.national.rank, item.national.total) }}
+                  </span>
                   <span>{{ text.median }}: {{ format(item.metric, item.comparison.median) }}</span>
                 </dd>
               </div>
@@ -355,7 +362,7 @@ onBeforeUnmount(() => {
         </template>
 
         <template v-if="municipal">
-          <section class="address-card">
+          <section v-if="municipal.language" class="address-card">
             <h2>
               {{ text.cityLanguages(cityName) }} <small>{{ year(municipal.language.year) }}</small>
             </h2>
@@ -363,7 +370,9 @@ onBeforeUnmount(() => {
               <div v-for="item in municipalLanguages" :key="item.metric">
                 <dt>{{ text.metrics[item.metric] }}</dt>
                 <dd>
-                  <strong>{{ percent(item.share) }}</strong>
+                  <strong>{{
+                    item.share === null ? text.notPublished : percent(item.share)
+                  }}</strong>
                 </dd>
               </div>
             </dl>
@@ -375,7 +384,7 @@ onBeforeUnmount(() => {
             </p>
           </section>
 
-          <section id="votes" class="address-card">
+          <section v-if="municipal.election" id="votes" class="address-card">
             <h2>
               {{ text.cityElections(cityName) }} <small>{{ year(municipal.election.year) }}</small>
             </h2>

@@ -86,7 +86,8 @@ export async function searchAddressCandidates(
   const params = new URLSearchParams({
     q: normalizedQuery,
     format: 'jsonv2',
-    limit: '5',
+    // Without a town in the query the same street can be in several.
+    limit: '10',
     addressdetails: '1',
     countrycodes: 'fi',
     'accept-language': language,

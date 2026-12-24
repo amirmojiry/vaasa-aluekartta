@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import L, { type Map } from 'leaflet'
 
 import type { InsightMetric } from '@/addressI18n'
-import { cityLabel } from '@/config/cities'
 import { TILE_LAYER, VAASA_CENTER } from '@/config/map'
 import { localizeAreaName, useI18n } from '@/i18n'
 import { SAVED_MESSAGES } from '@/savedI18n'
@@ -169,7 +168,7 @@ const votes = computed(() =>
     const election = entry.profile.election
     const municipal = entry.profile.municipal?.election
     if (municipal) {
-      const city = cityLabel(entry.profile.city, language.value)
+      const city = entry.profile.municipality.names[language.value]
       return {
         entry,
         year: municipal.year,

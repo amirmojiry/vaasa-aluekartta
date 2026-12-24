@@ -10,9 +10,11 @@ The application is a client-side Vue application deployed as a static GitHub Pag
 
 ## What the application provides
 
-### Cities
+### All of Finland
 
-Addresses can be looked up in Vaasa, Seinäjoki and Tampere (`src/config/cities.ts`). Vaasa keeps its finer statistical areas and district election results. The other cities show nearby places, Paavo postal code figures, ranked within the city, plus mother tongues (Statistics Finland table 11rm) and the 2023 parliamentary election (table 13sw) for the whole municipality. Their snapshots in `public/data/cities/` are committed; refresh them with `npm run cities:update` (behind a proxy, set `NODE_USE_ENV_PROXY=1`). Their places come from the [Geofabrik Finland extract](https://download.geofabrik.de/europe/finland.html): `pip install osmium`, then `npm run cities:pois -- finland-latest.osm.pbf`.
+Addresses can be looked up anywhere in Finland. The town is read from the end of the address ("Hämeenkatu 5, Tampere"); without one, matches in several towns are offered to choose from. Everywhere a page shows Paavo postal code figures, ranked within the municipality and nationwide, nearby places, and municipality-wide mother tongues (Statistics Finland table 11rm) and 2023 parliamentary results (table 13sw). Vaasa additionally keeps its finer statistical areas, district election results, map, statistics and election pages.
+
+The snapshots in `public/data/municipalities/` are committed. The "Refresh Finland data" workflow rebuilds them on the branch it runs on; locally use `npm run finland:update -- finland-latest.osm.pbf` (needs `pip install osmium` and the [Geofabrik extract](https://download.geofabrik.de/europe/finland.html); without the file only the statistics are refreshed; behind a proxy set `NODE_USE_ENV_PROXY=1`).
 
 ### Home page and menu
 

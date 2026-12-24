@@ -35,7 +35,7 @@ export function parsePoiFeatureCollection(value: unknown): PoiFeatureCollection 
   return collection as PoiFeatureCollection
 }
 
-const cityPromises = new Map<string, Promise<PoiFeatureCollection>>()
+const municipalityPromises = new Map<string, Promise<PoiFeatureCollection>>()
 
 async function load(url: string): Promise<PoiFeatureCollection> {
   const response = await fetch(url, { cache: 'no-cache' })
@@ -48,14 +48,14 @@ export async function fetchPoiFeatureCollection(): Promise<PoiFeatureCollection>
   return databasePromise
 }
 
-/** Places of a city other than Vaasa, by municipality code. */
-export function fetchCityPoiFeatureCollection(code: string): Promise<PoiFeatureCollection> {
-  let data = cityPromises.get(code)
+/** Places of a municipality other than Vaasa. */
+export function fetchMunicipalityPoiFeatureCollection(code: string): Promise<PoiFeatureCollection> {
+  let data = municipalityPromises.get(code)
   if (!data) {
-    data = load(`${import.meta.env.BASE_URL}data/cities/${code}-pois.geojson`)
-    cityPromises.set(code, data)
+    data = load(`${import.meta.env.BASE_URL}data/municipalities/${code}-pois.geojson`)
+    municipalityPromises.set(code, data)
     // A failed download must not be remembered.
-    data.catch(() => cityPromises.delete(code))
+    data.catch(() => municipalityPromises.delete(code))
   }
   return data
 }

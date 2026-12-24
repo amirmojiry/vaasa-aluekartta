@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
-import { CITIES, cityByCode, cityInQuery } from '@/config/cities'
 import type { GeocodedAddress } from '@/domain/addressSearch'
 import { localeForLanguage, useI18n } from '@/i18n'
 import { SAVED_MESSAGES } from '@/savedI18n'
@@ -11,29 +10,20 @@ import { savedCount } from '@/services/savedAddresses'
 
 const { buildUrl, language } = useI18n()
 const query = ref('')
-// The city of the page being read; otherwise the last one chosen.
-const props = defineProps<{ city?: string }>()
-const CITY_KEY = 'vaasa-aluekartta:city'
-// Storage can be blocked; the choice then lasts for this page only.
-function storedCity(): string | null {
+const TOWN_KEY = 'vaasa-aluekartta:city'
+// Storage can be blocked; searches then simply start from Vaasa.
+function lastTown(): string | undefined {
   try {
-    return window.localStorage.getItem(CITY_KEY)
+    return window.localStorage.getItem(TOWN_KEY) ?? undefined
   } catch {
-    return null
+    return undefined
   }
 }
-const cityCode = ref(cityByCode(storedCity()).code)
-watch(
-  () => props.city,
-  (code) => {
-    if (code) cityCode.value = code
-  },
-)
-function rememberCity(): void {
+function rememberTown(code: string | undefined): void {
   try {
-    window.localStorage.setItem(CITY_KEY, cityCode.value)
+    if (code) window.localStorage.setItem(TOWN_KEY, code)
   } catch {
-    // Not being able to remember the choice is harmless.
+    // Not being able to remember the town is harmless.
   }
 }
 const places = ref<GeocodedAddress[]>([])
@@ -41,6 +31,12 @@ const saved = computed(() => SAVED_MESSAGES[language.value])
 const savedLabel = computed(() =>
   saved.value.savedLink(new Intl.NumberFormat(localeForLanguage()).format(savedCount.value)),
 )
+
+/** Nominatim's first parts can stop before the town, which tells the results apart. */
+function label(address: GeocodedAddress): string {
+  const short = shortAddress(address.displayName)
+  return address.town && !short.includes(address.town) ? `${short} · ${address.town}` : short
+}
 
 function addressHref(address: GeocodedAddress): string {
   return buildUrl({
@@ -58,12 +54,12 @@ const messages = computed(() => {
   if (language.value === 'fa') {
     return {
       label: 'جستجوی آدرس',
-      placeholder: 'مثلاً Kauppapuistikko 10',
+      placeholder: 'مثلاً Kauppapuistikko 10, Vaasa',
       button: 'جستجو',
       searching: 'در حال جستجو…',
       notFound: 'آدرسی با این عبارت پیدا نشد.',
-      outside: 'این آدرس در شهر انتخاب‌شده نیست.',
-      city: 'شهر',
+      outside: 'این آدرس در شهری که نوشتید نیست.',
+      addTown: 'اگر آدرس شما این‌جا نیست، نام شهر را بعد از آن بنویسید.',
       unavailable: 'جستجوی آدرس موقتاً در دسترس نیست.',
       source: 'جستجوی آدرس با OpenStreetMap Nominatim / Photon',
     }
@@ -71,24 +67,24 @@ const messages = computed(() => {
   if (language.value === 'fi') {
     return {
       label: 'Hae osoitetta',
-      placeholder: 'esim. Kauppapuistikko 10',
+      placeholder: 'esim. Kauppapuistikko 10, Vaasa',
       button: 'Hae',
       searching: 'Haetaan…',
       notFound: 'Osoitetta ei löytynyt tällä haulla.',
-      outside: 'Osoite ei sijaitse valitussa kaupungissa.',
-      city: 'Kaupunki',
+      outside: 'Osoite ei sijaitse kirjoittamassasi kunnassa.',
+      addTown: 'Jos osoitteesi puuttuu, lisää kunnan nimi sen perään.',
       unavailable: 'Osoitehaku ei ole juuri nyt käytettävissä.',
       source: 'Osoitehaku: OpenStreetMap Nominatim / Photon',
     }
   }
   return {
     label: 'Search address',
-    placeholder: 'e.g. Kauppapuistikko 10',
+    placeholder: 'e.g. Kauppapuistikko 10, Vaasa',
     button: 'Search',
     searching: 'Searching…',
     notFound: 'No address was found for that search.',
-    outside: 'This address is not in the selected city.',
-    city: 'City',
+    outside: 'This address is not in the town you wrote.',
+    addTown: 'If yours is missing, add the town after the address.',
     unavailable: 'Address search is temporarily unavailable.',
     source: 'Address search: OpenStreetMap Nominatim / Photon',
   }
@@ -103,15 +99,13 @@ async function submitSearch(): Promise<void> {
   places.value = []
 
   try {
-    // Keep the selector honest when the address names another city.
-    cityCode.value = cityInQuery(normalized).city?.code ?? cityCode.value
-    rememberCity()
-    const result = await lookupAddress(normalized, language.value, cityByCode(cityCode.value))
+    const result = await lookupAddress(normalized, language.value, lastTown())
     if (result.kind === 'found') {
+      rememberTown(result.address.municipality)
       window.location.assign(addressHref(result.address))
     } else if (result.kind === 'suggestions') {
       places.value = result.places
-      status.value = saved.value.didYouMean
+      status.value = `${saved.value.didYouMean} ${messages.value.addTown}`
     } else {
       status.value = messages.value[result.kind]
     }
@@ -128,16 +122,6 @@ async function submitSearch(): Promise<void> {
     <form class="address-search__form" @submit.prevent="submitSearch">
       <label class="address-search__label" for="vaasa-address-search">{{ messages.label }}</label>
       <div class="address-search__controls">
-        <select
-          v-model="cityCode"
-          class="address-search__city"
-          :aria-label="messages.city"
-          @change="rememberCity"
-        >
-          <option v-for="item in CITIES" :key="item.code" :value="item.code">
-            {{ item.names[language] }}
-          </option>
-        </select>
         <!-- prettier-ignore -->
         <input
           id="vaasa-address-search"
@@ -156,7 +140,7 @@ async function submitSearch(): Promise<void> {
       <span>{{ status }}</span>
       <ul v-if="places.length" class="address-search__suggestions">
         <li v-for="place in places" :key="`${place.lat},${place.lon}`">
-          <a :href="addressHref(place)" dir="auto">{{ shortAddress(place.displayName) }}</a>
+          <a :href="addressHref(place)" dir="auto">{{ label(place) }}</a>
         </li>
       </ul>
     </div>

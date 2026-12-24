@@ -37,7 +37,8 @@ class Places(osmium.SimpleHandler):
 
     @staticmethod
     def relevant(tags):
-        return any(key in tags for key in KEYS)
+        # Of the roads and paths only bus stops are places; the rest would swamp the output.
+        return any(key in tags and (key != 'highway' or tags[key] == 'bus_stop') for key in KEYS)
 
     def node(self, node):
         if self.relevant(node.tags):

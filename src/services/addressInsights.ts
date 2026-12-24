@@ -46,6 +46,11 @@ export function compareAmong(values: RankedValue[], id: string): Comparison | nu
   return { value: own.value, rank, total, median, standing }
 }
 
+/** Where a value stands among sorted values; 1 = largest, equal values share a rank. */
+export function rankIn(sorted: number[], value: number): { rank: number; total: number } {
+  return { rank: sorted.filter((other) => other > value).length + 1, total: sorted.length }
+}
+
 export function distanceMetres(
   fromLat: number,
   fromLon: number,
