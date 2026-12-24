@@ -255,6 +255,7 @@ test('describes a Tampere address with postal code and city-wide figures', async
   await expect(page.getByRole('heading', { name: 'Everyday life from this door' })).toBeVisible()
   await expect(page.getByText(/Ranked among \d+ Tampere postal codes/)).toBeVisible()
   await expect(page.getByText(/in Finland$/).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: /How your voting district voted/ })).toBeVisible()
 })
 
 test('suggests an address for a misspelled street', async ({ page }) => {

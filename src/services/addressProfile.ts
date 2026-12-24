@@ -24,6 +24,7 @@ import {
 import { findPienalueForPoint, pointInRings } from './addressSearch'
 import { fetchStatisticsDatabase } from './areaStatistics'
 import { fetchAreaRecords, fetchPienalueBoundaries } from './boundaryData'
+import { districtOfLabel, fetchDistrictSnapshot, type DistrictResult } from './districtData'
 import {
   fetchNationalValues,
   locate,
@@ -67,6 +68,8 @@ export interface AddressProfile {
     election: MunicipalElection | null
     parties: ElectionStatisticsDatabase['parties']
   } | null
+  /** The address's own voting district, where it is known. */
+  district: DistrictResult | null
   partialFailure: boolean
   minor: PienalueBoundary | null
   major: AreaBoundary | null
@@ -171,6 +174,7 @@ async function describeElsewhere(
   { municipality, data }: NonNullable<Awaited<ReturnType<typeof locate>>>,
   lat: number,
   lon: number,
+  label: string,
   attempt: Attempt,
 ): Promise<void> {
   const { postal, language, election } = data
@@ -186,6 +190,11 @@ async function describeElsewhere(
   await Promise.all([
     attempt(() => nationalRanks(profile)),
     attempt(async () => {
+      const snapshot = await fetchDistrictSnapshot(municipality.code)
+      if (snapshot && profile.postal)
+        profile.district = districtOfLabel(snapshot, label, profile.postal.code)
+    }),
+    attempt(async () => {
       profile.municipal!.parties = (await fetchElectionStatisticsDatabase()).parties
     }),
     attempt(async () => {
@@ -196,13 +205,19 @@ async function describeElsewhere(
   ])
 }
 
-export async function loadAddressProfile(lat: number, lon: number): Promise<AddressProfile> {
+export async function loadAddressProfile(
+  lat: number,
+  lon: number,
+  /** The geocoder's name for the point, which tells the street address. */
+  label: string,
+): Promise<AddressProfile> {
   const [centreLat, centreLon] = VAASA_CENTER
   const metres = distanceMetres(lat, lon, centreLat, centreLon)
   const profile: AddressProfile = {
     outside: false,
     municipality: VAASA,
     municipal: null,
+    district: null,
     partialFailure: false,
     minor: null,
     major: null,
@@ -245,7 +260,7 @@ export async function loadAddressProfile(lat: number, lon: number): Promise<Addr
     })
     const elsewhere = found as Awaited<ReturnType<typeof locate>>
     if (elsewhere && elsewhere.municipality.code !== VAASA.code) {
-      await describeElsewhere(profile, elsewhere, lat, lon, attempt)
+      await describeElsewhere(profile, elsewhere, lat, lon, label, attempt)
       return profile
     }
     if (elsewhere) profile.outside = false
