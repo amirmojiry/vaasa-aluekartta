@@ -229,7 +229,9 @@ onBeforeUnmount(() => {
       />
 
       <p v-if="loading" class="address-card" role="status">{{ text.loading }}</p>
-      <p v-else-if="outside" class="address-card" role="status">{{ text.outside }}</p>
+      <p v-else-if="outside && !partialFailure" class="address-card" role="status">
+        {{ text.outside }}
+      </p>
       <p v-if="partialFailure" class="address-card" role="alert">{{ text.failed }}</p>
 
       <template v-if="address && !outside">

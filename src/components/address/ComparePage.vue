@@ -272,7 +272,7 @@ onBeforeUnmount(() => {
               <strong dir="auto">{{ entry.address.name }}</strong>
               <small dir="auto">{{ shortAddress(entry.address.label) }}</small>
               <small>{{ areaName(entry.profile) }}</small>
-              <b v-if="distanceRows.length">
+              <b v-if="distanceRows.length && entry.profile.places.length">
                 {{ words.closestTo(number(count), number(distanceRows.length)) }}
               </b>
             </a>
