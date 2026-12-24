@@ -1,0 +1,45 @@
+name: Refresh Finland data
+
+# Rebuilds public/data/municipalities and commits it to the branch it runs on.
+# Run by hand (never on main), or by pushing a change to the scripts that build it.
+# A commit made here starts no checks: push another commit before merging.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/refresh-finland-data.yml
+      - scripts/extract-osm-pois.py
+      - scripts/update-finland-data.mjs
+      - scripts/lib/**
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install osmium
+        run: pip install 'osmium>=4,<5'
+      - name: Download the Finland extract
+        run: curl -sS -L --fail --retry 6 --retry-all-errors --retry-delay 30 -o "$RUNNER_TEMP/finland.osm.pbf" https://download.geofabrik.de/europe/finland-latest.osm.pbf
+      - name: Build the snapshots
+        run: |
+          node --max-old-space-size=8000 scripts/update-finland-data.mjs "$RUNNER_TEMP/finland.osm.pbf"
+          node scripts/validate-finland-data.mjs
+      - name: Commit the result
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/data/municipalities
+          git diff --cached --quiet && exit 0
+          git commit -m 'data: refresh Finland snapshots'
+          git push

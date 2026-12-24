@@ -1,19 +1,11 @@
-import { cityInQuery, VAASA, type City } from '@/config/cities'
+import { municipalityInQuery, VAASA } from '@/config/municipalities'
 import type { GeocodedAddress } from '@/domain/addressSearch'
 import type { AppLanguage } from '@/i18n'
-import {
-  findPienalueForPoint,
-  pointInRings,
-  searchAddressCandidates,
-  vaasaViewbox,
-} from './addressSearch'
-import { fetchAreaRecords, fetchPienalueBoundaries } from './boundaryData'
-import { fetchCityData } from './cityData'
-import { findPostalCodeForPoint } from './postalGeometry'
-import { searchPhoton, uniqueAddresses } from './photonSearch'
-import { AREAS } from '@/config/areas'
+import { searchAddressCandidates } from './addressSearch'
+import { fetchMunicipalities, locate } from './finlandData'
+import { searchPhoton, uniqueAddresses, type PhotonPlace } from './photonSearch'
 
-const MAX_SUGGESTIONS = 5
+const MAX_SUGGESTIONS = 8
 
 export interface StreetQuery {
   street: string
@@ -83,72 +75,66 @@ export type AddressLookup =
   | { kind: 'outside' }
   | { kind: 'notFound' }
 
-/** Where to search, and whether a result is really in that city. */
-interface SearchArea {
-  viewbox: string | null
-  contains: (place: GeocodedAddress) => boolean
-}
-
-async function searchArea(city: City): Promise<SearchArea> {
-  if (city !== VAASA) {
-    const data = await fetchCityData(city.code)
-    return {
-      viewbox: data.bbox.join(','),
-      contains: (place) => Boolean(findPostalCodeForPoint(place.lat, place.lon, data.postal.areas)),
-    }
-  }
-  // Some minor areas are unmapped, so a major area alone still counts as Vaasa.
-  const [boundaries, majorAreas] = await Promise.all([
-    fetchPienalueBoundaries(AREAS),
-    fetchAreaRecords(AREAS),
-  ])
-  const rings = [...majorAreas.values()].flatMap((area) => area.rings)
-  return {
-    viewbox: vaasaViewbox(boundaries),
-    contains: (place) =>
-      Boolean(findPienalueForPoint(place.lat, place.lon, boundaries)) ||
-      pointInRings(place.lat, place.lon, rings),
-  }
-}
+const FINLAND_BBOX = '19,59,32,71'
 
 export async function lookupAddress(
   input: string,
   language: AppLanguage,
-  selected: City = VAASA,
+  /** Municipality of the last address found: searched first, never a limit. */
+  preferred: string = VAASA.code,
 ): Promise<AddressLookup> {
-  // A city written in the address wins over the selected one.
-  const named = cityInQuery(input)
-  const city = named.city ?? selected
-  const query = named.rest
-  const area = await searchArea(city)
-  const search = (text: string) => searchAddressCandidates(text, language, area.viewbox)
-  const inCity = area.contains
+  const municipalities = await fetchMunicipalities()
+  const { municipality: named, rest: query } = municipalityInQuery(input, municipalities)
+  // Nominatim all but limits itself to a viewbox, so send one only for a named town.
+  const viewbox = named?.bbox.join(',') ?? null
+  const search = (text: string) => searchAddressCandidates(text, language, viewbox)
+  const suffix = named ? `, ${named.names.fi}` : ''
+
+  /** Keeps the results that are in Finland, and in the named town, preferred town first. */
+  async function place(candidates: GeocodedAddress[]): Promise<GeocodedAddress[]> {
+    const placed: GeocodedAddress[] = []
+    for (const candidate of candidates) {
+      const found = (await locate(candidate.lat, candidate.lon))?.municipality
+      if (!found || (named && found.code !== named.code)) continue
+      placed.push({ ...candidate, municipality: found.code, town: found.names[language] })
+    }
+    return placed.sort(
+      (a, b) => Number(b.municipality === preferred) - Number(a.municipality === preferred),
+    )
+  }
+
   const { street, number } = parseStreetQuery(query)
-  const cityName = city.names.fi
+  const direct = await search(query.includes(',') ? query : `${query}${suffix}`)
+  const local = await place(direct)
+  const exact = local.filter((item) => matchesHouseNumber(number, item.houseNumber))
+  // The same address in two towns is for the person to choose between.
+  if (exact.length && new Set(exact.map((item) => item.municipality)).size === 1)
+    return { kind: 'found', address: exact[0]! }
 
-  // The same street name exists in many towns, so always say which one.
-  const direct = await search(query.includes(',') ? query : `${query}, ${cityName}`)
-  const local = direct.filter(inCity)
-  const exact = local.find((place) => matchesHouseNumber(number, place.houseNumber))
-  if (exact) return { kind: 'found', address: exact }
-
-  let places: GeocodedAddress[] = []
-  if (number) places = (await search(`${street} ${number}, ${cityName}`)).filter(inCity)
+  // Several businesses can share an address; one choice per town is enough.
+  // The plain address reads better than whichever business happens to be listed.
+  const plain = (item: GeocodedAddress) => Number(/^\d/.test(item.displayName))
+  let places = [
+    ...new Map(
+      [...exact].sort((a, b) => plain(a) - plain(b)).map((item) => [item.municipality, item]),
+    ).values(),
+  ].sort((a, b) => Number(b.municipality === preferred) - Number(a.municipality === preferred))
+  if (!places.length && number) places = await place(await search(`${street} ${number}${suffix}`))
   if (!places.length) places = local
-  if (!places.length) places = (await search(`${street}, ${cityName}`)).filter(inCity)
+  if (!places.length) places = await place(await search(`${street}${suffix}`))
   if (!places.length) {
     // Both spellings may be wrong, so ask the typo-tolerant service last.
     const wanted = number ? `${street} ${number}` : street
-    const fuzzy = (await searchPhoton(wanted, area.viewbox))
-      .filter(inCity)
-      .filter((place) => similarStreets(street, place.names).length)
+    const fuzzy = (await place(await searchPhoton(wanted, named ? viewbox : FINLAND_BBOX))).filter(
+      (item) => similarStreets(street, (item as PhotonPlace).names).length,
+    )
     // Prefer the asked building over the rest of its street.
-    const building = fuzzy.filter((place) => matchesHouseNumber(number, place.houseNumber))
-    places = uniqueAddresses(building.length ? building : fuzzy)
+    const building = fuzzy.filter((item) => matchesHouseNumber(number, item.houseNumber))
+    places = uniqueAddresses((building.length ? building : fuzzy) as PhotonPlace[])
   }
   if (places.length) {
-    const unique = new Map(places.map((place) => [place.displayName, place]))
+    const unique = new Map(places.map((item) => [`${item.displayName} ${item.municipality}`, item]))
     return { kind: 'suggestions', places: [...unique.values()].slice(0, MAX_SUGGESTIONS) }
   }
-  return { kind: direct.length ? 'outside' : 'notFound' }
+  return { kind: named && direct.length ? 'outside' : 'notFound' }
 }

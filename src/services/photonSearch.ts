@@ -60,7 +60,9 @@ export async function searchPhoton(query: string, bbox: string | null): Promise<
 export function uniqueAddresses(places: PhotonPlace[]): PhotonPlace[] {
   const unique = new Map<string, PhotonPlace>()
   for (const place of [...places].sort((a, b) => a.names.length - b.names.length)) {
-    const key = place.houseNumber ? `${place.names[0]} ${place.houseNumber}` : place.displayName
+    const key = place.houseNumber
+      ? `${place.names[0]} ${place.houseNumber} ${place.municipality ?? ''}`
+      : place.displayName
     if (!unique.has(key)) unique.set(key, place)
   }
   return [...unique.values()]

@@ -147,7 +147,7 @@ test('loads from the GitHub Pages base path and preserves boundary level in brow
   page,
 }) => {
   await page.goto('/vaasa-aluekartta/?lang=en')
-  await page.getByRole('navigation').getByRole('link', { name: 'Map', exact: true }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Vaasa map', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Statistical areas' })).toBeVisible()
 
   const minorButton = page.getByRole('button', { name: /Minor areas/ })
@@ -217,7 +217,7 @@ test('suggests the building when the exact address is unknown', async ({ page })
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify(
-        query === 'Test street 3, Vaasa' ? [{ ...found, address: { house_number: '3' } }] : [],
+        query === 'Test street 3' ? [{ ...found, address: { house_number: '3' } }] : [],
       ),
     })
   })
@@ -246,8 +246,7 @@ test('describes a Tampere address with postal code and city-wide figures', async
   )
 
   await page.goto('/vaasa-aluekartta/?lang=en')
-  await page.getByRole('combobox', { name: 'City' }).selectOption({ label: 'Tampere' })
-  await page.getByRole('searchbox', { name: 'Search address' }).fill('Hämeenkatu 5')
+  await page.getByRole('searchbox', { name: 'Search address' }).fill('Hämeenkatu 5, Tampere')
   await page.getByRole('button', { name: 'Search' }).click()
 
   await expect(page).toHaveURL(/view=address/)
@@ -255,6 +254,7 @@ test('describes a Tampere address with postal code and city-wide figures', async
   await expect(page.getByRole('heading', { name: /Mother tongue/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Everyday life from this door' })).toBeVisible()
   await expect(page.getByText(/Ranked among \d+ Tampere postal codes/)).toBeVisible()
+  await expect(page.getByText(/in Finland$/).first()).toBeVisible()
 })
 
 test('suggests an address for a misspelled street', async ({ page }) => {
@@ -328,7 +328,7 @@ test('keeps the primary journey usable at a mobile viewport', async ({ page }) =
   expect(search?.height ?? 0).toBeGreaterThanOrEqual(44)
   expect(await fits()).toBe(true)
 
-  await page.getByRole('navigation').getByRole('link', { name: 'Map', exact: true }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Vaasa map', exact: true }).click()
   const minorButton = page.getByRole('button', { name: /Minor areas/ })
   const minor = await minorButton.boundingBox()
   expect(minor?.height ?? 0).toBeGreaterThanOrEqual(44)

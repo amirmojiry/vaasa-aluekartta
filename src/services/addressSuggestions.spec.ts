@@ -6,7 +6,7 @@ import {
   parseStreetQuery,
   similarStreets,
 } from '@/services/addressSuggestions'
-import { cityInQuery } from '@/config/cities'
+import { municipalityFrom, municipalityInQuery } from '@/config/municipalities'
 import { parsePhotonFeatures, uniqueAddresses } from '@/services/photonSearch'
 
 describe('address suggestions', () => {
@@ -67,14 +67,27 @@ describe('address suggestions', () => {
     ])
   })
 
-  it('takes the city from the end of the address, but not from a street name', () => {
-    expect(cityInQuery('Hämeenkatu 5, Tampere')).toMatchObject({
-      city: { code: '837' },
+  it('takes the town from the end of the address, but not from a street name', () => {
+    const towns = [
+      municipalityFrom({ code: '837', fi: 'Tampere', sv: 'Tammerfors', bbox: [0, 0, 1, 1] }),
+      municipalityFrom({ code: '399', fi: 'Laihia', sv: 'Laihela', bbox: [0, 0, 1, 1] }),
+      municipalityFrom({
+        code: '475',
+        fi: 'Pedersören kunta',
+        sv: 'Pedersöre',
+        bbox: [0, 0, 1, 1],
+      }),
+    ]
+    const find = (query: string) => municipalityInQuery(query, towns)
+    expect(find('Hämeenkatu 5, Tampere')).toMatchObject({
+      municipality: { code: '837' },
       rest: 'Hämeenkatu 5',
     })
-    expect(cityInQuery('Kirkkokatu 2 seinäjoki').city?.code).toBe('743')
-    // "Vaasantie" is a street, and a lone word is what the person is looking for.
-    expect(cityInQuery('Vaasantie 3').city).toBeNull()
-    expect(cityInQuery('Tampere').city).toBeNull()
+    expect(find('Kirkkotie 2 laihela').municipality?.code).toBe('399')
+    // Names of several words count too.
+    expect(find('Skolvägen 1, Pedersören kunta').municipality?.code).toBe('475')
+    // "Tampereentie" is a street, and a lone word is what the person is looking for.
+    expect(find('Tampereentie 3').municipality).toBeNull()
+    expect(find('Tampere').municipality).toBeNull()
   })
 })

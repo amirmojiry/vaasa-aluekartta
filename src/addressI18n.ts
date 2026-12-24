@@ -24,6 +24,7 @@ export interface AddressMessages {
   major: string
   minor: string
   postal: string
+  town: string
   highlights: string
   noHighlights: (city: string) => string
   daily: string
@@ -45,6 +46,8 @@ export interface AddressMessages {
   cityAverage: (city: string) => string
   wholeCity: (city: string) => string
   median: string
+  nationalRankOf: (rank: number, total: number) => string
+  notPublished: string
   rankOf: (rank: number, total: number) => string
   metres: (value: string) => string
   kilometres: (value: string) => string
@@ -67,11 +70,12 @@ const en: AddressMessages = {
   eyebrow: 'About this address',
   loading: 'Gathering information about this address…',
   invalid: 'This link does not contain a valid address.',
-  outside: 'This address is not in a supported city (Vaasa, Seinäjoki or Tampere).',
+  outside: 'This address is not in a Finnish postal code area.',
   belongsTo: 'This address belongs to',
   major: 'Major area',
   minor: 'Minor area',
   postal: 'Postal code',
+  town: 'Municipality',
   highlights: 'What stands out here',
   noHighlights: (city) => `No indicator puts this neighbourhood near the top or bottom of ${city}.`,
   daily: 'Everyday life from this door',
@@ -96,6 +100,8 @@ const en: AddressMessages = {
   cityAverage: (city) => `${city} average`,
   wholeCity: (city) => `All of ${city}, not only this neighbourhood.`,
   median: 'Median',
+  nationalRankOf: (rank, total) => `#${rank} of ${total} in Finland`,
+  notPublished: 'Not published',
   rankOf: (rank, total) => `#${rank} of ${total}`,
   metres: (value) => `${value} m`,
   kilometres: (value) => `${value} km`,
@@ -252,25 +258,26 @@ const fi: AddressMessages = {
   eyebrow: 'Tietoa osoitteesta',
   loading: 'Haetaan osoitteen tietoja…',
   invalid: 'Linkissä ei ole kelvollista osoitetta.',
-  outside: 'Osoite ei sijaitse tuetussa kaupungissa (Vaasa, Seinäjoki tai Tampere).',
+  outside: 'Osoite ei sijaitse millään Suomen postinumeroalueella.',
   belongsTo: 'Osoite kuuluu alueisiin',
   major: 'Suuralue',
   minor: 'Pienalue',
   postal: 'Postinumero',
+  town: 'Kunta',
   highlights: 'Mikä täällä erottuu',
-  noHighlights: (city) => `Mikään mittari ei nosta aluetta ${city} kärkeen tai häntäpäähän.`,
+  noHighlights: (city) => `Mikään mittari ei nosta aluetta kärkeen tai häntäpäähän (${city}).`,
   daily: 'Arki tältä ovelta',
   dailyNote:
     'Etäisyydet ovat linnuntietä. Kävelyajat ovat arvioita: 30 % lisää katuverkosta, 80 m minuutissa. Kohteet ovat OpenStreetMapista ja voivat olla puutteellisia.',
   residents: 'Keitä postinumeroalueella asuu',
   residentsNote: (total, city) =>
-    `Sijoitus ${total} vähintään 150 asukkaan ${city} postinumeroalueen joukossa. Osuudet ovat kaikista asukkaista.`,
+    `Sijoitus vähintään 150 asukkaan postinumeroalueiden joukossa (${city}, ${total} aluetta). Osuudet ovat kaikista asukkaista.`,
   homes: 'Asunnot ja naapurit',
   years: (value) => `${value} vuotta`,
   squareMetres: (value) => `${value} m²`,
   languages: 'Äidinkieli alueella',
-  cityLanguages: (city) => `Äidinkieli (${city} alue)`,
-  cityElections: (city) => `Näin äänestettiin (${city} alue)`,
+  cityLanguages: (city) => `Äidinkieli: ${city}`,
+  cityElections: (city) => `Näin äänestettiin: ${city}`,
   elections: 'Näin alue äänesti',
   map: 'Osoite ja lähimmät kohteet',
   about: 'Lähteet ja rajoitukset',
@@ -278,9 +285,11 @@ const fi: AddressMessages = {
     'Luvut kuvaavat ympäröivää tilastoaluetta, eivät tätä rakennusta. Jokaisessa osiossa näkyy oma vuotensa.',
   placesDate: 'Kohdetiedot poimittu',
   compare: 'Vertaa kaikkia alueita',
-  cityAverage: (city) => `${city} keskiarvo`,
-  wholeCity: (city) => `Koko ${city} alue, ei vain tämä kaupunginosa.`,
+  cityAverage: (city) => `Keskiarvo (${city})`,
+  wholeCity: (city) => `Koko kunta (${city}), ei vain tämä kaupunginosa.`,
   median: 'Mediaani',
+  nationalRankOf: (rank, total) => `Koko Suomi: ${rank}. / ${total}`,
+  notPublished: 'Ei julkaista',
   rankOf: (rank, total) => `sija ${rank}/${total}`,
   metres: (value) => `${value} m`,
   kilometres: (value) => `${value} km`,
@@ -418,7 +427,7 @@ const fi: AddressMessages = {
     },
   },
   scope: {
-    postal: (total, city) => `${total} ${city} postinumeroalueesta`,
+    postal: (total, city) => `${total} postinumeroalueesta (${city})`,
     minor: (total) => `${total} Vaasan pienalueesta, joista on tietoa (ei Vähäkyröstä)`,
   },
   walkHighlight: (place, metres, minutes) => `${place}: ${metres}, noin ${minutes} min kävellen`,
@@ -436,11 +445,12 @@ const fa: AddressMessages = {
   eyebrow: 'دربارهٔ این آدرس',
   loading: 'در حال جمع‌آوری اطلاعات این آدرس…',
   invalid: 'این پیوند آدرس معتبری ندارد.',
-  outside: 'این آدرس در شهرهای پشتیبانی‌شده (واسا، سینه‌یوکی، تامپره) نیست.',
+  outside: 'این آدرس در هیچ محدودهٔ کد پستی فنلاند نیست.',
   belongsTo: 'این آدرس در این محدوده‌هاست',
   major: 'منطقه بزرگ',
   minor: 'منطقه کوچک',
   postal: 'کد پستی',
+  town: 'شهر',
   highlights: 'چه چیزی این‌جا خاص است',
   noHighlights: (city) => `در هیچ شاخصی این محله جزو بالاترین یا پایین‌ترین‌های ${city} نیست.`,
   daily: 'زندگی روزمره از همین در',
@@ -465,6 +475,9 @@ const fa: AddressMessages = {
   cityAverage: (city) => `میانگین ${city}`,
   wholeCity: (city) => `مربوط به کل شهر ${city} است، نه فقط این محله.`,
   median: 'میانه',
+  nationalRankOf: (rank, total) =>
+    `در کل فنلاند: رتبه ${rank.toLocaleString('fa-IR')} از ${total.toLocaleString('fa-IR')}`,
+  notPublished: 'منتشر نشده',
   rankOf: (rank, total) =>
     `رتبه ${rank.toLocaleString('fa-IR')} از ${total.toLocaleString('fa-IR')}`,
   metres: (value) => `${value} متر`,
