@@ -8,7 +8,7 @@ import {
   vaasaViewbox,
 } from './addressSearch'
 import { fetchAreaRecords, fetchPienalueBoundaries } from './boundaryData'
-import { searchPhoton } from './photonSearch'
+import { searchPhoton, uniqueAddresses } from './photonSearch'
 import { AREAS } from '@/config/areas'
 
 const MAX_SUGGESTIONS = 5
@@ -113,7 +113,7 @@ export async function lookupAddress(query: string, language: AppLanguage): Promi
       .filter((place) => similarStreets(street, place.names).length)
     // Prefer the asked building over the rest of its street.
     const building = fuzzy.filter((place) => matchesHouseNumber(number, place.houseNumber))
-    places = building.length ? building : fuzzy
+    places = uniqueAddresses(building.length ? building : fuzzy)
   }
   if (places.length) {
     const unique = new Map(places.map((place) => [place.displayName, place]))

@@ -6,7 +6,7 @@ import {
   parseStreetQuery,
   similarStreets,
 } from '@/services/addressSuggestions'
-import { parsePhotonFeatures } from '@/services/photonSearch'
+import { parsePhotonFeatures, uniqueAddresses } from '@/services/photonSearch'
 
 describe('address suggestions', () => {
   it.each([
@@ -51,6 +51,18 @@ describe('address suggestions', () => {
         lon: 21.58,
         names: ['Kytömaanpolku'],
       }),
+    ])
+  })
+
+  it('offers a building once even when it houses several businesses', () => {
+    const geometry = { coordinates: [21.6, 63.09] as [number, number] }
+    const address = { street: 'Kauppapuistikko', housenumber: '10', city: 'Vaasa' }
+    const places = parsePhotonFeatures('q', [
+      { geometry, properties: { ...address, name: 'CAP' } },
+      { geometry, properties: address },
+    ])
+    expect(uniqueAddresses(places).map((place) => place.displayName)).toEqual([
+      'Kauppapuistikko 10, Vaasa',
     ])
   })
 })
