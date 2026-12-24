@@ -134,7 +134,15 @@ POI categories can be enabled or disabled independently. Visible places are also
 
 Address search uses the public OpenStreetMap Nominatim Search API only after the visitor explicitly submits a search. There is no background geocoding or autocomplete traffic.
 
-Search results are biased toward Vaasa and then checked against the locally loaded minor-area polygons. On the home page, a matching Vaasa address can link directly to the corresponding minor-area page. On area pages, the result can be shown inside the current area, linked to another mapped area, or reported as outside the mapped Vaasa polygons.
+A matching Vaasa address opens its own shareable page (`?view=address&addressLat=…&addressLon=…&addressLabel=…`) with:
+
+- links to its minor area, major area, and postal code;
+- highlights where the neighbourhood is at or near the top or bottom of Vaasa (income, students, employment, population, mother tongue) and the leading party;
+- the nearest grocery store, bus stop, day care, school, pharmacy, health care and other places, with straight-line distance and an estimated walking time;
+- homes and neighbours from Paavo: age, children, older residents, household types, renting, home size and apartment blocks;
+- postal-code statistics, mother-tongue shares, election results, and a map.
+
+Postal-code rankings include only Vaasa postal codes (Paavo municipality 905) and have at least 150 residents. Minor-area rankings require at least 100 residents. Walking time assumes a route 1.3 times the straight line at 80 m per minute; it is not routed.
 
 This is a navigation aid, not an authoritative legal boundary or address determination.
 

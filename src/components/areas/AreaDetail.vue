@@ -18,7 +18,7 @@ import { localizeAreaName, useI18n } from '@/i18n'
 import { poiText, type PoiMessageKey } from '@/poiI18n'
 import { fetchAreaRecord, fetchPienalueBoundaries } from '@/services/boundaryData'
 import { fetchPoiFeatureCollection } from '@/services/poiData'
-import { addAddressMarker } from '@/services/addressMap'
+import { addAddressMarker, readAddressSearchParams } from '@/services/addressMap'
 import { addPoiFeatureGroup } from '@/services/poiMap'
 
 const props = defineProps<{ area: AreaDefinition }>()
@@ -160,6 +160,8 @@ onMounted(async () => {
     polygon.bindTooltip(`${props.area.ref} · ${title.value}`, { sticky: true })
 
     fitAreaOnMap()
+    const initialAddress = readAddressSearchParams()
+    if (initialAddress) showAddress(initialAddress)
     loadingMessage.value = minorAreaCountLabel(childAreas.value.length)
   } catch (error) {
     loadingMessage.value = error instanceof Error ? error.message : t('loadingAreaFailed')
@@ -202,7 +204,7 @@ onBeforeUnmount(() => {
             <span class="map-card__status">{{ loadingMessage }}</span>
           </div>
 
-          <AddressSearch mode="major" :current-major-slug="area.slug" @found-here="showAddress" />
+          <AddressSearch />
 
           <details class="poi-control poi-control--area" :aria-label="poiLabel('places')">
             <summary class="poi-control__summary">

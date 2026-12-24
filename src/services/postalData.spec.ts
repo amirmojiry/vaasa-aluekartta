@@ -20,6 +20,7 @@ function area(code: string, population: number, employedShare: number): PostalCo
     code,
     nameFi: code,
     nameSv: code,
+    municipality: '905',
     releaseYear: 2026,
     statisticsYear: 2024,
     population,
@@ -30,6 +31,7 @@ function area(code: string, population: number, employedShare: number): PostalCo
     employedShare,
     unemployedShare: 0,
     studentShare: 0,
+    living: {} as PostalCodeArea['living'],
     geometry,
   }
 }

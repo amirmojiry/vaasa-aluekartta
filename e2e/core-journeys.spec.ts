@@ -86,6 +86,7 @@ const postalBoundary = {
         code: '65100',
         name_fi: 'Vaasa Keskusta',
         name_sv: 'Vasa centrum',
+        municipality: '905',
         statistics_year: 2024,
         population: 1000,
         employed: 500,
@@ -171,7 +172,7 @@ test('loads from the GitHub Pages base path and preserves boundary level in brow
   await expect(page).toHaveURL(/postal=65100/)
 })
 
-test('finds an address and offers major, minor, and postal destinations', async ({ page }) => {
+test('opens a page about a searched address', async ({ page }) => {
   await page.route('https://nominatim.openstreetmap.org/search**', (route) =>
     route.fulfill({
       status: 200,
@@ -184,17 +185,25 @@ test('finds an address and offers major, minor, and postal destinations', async 
   await page.getByRole('searchbox', { name: 'Search address' }).fill('Test address')
   await page.getByRole('button', { name: 'Search' }).click()
 
-  const targets = page.locator('.address-search__targets a')
-  await expect(targets).toHaveCount(3)
+  await expect(page).toHaveURL(/view=address/)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Test address, Vaasa')
+  await expect(page.getByRole('heading', { name: 'What stands out here' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Everyday life from this door' })).toBeVisible()
 
-  const majorLink = targets.filter({ hasText: 'Major area' })
-  const minorLink = targets.filter({ hasText: 'Minor area' })
-  const postalLink = targets.filter({ hasText: 'Postal code area' })
-  await expect(majorLink).toHaveAttribute('href', /area=keskusta/)
-  await expect(minorLink).toHaveAttribute('href', /pienalue=11930883/)
-  await expect(postalLink).toHaveAttribute('href', /postal=65100/)
+  const areas = page.getByRole('navigation', { name: 'This address belongs to' })
+  await expect(areas.getByRole('link', { name: /Major area/ })).toHaveAttribute(
+    'href',
+    /area=keskusta/,
+  )
+  await expect(areas.getByRole('link', { name: /Postal code/ })).toHaveAttribute(
+    'href',
+    /postal=65100/,
+  )
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+  ).toBe(true)
 
-  await minorLink.click()
+  await areas.getByRole('link', { name: /Minor area/ }).click()
   await expect(page).toHaveURL(/pienalue=11930883/)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('City centre 1')
 })
