@@ -125,8 +125,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="address-card address-video" aria-labelledby="video-title">
-    <h2 id="video-title"><span aria-hidden="true">🎬 </span>{{ text.title }}</h2>
+  <div class="address-video">
     <p>{{ text.intro }}</p>
     <p v-if="!supported" role="status">{{ text.unsupported }}</p>
     <template v-else>
@@ -169,5 +168,5 @@ onBeforeUnmount(() => {
         playsinline
       />
     </template>
-  </section>
+  </div>
 </template>

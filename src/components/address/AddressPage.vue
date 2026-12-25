@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import L, { type Map } from 'leaflet'
 
-import AddressVideo from '@/components/address/AddressVideo.vue'
-import SaveAddress from '@/components/address/SaveAddress.vue'
-import AddressSearch from '@/components/map/AddressSearch.vue'
+import AddressActions from '@/components/address/AddressActions.vue'
 import PartyLogo from '@/components/ui/PartyLogo.vue'
 import Pictogram from '@/components/ui/Pictogram.vue'
+import PlaceLoader from '@/components/ui/PlaceLoader.vue'
 import RankChart from '@/components/ui/RankChart.vue'
 import { METRIC_ICONS, PLACE_ICONS, SECTION_ICONS } from '@/config/icons'
 import { shopLogo } from '@/config/shops'
@@ -259,6 +258,8 @@ onMounted(async () => {
   if (!address) return
   profile.value = await loadAddressProfile(address.lat, address.lon, address.displayName)
   loading.value = false
+  // The map needs its box on screen to measure it.
+  await nextTick()
   if (!outside.value) drawMap()
 })
 
@@ -274,33 +275,39 @@ onBeforeUnmount(() => {
       <div class="area-detail-hero__inner">
         <p class="eyebrow">{{ text.eyebrow }}</p>
         <h1 dir="auto">{{ heading ?? text.invalid }}</h1>
-        <nav v-if="areaLinks.length" class="address-page__areas" :aria-label="text.belongsTo">
-          <component
-            :is="link.href ? 'a' : 'span'"
-            v-for="link in areaLinks"
-            :key="link.label"
-            :href="link.href"
-          >
-            <small>{{ link.label }}</small>
-            <strong>{{ link.name }}</strong>
-          </component>
-        </nav>
+        <div class="address-page__bar">
+          <nav v-if="areaLinks.length" class="address-page__areas" :aria-label="text.belongsTo">
+            <component
+              :is="link.href ? 'a' : 'span'"
+              v-for="link in areaLinks"
+              :key="link.label"
+              :href="link.href"
+            >
+              <small>{{ link.label }}</small>
+              <strong>{{ link.name }}</strong>
+            </component>
+          </nav>
+          <AddressActions
+            v-if="address && !loading && !outside"
+            :label="address.displayName"
+            :lat="address.lat"
+            :lon="address.lon"
+            :story="story"
+            :site="site"
+            :page="pageUrl"
+          />
+        </div>
       </div>
     </header>
 
     <div class="address-page__body">
-      <AddressSearch />
-      <SaveAddress
-        v-if="address && !loading && !outside"
-        :label="address.displayName"
-        :lat="address.lat"
-        :lon="address.lon"
-      />
-
-      <p v-if="loading" class="address-card" role="status">{{ text.loading }}</p>
+      <PlaceLoader v-if="loading" class="address-card" kind="profile" />
       <p v-else-if="outside && !partialFailure" class="address-card" role="status">
         {{ text.outside }}
       </p>
+      <a v-if="!address || (outside && !loading)" class="address-card" :href="buildUrl()">
+        {{ text.searchAnother }}
+      </a>
       <p v-if="partialFailure" class="address-card" role="alert">{{ text.failed }}</p>
 
       <template v-if="address && !outside">
@@ -320,8 +327,6 @@ onBeforeUnmount(() => {
               </li>
             </ul>
           </section>
-
-          <AddressVideo :story="story" :site="site" :page="pageUrl" />
 
           <section v-if="places.length" id="daily-life" class="address-card">
             <h2><component :is="SECTION_ICONS.daily" class="ui-icon" />{{ text.daily }}</h2>
@@ -555,7 +560,7 @@ onBeforeUnmount(() => {
           </section>
         </template>
 
-        <section class="address-card">
+        <section v-show="!loading" class="address-card">
           <h2><component :is="SECTION_ICONS.map" class="ui-icon" />{{ text.map }}</h2>
           <div
             ref="mapElement"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import PlaceLoader from '@/components/ui/PlaceLoader.vue'
 import type { GeocodedAddress } from '@/domain/addressSearch'
 import { localeForLanguage, useI18n } from '@/i18n'
 import { SAVED_MESSAGES } from '@/savedI18n'
@@ -53,15 +54,14 @@ const status = ref('')
 const messages = computed(() => {
   if (language.value === 'fa') {
     return {
-      label: 'جستجوی آدرس',
+      label: 'جستجوی نشانی',
       placeholder: 'مثلاً Kauppapuistikko 10, Vaasa',
       button: 'جستجو',
-      searching: 'در حال جستجو…',
-      notFound: 'آدرسی با این عبارت پیدا نشد.',
-      outside: 'این آدرس در شهری که نوشتید نیست.',
-      addTown: 'اگر آدرس شما این‌جا نیست، نام شهر را بعد از آن بنویسید.',
-      unavailable: 'جستجوی آدرس موقتاً در دسترس نیست.',
-      source: 'جستجوی آدرس با OpenStreetMap Nominatim / Photon',
+      notFound: 'نشانی‌ای با این عبارت پیدا نشد.',
+      outside: 'این نشانی در شهری که نوشتید نیست.',
+      addTown: 'اگر نشانی شما این‌جا نیست، نام شهر را بعد از آن بنویسید.',
+      unavailable: 'جستجوی نشانی موقتاً در دسترس نیست.',
+      source: 'جستجوی نشانی با OpenStreetMap Nominatim / Photon',
     }
   }
   if (language.value === 'fi') {
@@ -69,7 +69,6 @@ const messages = computed(() => {
       label: 'Hae osoitetta',
       placeholder: 'esim. Kauppapuistikko 10, Vaasa',
       button: 'Hae',
-      searching: 'Haetaan…',
       notFound: 'Osoitetta ei löytynyt tällä haulla.',
       outside: 'Osoite ei sijaitse kirjoittamassasi kunnassa.',
       addTown: 'Jos osoitteesi puuttuu, lisää kunnan nimi sen perään.',
@@ -90,19 +89,31 @@ const messages = computed(() => {
   }
 })
 
+// Coming back with the browser's Back button must not find the loader still turning.
+function reset(event: PageTransitionEvent): void {
+  if (event.persisted) {
+    searching.value = false
+    status.value = ''
+  }
+}
+onMounted(() => window.addEventListener('pageshow', reset))
+onBeforeUnmount(() => window.removeEventListener('pageshow', reset))
+
 async function submitSearch(): Promise<void> {
   const normalized = query.value.trim()
   if (!normalized || searching.value) return
 
   searching.value = true
-  status.value = messages.value.searching
+  status.value = ''
   places.value = []
 
   try {
     const result = await lookupAddress(normalized, language.value, lastTown())
     if (result.kind === 'found') {
       rememberTown(result.address.municipality)
+      // The loader stays until the next page has arrived.
       window.location.assign(addressHref(result.address))
+      return
     } else if (result.kind === 'suggestions') {
       places.value = result.places
       status.value = `${saved.value.didYouMean} ${messages.value.addTown}`
@@ -111,9 +122,8 @@ async function submitSearch(): Promise<void> {
     }
   } catch {
     status.value = messages.value.unavailable
-  } finally {
-    searching.value = false
   }
+  searching.value = false
 }
 </script>
 
@@ -131,11 +141,12 @@ async function submitSearch(): Promise<void> {
           :placeholder="messages.placeholder"
         >
         <button type="submit" :disabled="searching || !query.trim()">
-          {{ searching ? messages.searching : messages.button }}
+          {{ messages.button }}
         </button>
       </div>
     </form>
 
+    <PlaceLoader v-if="searching" kind="search" />
     <div v-if="status" class="address-search__result" role="status">
       <span>{{ status }}</span>
       <ul v-if="places.length" class="address-search__suggestions">

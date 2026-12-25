@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import { useI18n } from '@/i18n'
+import { localeForLanguage, useI18n } from '@/i18n'
 import { SAVED_MESSAGES } from '@/savedI18n'
 import { shortAddress } from '@/services/addressFormat'
 import {
@@ -10,11 +10,16 @@ import {
   MAX_NAME_LENGTH,
   removeAddress,
   saveAddress,
+  savedCount,
 } from '@/services/savedAddresses'
 
 const props = defineProps<{ label: string; lat: number; lon: number }>()
-const { language } = useI18n()
+const { language, buildUrl } = useI18n()
 const text = computed(() => SAVED_MESSAGES[language.value])
+
+const savedLabel = computed(() =>
+  text.value.savedLink(new Intl.NumberFormat(localeForLanguage()).format(savedCount.value)),
+)
 
 const id = addressId(props.lat, props.lon)
 const all = ref(loadSavedAddresses())
@@ -42,7 +47,7 @@ function remove(): void {
 </script>
 
 <template>
-  <form class="address-card address-save" @submit.prevent="save">
+  <form class="address-save" @submit.prevent="save">
     <label for="address-save-name">{{ text.name }}</label>
     <div class="address-save__controls">
       <!-- prettier-ignore -->
@@ -52,6 +57,7 @@ function remove(): void {
         {{ text.remove }}
       </button>
     </div>
+    <a class="address-search__source" :href="buildUrl({ view: 'saved' })">{{ savedLabel }}</a>
     <p v-if="status" class="address-card__note" role="status">{{ text[status] }}</p>
   </form>
 </template>
