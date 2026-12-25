@@ -75,7 +75,7 @@ export const VIDEO_MESSAGES: Record<AppLanguage, VideoMessages> = {
     sources: 'Lähteet',
   },
   fa: {
-    title: 'ویدیوی این آدرس',
+    title: 'ویدیوی این نشانی',
     intro: 'یک ویدیوی کوتاه عمودی از زندگی در اینجا، برای ذخیره یا اشتراک. بدون صدا.',
     create: 'ساخت ویدیو',
     again: 'ساخت دوباره',
@@ -91,11 +91,11 @@ export const VIDEO_MESSAGES: Record<AppLanguage, VideoMessages> = {
     interrupted: 'چون صفحه پنهان شد، ساخت ویدیو متوقف شد. دوباره امتحان کنید.',
     failed: 'ساخت ویدیو در این مرورگر ممکن نشد.',
     preview: 'پیش‌نمایش ویدیو',
-    kicker: 'زندگی در این آدرس',
+    kicker: 'زندگی در این نشانی',
     nearby: 'زندگی روزمره در نزدیکی',
     minutes: (value) => `${value} دقیقه پیاده`,
     highlights: 'چه چیزی اینجا خاص است',
-    outro: 'آدرس خودتان را ببینید',
+    outro: 'نشانی خودتان را ببینید',
     sources: 'منبع‌ها',
   },
 }

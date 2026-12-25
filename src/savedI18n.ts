@@ -28,6 +28,10 @@ export interface SavedMessages {
   samePostal: string
   noData: string
   didYouMean: string
+  saveShort: string
+  savedShort: string
+  videoShort: string
+  close: string
 }
 
 const en: SavedMessages = {
@@ -59,6 +63,10 @@ const en: SavedMessages = {
   samePostal: 'Some of these addresses share a postal code, so their area figures are identical.',
   noData: 'No data',
   didYouMean: 'No exact match. Did you mean one of these?',
+  saveShort: 'Save',
+  savedShort: 'Saved',
+  videoShort: 'Video',
+  close: 'Close',
 }
 
 const fi: SavedMessages = {
@@ -90,37 +98,45 @@ const fi: SavedMessages = {
   samePostal: 'Osalla osoitteista on sama postinumero, joten niiden alueluvut ovat samat.',
   noData: 'Ei tietoa',
   didYouMean: 'Tarkkaa osumaa ei löytynyt. Tarkoititko jotakin näistä?',
+  saveShort: 'Tallenna',
+  savedShort: 'Tallennettu',
+  videoShort: 'Video',
+  close: 'Sulje',
 }
 
 const fa: SavedMessages = {
-  save: 'ذخیرهٔ آدرس',
+  save: 'ذخیرهٔ نشانی',
   update: 'به‌روزرسانی نام',
   remove: 'حذف',
-  name: 'نام دلخواه برای این آدرس',
+  name: 'نام دلخواه برای این نشانی',
   namePlaceholder: 'مثلاً خانهٔ نزدیک دریا',
   saved: 'در همین مرورگر ذخیره شد.',
-  removed: 'از آدرس‌های ذخیره‌شده حذف شد.',
+  removed: 'از نشانی‌های ذخیره‌شده حذف شد.',
   storageFailed: 'این مرورگر اجازهٔ ذخیره نمی‌دهد (حالت خصوصی یا حافظهٔ پر).',
-  savedTitle: 'آدرس‌های ذخیره‌شده',
-  savedLink: (count) => `آدرس‌های ذخیره‌شده و مقایسه (${count})`,
-  empty: 'هنوز آدرسی ذخیره نکرده‌اید. آدرسی را جستجو کنید و از صفحه‌اش ذخیره کنید.',
+  savedTitle: 'نشانی‌های ذخیره‌شده',
+  savedLink: (count) => `نشانی‌های ذخیره‌شده و مقایسه (${count})`,
+  empty: 'هنوز نشانی‌ای ذخیره نکرده‌اید. نشانی‌ای را جستجو کنید و از صفحه‌اش ذخیره کنید.',
   privacy:
     'فقط در همین مرورگر و همین دستگاه ذخیره می‌شوند. با پاک کردن داده‌های مرورگر حذف می‌شوند و کس دیگری آن‌ها را نمی‌بیند.',
   rename: 'تغییر نام',
   confirm: 'تأیید',
   open: 'مشاهده',
-  select: 'دو تا پنج آدرس را برای مقایسه انتخاب کنید.',
-  compare: (count) => `مقایسهٔ ${count} آدرس`,
-  pickMore: 'دست‌کم دو آدرس انتخاب کنید',
-  compareTitle: 'مقایسهٔ آدرس‌ها',
-  needTwo: 'برای مقایسه دست‌کم دو آدرس ذخیره‌شده انتخاب کنید.',
+  select: 'دو تا پنج نشانی را برای مقایسه انتخاب کنید.',
+  compare: (count) => `مقایسهٔ ${count} نشانی`,
+  pickMore: 'دست‌کم دو نشانی انتخاب کنید',
+  compareTitle: 'مقایسهٔ نشانی‌ها',
+  needTwo: 'برای مقایسه دست‌کم دو نشانی ذخیره‌شده انتخاب کنید.',
   summary: 'نزدیک‌تر به نیازهای روزمره',
   closestTo: (count, total) => `در ${count} مورد از ${total} نزدیک‌ترین`,
   closest: 'نزدیک‌ترین',
   highest: 'بیشترین',
-  samePostal: 'بعضی از این آدرس‌ها کد پستی یکسان دارند، پس آمار محله‌شان یکی است.',
+  samePostal: 'بعضی از این نشانی‌ها کد پستی یکسان دارند، پس آمار محله‌شان یکی است.',
   noData: 'بدون داده',
-  didYouMean: 'دقیقاً همین آدرس پیدا نشد. منظورتان یکی از این‌هاست؟',
+  didYouMean: 'دقیقاً همین نشانی پیدا نشد. منظورتان یکی از این‌هاست؟',
+  saveShort: 'ذخیره',
+  savedShort: 'ذخیره‌شده',
+  videoShort: 'ویدیو',
+  close: 'بستن',
 }
 
 export const SAVED_MESSAGES: Record<AppLanguage, SavedMessages> = { en, fi, fa }

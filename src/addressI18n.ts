@@ -19,6 +19,7 @@ export interface AddressMessages {
   eyebrow: string
   loading: string
   invalid: string
+  searchAnother: string
   outside: string
   belongsTo: string
   major: string
@@ -80,6 +81,7 @@ const en: AddressMessages = {
   eyebrow: 'About this address',
   loading: 'Gathering information about this address…',
   invalid: 'This link does not contain a valid address.',
+  searchAnother: 'Search another address',
   outside: 'This address is not in a Finnish postal code area.',
   belongsTo: 'This address belongs to',
   major: 'Major area',
@@ -276,6 +278,7 @@ const fi: AddressMessages = {
   eyebrow: 'Tietoa osoitteesta',
   loading: 'Haetaan osoitteen tietoja…',
   invalid: 'Linkissä ei ole kelvollista osoitetta.',
+  searchAnother: 'Hae toinen osoite',
   outside: 'Osoite ei sijaitse millään Suomen postinumeroalueella.',
   belongsTo: 'Osoite kuuluu alueisiin',
   major: 'Suuralue',
@@ -468,11 +471,12 @@ const fi: AddressMessages = {
 }
 
 const fa: AddressMessages = {
-  eyebrow: 'دربارهٔ این آدرس',
-  loading: 'در حال جمع‌آوری اطلاعات این آدرس…',
-  invalid: 'این پیوند آدرس معتبری ندارد.',
-  outside: 'این آدرس در هیچ محدودهٔ کد پستی فنلاند نیست.',
-  belongsTo: 'این آدرس در این محدوده‌هاست',
+  eyebrow: 'دربارهٔ این نشانی',
+  loading: 'در حال جمع‌آوری اطلاعات این نشانی…',
+  invalid: 'این پیوند نشانی معتبری ندارد.',
+  searchAnother: 'جستجوی نشانی دیگر',
+  outside: 'این نشانی در هیچ محدودهٔ کد پستی فنلاند نیست.',
+  belongsTo: 'این نشانی در این محدوده‌هاست',
   major: 'منطقه بزرگ',
   minor: 'منطقه کوچک',
   postal: 'کد پستی',
@@ -494,7 +498,7 @@ const fa: AddressMessages = {
   regionSource: 'آمار منطقهٔ هلسینکی؛ «فنلاندی» سامی را هم شامل می‌شود',
   cityElections: (city) => `رأی مردم ${city}`,
   elections: 'رأی منطقهٔ اطراف شما',
-  map: 'آدرس و نزدیک‌ترین مکان‌ها',
+  map: 'نشانی و نزدیک‌ترین مکان‌ها',
   about: 'منابع و محدودیت‌ها',
   aboutText:
     'اعداد مربوط به منطقه آماری اطراف‌اند، نه خود این ساختمان. سال هر بخش کنارش نوشته شده است.',
@@ -505,7 +509,7 @@ const fa: AddressMessages = {
   district: (name) => `حوزهٔ رأی‌گیری: ${name}`,
   districtElections: 'رأی حوزهٔ رأی‌گیری شما',
   districtNote:
-    'حوزهٔ رأی‌گیری مجموعهٔ آدرس‌هایی است (از جمله آدرس شما) که رأی‌هایشان با هم شمرده می‌شود. حوزه از روی آدرس خیابان تشخیص داده شده است.',
+    'حوزهٔ رأی‌گیری مجموعهٔ نشانی‌هایی است (از جمله نشانی شما) که رأی‌هایشان با هم شمرده می‌شود. حوزه از روی نشانی خیابان تشخیص داده شده است.',
   median: 'میانه',
   nationalRankOf: (rank, total) =>
     `در کل فنلاند: رتبه ${rank.toLocaleString('fa-IR')} از ${total.toLocaleString('fa-IR')}`,

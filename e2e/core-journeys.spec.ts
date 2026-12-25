@@ -289,6 +289,7 @@ test('saves addresses under custom names and compares them', async ({ page }) =>
     await page.goto(
       `/vaasa-aluekartta/?view=address&addressLat=${lat}&addressLon=21.62&addressLabel=${label}&lang=en`,
     )
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
     await page.getByLabel('Name for this address').fill(name)
     await page.getByRole('button', { name: 'Save address' }).click()
     await expect(page.getByText('Saved in this browser.')).toBeVisible()

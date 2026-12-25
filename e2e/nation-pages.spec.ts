@@ -71,6 +71,7 @@ test('a video of an address can be started and cancelled', async ({ page }) => {
   await page.goto(
     '/vaasa-aluekartta/?view=address&addressLat=63.0957&addressLon=21.6158&addressLabel=Kauppapuistikko%2010&lang=en',
   )
+  await page.getByRole('button', { name: 'Video', exact: true }).click()
   await page.getByRole('button', { name: 'Make the video' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Making the video' })).toBeVisible()
   await page.getByRole('button', { name: 'Cancel' }).click()
@@ -83,4 +84,17 @@ test('a party page maps the country and the voting districts of a town', async (
   await page.goto('/vaasa-aluekartta/?party=KOK&city=091&lang=en')
   await expect(page.getByRole('heading', { name: 'Support on the map, 2023' })).toBeVisible()
   await expect(page.getByText('Each dot is a voting district')).toBeVisible()
+})
+
+test('the address page saves from a dialog and has no search box', async ({ page }) => {
+  await page.goto(
+    '/vaasa-aluekartta/?view=address&addressLat=63.0957&addressLon=21.6158&addressLabel=Kauppapuistikko%2010&lang=en',
+  )
+  const save = page.getByRole('button', { name: 'Save', exact: true })
+  await save.click()
+  await expect(page.getByRole('searchbox')).toHaveCount(0)
+  await page.getByRole('dialog').getByRole('button', { name: 'Save address' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible()
 })
