@@ -9,12 +9,17 @@ election. Results: Statistics Finland table 13t2 (CC BY 4.0).
 A district is used only when its code and name in an extract both match the results,
 and a municipality only when at least 98 % of an extract's addresses do.
 
+Each district also gets a point: the median position of its buildings, for maps. There
+are no open boundaries of the voting districts, so none are drawn.
+
 Usage: python3 scripts/update-district-data.py (downloads about 1.7 GB to a temporary folder)
 """
 import collections
 import datetime
 import json
+import math
 import os
+import statistics
 import re
 import struct
 import subprocess
@@ -90,6 +95,46 @@ def results():
     return {key: item for key, item in districts.items() if item['parties']}
 
 
+def to_wgs84(easting, northing):
+    """ETRS-TM35FIN (EPSG:3067) to [latitude, longitude]."""
+    a, f, k0 = 6378137.0, 1 / 298.257222101, 0.9996
+    e2 = f * (2 - f)
+    ep2 = e2 / (1 - e2)
+    e1 = (1 - math.sqrt(1 - e2)) / (1 + math.sqrt(1 - e2))
+    mu = northing / k0 / (a * (1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256))
+    foot = (mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * math.sin(2 * mu)
+            + (21 * e1 ** 2 / 16 - 55 * e1 ** 4 / 32) * math.sin(4 * mu)
+            + 151 * e1 ** 3 / 96 * math.sin(6 * mu))
+    c = ep2 * math.cos(foot) ** 2
+    t = math.tan(foot) ** 2
+    root = 1 - e2 * math.sin(foot) ** 2
+    n = a / math.sqrt(root)
+    r = a * (1 - e2) / root ** 1.5
+    d = (easting - 500000) / (n * k0)
+    lat = foot - n * math.tan(foot) / r * (
+        d ** 2 / 2 - (5 + 3 * t + 10 * c - 4 * c ** 2 - 9 * ep2) * d ** 4 / 24
+        + (61 + 90 * t + 298 * c + 45 * t ** 2 - 252 * ep2 - 3 * c ** 2) * d ** 6 / 720)
+    lon = (d - (1 + 2 * t + c) * d ** 3 / 6
+           + (5 - 2 * c + 28 * t - 3 * c ** 2 + 8 * ep2 + 24 * t ** 2) * d ** 5 / 120
+           ) / math.cos(foot)
+    return [math.degrees(lat), 27 + math.degrees(lon)]
+
+
+def position(row):
+    """The building's [latitude, longitude], or None where the extract gives none."""
+    columns = {name.casefold(): value for name, value in row.items()}
+    try:
+        first = float(columns['coordx'].replace(',', '.'))
+        second = float(columns['coordy'].replace(',', '.'))
+    except (KeyError, ValueError):
+        return None
+    # Northings are millions of metres and eastings are not, whichever column is which.
+    easting, northing = sorted((first, second))
+    if not (20_000 < easting < 800_000 and 6_600_000 < northing < 7_800_000):
+        return None
+    return to_wgs84(easting, northing)
+
+
 def rows(path, encoding):
     """Records of a dBASE file as dictionaries."""
     with open(path, 'rb') as file:
@@ -114,8 +159,9 @@ def download(url, folder):
 
 
 def addresses(records, official):
-    """{municipality: {(street, postcode, number): district}} for trusted municipalities."""
+    """Addresses and district building positions of the trusted municipalities."""
     found, verified, total = {}, collections.Counter(), collections.Counter()
+    positions = collections.defaultdict(lambda: collections.defaultdict(list))
     for row in records:
         municipality, district = row['sijaintiku'], district_code(row['aanestysal'])
         number = re.match(r'\d*', row['katunumero'])[0]
@@ -125,17 +171,30 @@ def addresses(records, official):
         good = bool(match) and name_key(match['name']) == name_key(row['aan_al_fi'])
         total[municipality] += 1
         verified[municipality] += good
+        point = good and position(row)
+        if point:
+            positions[municipality][district].append(point)
         for street in {row['katunimi_f'].casefold(), row['katunimi_s'].casefold()} - {''}:
             key = (street, row['postinumer'], number)
             entry = found.setdefault(municipality, {})
             value = district if good else None
             # Buildings that disagree about an address make it unknown.
             entry[key] = value if entry.get(key, value) == value else None
-    return {
-        municipality: {key: value for key, value in entry.items() if value}
-        for municipality, entry in found.items()
+    trusted = {
+        municipality
+        for municipality in found
         if verified[municipality] / total[municipality] >= TRUSTED_SHARE
     }
+    return (
+        {m: {key: value for key, value in found[m].items() if value} for m in trusted},
+        {
+            m: {
+                district: [round(statistics.median(axis), 5) for axis in zip(*points)]
+                for district, points in positions[m].items()
+            }
+            for m in trusted
+        },
+    )
 
 
 def compact(entry):
@@ -155,16 +214,22 @@ def compact(entry):
 def main():
     official = results()
     merged = collections.defaultdict(dict)
+    points = collections.defaultdict(dict)
     with tempfile.TemporaryDirectory() as folder:
         for year in EXTRACTS:
             base = f'{ARCHIVE}/{year}/osoiteet_{year}'
             with open(download(f'{base}.cpg', folder)) as file:
                 encoding = 'utf-8' if 'UTF' in file.read().upper() else 'latin-1'
             path = download(f'{base}.dbf', folder)
-            for municipality, entry in addresses(rows(path, encoding), official).items():
+            records = rows(path, encoding)
+            found, located = addresses(records, official)
+            for municipality, entry in found.items():
                 merged[municipality].update(entry)
+                # Extracts are read newest first; an older one only fills gaps.
+                points[municipality] = located[municipality] | points[municipality]
             os.remove(path)
 
+    assert sum(map(len, points.values())) > 1000, 'building positions are missing'
     assert len(merged) >= 270, f'only {len(merged)} municipalities'
     os.makedirs(OUTPUT, exist_ok=True)
     generated = datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -181,6 +246,8 @@ def main():
                 'year': 2023,
                 'sourceUrl': TABLE.format('en'),
                 'districts': districts,
+                'points': {code: points[municipality][code]
+                           for code in districts if code in points[municipality]},
                 'streets': compact(entry),
             }, file, ensure_ascii=False, separators=(',', ':'))
             file.write('\n')
