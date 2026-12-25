@@ -572,6 +572,8 @@ textarea {
 
 .site-footer {
   display: flex;
+  flex-wrap: wrap;
+  text-align: center;
   align-items: center;
   justify-content: center;
   min-height: 4.5rem;
