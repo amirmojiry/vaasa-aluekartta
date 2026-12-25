@@ -2,6 +2,7 @@
 /** One party's support in a municipality, or across the country. */
 import { computed, onMounted, ref } from 'vue'
 
+import PartyMap from '@/components/nation/PartyMap.vue'
 import RankChart from '@/components/ui/RankChart.vue'
 import type { Municipality } from '@/config/municipalities'
 import { localeForLanguage, useI18n } from '@/i18n'
@@ -129,6 +130,7 @@ onMounted(async () => {
           </a>
         </p>
       </section>
+      <PartyMap :party="party" :city="city" :overview="overview" :own="own" />
       <section v-if="ranked.length" class="address-card">
         <h2>{{ city ? text.partyDistricts : text.partyByCity }}</h2>
         <div class="scroll-list" tabindex="0">

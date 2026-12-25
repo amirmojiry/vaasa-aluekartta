@@ -42,6 +42,11 @@ interface NationMessages {
   partyByCity: string
   partyHistory: string
   partyDistricts: string
+  partyMapCountry: string
+  partyMapCity: string
+  partyMapCountryNote: string
+  partyMapCityNote: string
+  noDistrictMap: string
   noVotes: string
   languages: string
   figures: Record<string, string>
@@ -90,6 +95,12 @@ export const NATION_MESSAGES: Record<AppLanguage, NationMessages> = {
     partyByCity: 'Where support is strongest, 2023',
     partyHistory: 'Parliamentary elections',
     partyDistricts: 'By voting district, 2023',
+    partyMapCountry: 'Support by municipality, 2023',
+    partyMapCity: 'Support on the map, 2023',
+    partyMapCountryNote: 'Darker means a larger share. Choose a municipality to open it.',
+    partyMapCityNote:
+      'Each dot is a voting district, placed in the middle of its buildings; district boundaries are not published openly. Darker means a larger share. Positions: DVV (CC BY 4.0).',
+    noDistrictMap: 'The voting districts of this municipality cannot be placed on the map.',
     noVotes: 'This party has no recorded votes here.',
     languages: 'Mother tongue',
     figures: {
@@ -151,6 +162,12 @@ export const NATION_MESSAGES: Record<AppLanguage, NationMessages> = {
     partyByCity: 'Vahvimmat kunnat, 2023',
     partyHistory: 'Eduskuntavaalit',
     partyDistricts: 'Äänestysalueittain, 2023',
+    partyMapCountry: 'Kannatus kunnittain, 2023',
+    partyMapCity: 'Kannatus kartalla, 2023',
+    partyMapCountryNote: 'Tummempi tarkoittaa suurempaa osuutta. Avaa kunta valitsemalla se.',
+    partyMapCityNote:
+      'Jokainen piste on äänestysalue, sen rakennusten keskellä; alueiden rajoja ei julkaista avoimesti. Tummempi tarkoittaa suurempaa osuutta. Sijainnit: DVV (CC BY 4.0).',
+    noDistrictMap: 'Tämän kunnan äänestysalueita ei voida sijoittaa kartalle.',
     noVotes: 'Puolueella ei ole täällä kirjattuja ääniä.',
     languages: 'Äidinkieli',
     figures: {
@@ -212,6 +229,12 @@ export const NATION_MESSAGES: Record<AppLanguage, NationMessages> = {
     partyByCity: 'شهرهایی که بیشترین رأی را داده‌اند، ۲۰۲۳',
     partyHistory: 'انتخابات مجلس',
     partyDistricts: 'به تفکیک حوزهٔ رأی‌گیری، ۲۰۲۳',
+    partyMapCountry: 'رأی حزب در شهرها، ۲۰۲۳',
+    partyMapCity: 'رأی حزب روی نقشه، ۲۰۲۳',
+    partyMapCountryNote: 'رنگ پررنگ‌تر یعنی سهم بیشتر. با انتخاب هر شهر می‌توانید آن را باز کنید.',
+    partyMapCityNote:
+      'هر نقطه یک حوزهٔ رأی‌گیری است که در میانهٔ ساختمان‌های همان حوزه گذاشته شده، چون مرز حوزه‌ها آزادانه منتشر نمی‌شود. رنگ پررنگ‌تر یعنی سهم بیشتر. موقعیت‌ها: DVV (CC BY 4.0).',
+    noDistrictMap: 'حوزه‌های رأی‌گیری این شهر را نمی‌توان روی نقشه گذاشت.',
     noVotes: 'برای این حزب در این‌جا رأیی ثبت نشده است.',
     languages: 'زبان مادری',
     figures: {

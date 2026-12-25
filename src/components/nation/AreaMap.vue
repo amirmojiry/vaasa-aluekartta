@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Coloured areas on a map of the whole country, drawn on a canvas for thousands of them. */
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import L, { type Map as LeafletMap, type Polygon } from 'leaflet'
+import L, { type LayerGroup, type Map as LeafletMap, type Polygon } from 'leaflet'
 
 import { TILE_LAYER } from '@/config/map'
 import type { MapOutline } from '@/services/nationData'
@@ -12,22 +12,41 @@ export interface MapArea {
   strength: number | null
   color: string
   label: string
-  link: { href: string; text: string }
+  link?: { href: string; text: string }
 }
 
-const props = defineProps<{ areas: MapArea[]; label: string }>()
+/** A place with a figure but no boundary. */
+export interface MapPoint {
+  code: string
+  at: [number, number]
+  strength: number
+  color: string
+  label: string
+}
+
+const props = defineProps<{
+  areas: MapArea[]
+  label: string
+  points?: MapPoint[]
+  /** Zoom to the areas instead of showing the whole country. */
+  fit?: boolean
+}>()
 const element = ref<HTMLElement | null>(null)
 let map: LeafletMap | null = null
 const shapes = new Map<string, Polygon>()
+let dots: LayerGroup | null = null
+let fitted = false
 
-function popup(area: MapArea): HTMLElement {
+function popup(area: { label: string; link?: MapArea['link'] }): HTMLElement {
   const box = document.createElement('div')
   box.dir = 'auto'
   const text = box.appendChild(document.createElement('p'))
   text.textContent = area.label
-  const link = box.appendChild(document.createElement('a'))
-  link.href = area.link.href
-  link.textContent = area.link.text
+  if (area.link) {
+    const link = box.appendChild(document.createElement('a'))
+    link.href = area.link.href
+    link.textContent = area.link.text
+  }
   return box
 }
 
@@ -54,9 +73,26 @@ function paint(): void {
     })
     shape.bindPopup(popup(area))
   }
+  if (props.fit && !fitted && shapes.size) {
+    const bounds = [...shapes.values()].map((shape) => shape.getBounds())
+    map.fitBounds(bounds.reduce((all, next) => all.extend(next), L.latLngBounds([])))
+    fitted = true
+  }
+  dots?.remove()
+  dots = L.layerGroup(
+    (props.points ?? []).map((point) =>
+      L.circleMarker(point.at, {
+        radius: 7,
+        weight: 1,
+        color: point.color,
+        fillColor: point.color,
+        fillOpacity: 0.15 + 0.8 * point.strength,
+      }).bindPopup(popup(point)),
+    ),
+  ).addTo(map)
 }
 
-watch(() => props.areas, paint)
+watch(() => [props.areas, props.points], paint)
 onMounted(() => {
   if (!element.value) return
   map = L.map(element.value, { preferCanvas: true }).fitBounds([
@@ -70,6 +106,8 @@ onBeforeUnmount(() => {
   map?.remove()
   map = null
   shapes.clear()
+  dots = null
+  fitted = false
 })
 </script>
 
