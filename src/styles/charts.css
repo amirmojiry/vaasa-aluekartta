@@ -192,3 +192,44 @@
 .nation-controls + .share-bars {
   margin-block-start: 1rem;
 }
+
+.city-picker__field {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-width: 12rem;
+}
+
+.city-picker__list {
+  position: absolute;
+  z-index: 1000;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  margin: 0.2rem 0 0;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #fffdf8;
+  box-shadow: var(--shadow);
+  list-style: none;
+}
+
+.city-picker__list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+
+.city-picker__list li:hover,
+.city-picker__list li[aria-selected='true'] {
+  background: #dfeee9;
+}
+
+.city-picker__list small {
+  color: #65736f;
+}
