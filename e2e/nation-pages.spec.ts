@@ -107,3 +107,19 @@ test('the address page says what buying and renting cost', async ({ page }) => {
   await expect(page.getByText(/Old homes sold in postal code 65100/)).toBeVisible()
   await expect(page.getByText(/New non-subsidised leases in Vaasa/)).toBeVisible()
 })
+
+test('the address page shows how the building is heated', async ({ page }) => {
+  await page.route('https://paikkatiedot.ymparisto.fi/**', (route) => {
+    const list = 'http://uri.suomi.fi/codelist/rytj/x/code/'
+    const properties = route.request().url().includes('open_address')
+      ? { building_key: 'a' }
+      : { main_purpose: `${list}06`, heating_energy_source: `${list}01`, apartment_count: 20 }
+    return route.fulfill({ json: { features: [{ properties }] } })
+  })
+  await page.goto(
+    '/vaasa-aluekartta/?view=address&addressLat=63.0957&addressLon=21.6158&addressLabel=Kauppapuistikko%2010&lang=en',
+  )
+  await expect(page.getByRole('heading', { name: 'Building and heating' })).toBeVisible()
+  await expect(page.getByText('District heating')).toBeVisible()
+  await expect(page.getByText('Block of flats', { exact: true })).toBeVisible()
+})

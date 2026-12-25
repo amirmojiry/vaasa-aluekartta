@@ -594,3 +594,9 @@
     animation: none;
   }
 }
+
+#building dl + dl {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--line);
+}
