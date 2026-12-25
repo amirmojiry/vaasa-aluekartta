@@ -1,6 +1,10 @@
 <script setup lang="ts">
 /** What a home costs to buy or rent around the address. */
-import { computed, onMounted, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef } from 'vue'
+import { Calculator } from '@lucide/vue'
+
+import HousingCalculator from '@/components/address/HousingCalculator.vue'
+import AppModal from '@/components/ui/AppModal.vue'
 
 import CardHeading from '@/components/ui/CardHeading.vue'
 import { localeForLanguage, useI18n, type AppLanguage } from '@/i18n'
@@ -33,6 +37,8 @@ interface Messages {
   region: string
   country: string
   missing: string
+  calculator: (part: string) => string
+  close: string
   quarter: (number: number, year: string) => string
 }
 
@@ -64,6 +70,8 @@ const MESSAGES: Record<AppLanguage, Messages> = {
     note: 'Averages, not the price of this home. Detached houses are not included in sale prices.',
     region: 'the region',
     country: 'all of Finland',
+    calculator: (part) => `${part}: calculator`,
+    close: 'Close',
     missing: 'No sale prices are published for this area.',
     quarter: (part, year) => `Q${part} ${year}`,
   },
@@ -94,6 +102,8 @@ const MESSAGES: Record<AppLanguage, Messages> = {
     note: 'Keskiarvoja, ei tämän asunnon hinta. Omakotitalot eivät ole mukana kauppahinnoissa.',
     region: 'maakunta',
     country: 'koko maa',
+    calculator: (part) => `${part}: laskuri`,
+    close: 'Sulje',
     missing: 'Alueelta ei julkaista kauppahintoja.',
     quarter: (part, year) => `${year} Q${part}`,
   },
@@ -125,6 +135,8 @@ const MESSAGES: Record<AppLanguage, Messages> = {
     note: 'این‌ها میانگین‌اند، نه قیمت همین خانه. خانهٔ ویلایی در قیمت‌های خرید نیست.',
     region: 'استان',
     country: 'کل فنلاند',
+    calculator: (part) => `محاسبه‌گر ${part}`,
+    close: 'بستن',
     missing: 'برای این محدوده قیمت فروشی منتشر نشده است.',
     quarter: (part, year) => `سه‌ماههٔ ${['اول', 'دوم', 'سوم', 'چهارم'][part - 1]} ${year}`,
   },
@@ -132,6 +144,7 @@ const MESSAGES: Record<AppLanguage, Messages> = {
 
 const text = computed(() => MESSAGES[language.value])
 const data = shallowRef<HousingSnapshot | null>(null)
+const open = ref<'buy' | 'rent' | null>(null)
 const figures = computed(() =>
   data.value ? housingFigures(data.value, props.postalCode, props.municipality) : null,
 )
@@ -186,6 +199,9 @@ onMounted(async () => {
       {{ text.buy }}
       <small v-if="figures.sales && figures.sales.scope !== 'postal'">· {{ city }}</small>
     </h3>
+    <button v-if="figures.sales" type="button" class="housing-open" @click="open = 'buy'">
+      <Calculator class="ui-icon" aria-hidden="true" />{{ text.calculator(text.buy) }}
+    </button>
     <template v-if="figures.sales">
       <dl class="address-stats">
         <div v-for="row in figures.sales.rows" :key="row.kind">
@@ -213,6 +229,9 @@ onMounted(async () => {
         <small v-if="figures.rents.scope === 'region'">· {{ text.region }}</small>
         <small v-else-if="figures.rents.scope === 'country'">· {{ text.country }}</small>
       </h3>
+      <button type="button" class="housing-open" @click="open = 'rent'">
+        <Calculator class="ui-icon" aria-hidden="true" />{{ text.calculator(text.rent) }}
+      </button>
       <dl class="address-stats">
         <div v-for="row in figures.rents.rows" :key="row.kind">
           <dt>{{ text.kinds[row.kind] }}</dt>
@@ -230,5 +249,14 @@ onMounted(async () => {
         </div>
       </dl>
     </template>
+
+    <AppModal
+      v-if="open"
+      :title="text.calculator(open === 'buy' ? text.buy : text.rent)"
+      :close-label="text.close"
+      @close="open = null"
+    >
+      <HousingCalculator :mode="open" :figures="figures" />
+    </AppModal>
   </section>
 </template>

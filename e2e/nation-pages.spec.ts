@@ -142,3 +142,15 @@ test('an address can be put on the comparison list from its page', async ({ page
   await page.getByRole('status').getByRole('link', { name: 'Open' }).click()
   await expect(page.getByRole('checkbox', { name: 'Kauppapuistikko 10' })).toBeChecked()
 })
+
+test('the home calculator estimates and remembers the size', async ({ page }) => {
+  await page.goto(
+    '/vaasa-aluekartta/?view=address&addressLat=63.0957&addressLon=21.6158&addressLabel=Kauppapuistikko%2010&lang=en',
+  )
+  await page.getByRole('button', { name: 'Buying: calculator' }).click()
+  await page.getByLabel('Size, m²').fill('65')
+  await expect(page.getByRole('dialog').getByText('Own money needed, at least')).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: 'Renting: calculator' }).click()
+  await expect(page.getByLabel('Size, m²')).toHaveValue('65')
+})
