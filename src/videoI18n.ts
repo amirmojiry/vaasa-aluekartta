@@ -23,12 +23,18 @@ export interface VideoMessages {
   highlights: string
   outro: string
   sources: string
+  music: string
+  noMusic: string
+  listen: string
+  stopListening: string
+  tracks: Record<'folk' | 'news' | 'calm' | 'bright' | 'winter', string>
+  finland: string
 }
 
 export const VIDEO_MESSAGES: Record<AppLanguage, VideoMessages> = {
   en: {
     title: 'Video of this address',
-    intro: 'A short vertical video of what living here is like, to save or share. No sound.',
+    intro: 'A short vertical video of what living here is like, to save or share.',
     create: 'Make the video',
     again: 'Make it again',
     cancel: 'Cancel',
@@ -49,10 +55,22 @@ export const VIDEO_MESSAGES: Record<AppLanguage, VideoMessages> = {
     highlights: 'What is special here',
     outro: 'Look up your own address',
     sources: 'Sources',
+    music: 'Music',
+    noMusic: 'No music',
+    listen: 'Listen',
+    stopListening: 'Stop',
+    tracks: {
+      folk: 'Finnish folk waltz',
+      news: 'News',
+      calm: 'Calm',
+      bright: 'Cheerful',
+      winter: 'Winter bells',
+    },
+    finland: 'Finland',
   },
   fi: {
     title: 'Video tästä osoitteesta',
-    intro: 'Lyhyt pystyvideo asumisesta täällä, tallennettavaksi tai jaettavaksi. Ei ääntä.',
+    intro: 'Lyhyt pystyvideo asumisesta täällä, tallennettavaksi tai jaettavaksi.',
     create: 'Tee video',
     again: 'Tee uudelleen',
     cancel: 'Peruuta',
@@ -73,10 +91,22 @@ export const VIDEO_MESSAGES: Record<AppLanguage, VideoMessages> = {
     highlights: 'Mikä täällä on erityistä',
     outro: 'Katso oma osoitteesi',
     sources: 'Lähteet',
+    music: 'Musiikki',
+    noMusic: 'Ei musiikkia',
+    listen: 'Kuuntele',
+    stopListening: 'Lopeta',
+    tracks: {
+      folk: 'Kansanvalssi',
+      news: 'Uutiset',
+      calm: 'Rauhallinen',
+      bright: 'Iloinen',
+      winter: 'Talven kellot',
+    },
+    finland: 'Suomi',
   },
   fa: {
     title: 'ویدیوی این نشانی',
-    intro: 'یک ویدیوی کوتاه عمودی از زندگی در اینجا، برای ذخیره یا اشتراک. بدون صدا.',
+    intro: 'یک ویدیوی کوتاه عمودی از زندگی در اینجا، برای ذخیره یا اشتراک.',
     create: 'ساخت ویدیو',
     again: 'ساخت دوباره',
     cancel: 'لغو',
@@ -97,5 +127,17 @@ export const VIDEO_MESSAGES: Record<AppLanguage, VideoMessages> = {
     highlights: 'چه چیزی اینجا خاص است',
     outro: 'نشانی خودتان را ببینید',
     sources: 'منبع‌ها',
+    music: 'موسیقی',
+    noMusic: 'بدون موسیقی',
+    listen: 'گوش دادن',
+    stopListening: 'توقف',
+    tracks: {
+      folk: 'والس محلی فنلاندی',
+      news: 'شبیه اخبار',
+      calm: 'آرام',
+      bright: 'شاد',
+      winter: 'زنگ‌های زمستانی',
+    },
+    finland: 'فنلاند',
   },
 }

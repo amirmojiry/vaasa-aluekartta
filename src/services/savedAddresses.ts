@@ -55,6 +55,34 @@ function store(addresses: SavedAddress[]): boolean {
   }
 }
 
+const COMPARE_KEY = 'vaasa-aluekartta:compared-addresses'
+
+function loadCompared(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(COMPARE_KEY) ?? '[]')
+    const saved = new Set(loadSavedAddresses().map((item) => item.id))
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === 'string' && saved.has(id))
+      : []
+  } catch {
+    return []
+  }
+}
+
+/** The saved addresses put aside for comparing. */
+export const comparedIds = ref(loadCompared())
+
+/** Returns false when the browser refuses storage. */
+export function setCompared(ids: string[]): boolean {
+  comparedIds.value = ids.slice(0, MAX_COMPARED)
+  try {
+    window.localStorage.setItem(COMPARE_KEY, JSON.stringify(comparedIds.value))
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function saveAddress(entry: Omit<SavedAddress, 'id'>): boolean {
   const id = addressId(entry.lat, entry.lon)
   const name = entry.name.trim().slice(0, MAX_NAME_LENGTH) || entry.label
@@ -68,5 +96,6 @@ export function saveAddress(entry: Omit<SavedAddress, 'id'>): boolean {
 }
 
 export function removeAddress(id: string): boolean {
+  if (comparedIds.value.includes(id)) setCompared(comparedIds.value.filter((item) => item !== id))
   return store(loadSavedAddresses().filter((item) => item.id !== id))
 }

@@ -2,6 +2,7 @@
 /** What kind of building stands at the address and how it is heated. */
 import { computed, onMounted, shallowRef } from 'vue'
 
+import CardHeading from '@/components/ui/CardHeading.vue'
 import { localeForLanguage, useI18n, type AppLanguage } from '@/i18n'
 import {
   BUILDING_SOURCE,
@@ -205,7 +206,13 @@ onMounted(async () => {
 
 <template>
   <section id="building" class="address-card">
-    <h2><span aria-hidden="true">🏠 </span>{{ text.title }}</h2>
+    <CardHeading>
+      <template #title><span aria-hidden="true">🏠 </span>{{ text.title }}</template>
+      <p class="address-card__note">
+        {{ text.note }}
+        <a :href="BUILDING_SOURCE" target="_blank" rel="noreferrer">Syke · Ryhti (CC BY 4.0)</a>
+      </p>
+    </CardHeading>
     <p v-if="!address">{{ text.needNumber }}</p>
     <p v-else-if="failed" role="alert">{{ text.failed }}</p>
     <p v-else-if="!buildings" role="status">{{ text.loading }}</p>
@@ -221,9 +228,5 @@ onMounted(async () => {
         </div>
       </dl>
     </template>
-    <p v-if="address" class="address-card__note">
-      {{ text.note }}
-      <a :href="BUILDING_SOURCE" target="_blank" rel="noreferrer">Syke · Ryhti (CC BY 4.0)</a>
-    </p>
   </section>
 </template>

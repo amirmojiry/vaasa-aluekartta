@@ -2,6 +2,7 @@
 /** What a home costs to buy or rent around the address. */
 import { computed, onMounted, shallowRef } from 'vue'
 
+import CardHeading from '@/components/ui/CardHeading.vue'
 import { localeForLanguage, useI18n, type AppLanguage } from '@/i18n'
 import {
   EXAMPLE_SIZE,
@@ -29,6 +30,8 @@ interface Messages {
   rentRegion: (quarter: string) => string
   rentCountry: (quarter: string) => string
   note: string
+  region: string
+  country: string
   missing: string
   quarter: (number: number, year: string) => string
 }
@@ -59,6 +62,8 @@ const MESSAGES: Record<AppLanguage, Messages> = {
     rentCountry: (quarter) =>
       `Not published here, so these are new non-subsidised leases in all of Finland, ${quarter}.`,
     note: 'Averages, not the price of this home. Detached houses are not included in sale prices.',
+    region: 'the region',
+    country: 'all of Finland',
     missing: 'No sale prices are published for this area.',
     quarter: (part, year) => `Q${part} ${year}`,
   },
@@ -87,6 +92,8 @@ const MESSAGES: Record<AppLanguage, Messages> = {
     rentCountry: (quarter) =>
       `Täältä ei julkaista, joten luvut ovat koko maan uusista vapaarahoitteisista vuokrista, ${quarter}.`,
     note: 'Keskiarvoja, ei tämän asunnon hinta. Omakotitalot eivät ole mukana kauppahinnoissa.',
+    region: 'maakunta',
+    country: 'koko maa',
     missing: 'Alueelta ei julkaista kauppahintoja.',
     quarter: (part, year) => `${year} Q${part}`,
   },
@@ -116,6 +123,8 @@ const MESSAGES: Record<AppLanguage, Messages> = {
     rentCountry: (quarter) =>
       `برای اینجا منتشر نشده، پس این عددها اجارهٔ جدید و آزاد در کل فنلاند است، ${quarter}.`,
     note: 'این‌ها میانگین‌اند، نه قیمت همین خانه. خانهٔ ویلایی در قیمت‌های خرید نیست.',
+    region: 'استان',
+    country: 'کل فنلاند',
     missing: 'برای این محدوده قیمت فروشی منتشر نشده است.',
     quarter: (part, year) => `سه‌ماههٔ ${['اول', 'دوم', 'سوم', 'چهارم'][part - 1]} ${year}`,
   },
@@ -155,9 +164,28 @@ onMounted(async () => {
 
 <template>
   <section v-if="data && figures" id="prices" class="address-card">
-    <h2><span aria-hidden="true">🏷️ </span>{{ text.title }}</h2>
+    <CardHeading>
+      <template #title><span aria-hidden="true">🏷️ </span>{{ text.title }}</template>
+      <p v-if="figures.sales" class="address-card__note">
+        {{
+          figures.sales.scope === 'postal'
+            ? text.inPostal(postalCode, year(figures.sales.year))
+            : text.inTown(city, year(figures.sales.year))
+        }}
+        <a :href="data.price.sourceUrl" target="_blank" rel="noreferrer">Statistics Finland</a>
+      </p>
+      <p v-if="figures.rents" class="address-card__note">
+        {{ rentNote }}
+        <a :href="data.rent.sourceUrl" target="_blank" rel="noreferrer">Statistics Finland</a>
+      </p>
+      <p class="address-card__note">{{ text.note }}</p>
+    </CardHeading>
 
-    <h3>{{ text.buy }}</h3>
+    <!-- Figures of a wider area are marked as such in the open. -->
+    <h3>
+      {{ text.buy }}
+      <small v-if="figures.sales && figures.sales.scope !== 'postal'">· {{ city }}</small>
+    </h3>
     <template v-if="figures.sales">
       <dl class="address-stats">
         <div v-for="row in figures.sales.rows" :key="row.kind">
@@ -176,19 +204,15 @@ onMounted(async () => {
           </dd>
         </div>
       </dl>
-      <p class="address-card__note">
-        {{
-          figures.sales.scope === 'postal'
-            ? text.inPostal(postalCode, year(figures.sales.year))
-            : text.inTown(city, year(figures.sales.year))
-        }}
-        <a :href="data.price.sourceUrl" target="_blank" rel="noreferrer">Statistics Finland</a>
-      </p>
     </template>
     <p v-else>{{ text.missing }}</p>
 
     <template v-if="figures.rents">
-      <h3>{{ text.rent }}</h3>
+      <h3>
+        {{ text.rent }}
+        <small v-if="figures.rents.scope === 'region'">· {{ text.region }}</small>
+        <small v-else-if="figures.rents.scope === 'country'">· {{ text.country }}</small>
+      </h3>
       <dl class="address-stats">
         <div v-for="row in figures.rents.rows" :key="row.kind">
           <dt>{{ text.kinds[row.kind] }}</dt>
@@ -205,12 +229,6 @@ onMounted(async () => {
           </dd>
         </div>
       </dl>
-      <p class="address-card__note">
-        {{ rentNote }}
-        <a :href="data.rent.sourceUrl" target="_blank" rel="noreferrer">Statistics Finland</a>
-      </p>
     </template>
-
-    <p class="address-card__note">{{ text.note }}</p>
   </section>
 </template>

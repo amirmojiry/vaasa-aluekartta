@@ -5,6 +5,9 @@ import L, { type Map } from 'leaflet'
 import AddressActions from '@/components/address/AddressActions.vue'
 import BuildingCard from '@/components/address/BuildingCard.vue'
 import HousingCard from '@/components/address/HousingCard.vue'
+import TravelPicker from '@/components/address/TravelPicker.vue'
+import TravelTime from '@/components/address/TravelTime.vue'
+import CardHeading from '@/components/ui/CardHeading.vue'
 import PartyLogo from '@/components/ui/PartyLogo.vue'
 import Pictogram from '@/components/ui/Pictogram.vue'
 import PlaceLoader from '@/components/ui/PlaceLoader.vue'
@@ -19,7 +22,10 @@ import { addAddressMarker, readAddressSearchParams } from '@/services/addressMap
 import { loadAddressProfile, type AddressProfile, type Indicator } from '@/services/addressProfile'
 import { topParties } from '@/services/electionStatistics'
 import { buildStory } from '@/services/videoStory'
+import { fetchMunicipalityMap } from '@/services/nationData'
 import { localizedPoiName } from '@/services/poiData'
+import { travelMinutes, travelMode } from '@/services/travel'
+import { TRAVEL_NAMES } from '@/travelI18n'
 import { addPoiFeatureGroup } from '@/services/poiMap'
 import type { NearbyPlace } from '@/services/addressInsights'
 
@@ -156,21 +162,24 @@ const highlights = computed(() => {
     )
 
   const grocery = places.value.find((place) => place.kind === 'grocery')
-  if (grocery)
+  if (grocery) {
+    const mode = travelMode.value
+    const minutes = travelMinutes(grocery.metres, mode)
+    const kind = text.value.places.grocery
+    const far = distance(grocery.metres)
     items.push({
       key: 'grocery',
       icon: PLACE_ICONS.grocery,
       title:
-        grocery.minutes === null
-          ? text.value.distanceHighlight(text.value.places.grocery, distance(grocery.metres))
-          : text.value.walkHighlight(
-              text.value.places.grocery,
-              distance(grocery.metres),
-              number(grocery.minutes),
-            ),
+        minutes === null
+          ? text.value.distanceHighlight(kind, far)
+          : mode === 'walk'
+            ? text.value.walkHighlight(kind, far, number(minutes))
+            : `${text.value.distanceHighlight(kind, far)} · ${TRAVEL_NAMES[language.value].minutes(number(minutes))} ${TRAVEL_NAMES[language.value][mode]}`,
       detail: localizedPoiName(grocery.feature, language.value),
       href: '#daily-life',
     })
+  }
 
   // One vote highlight: the voting district's, where it is known.
   if (elections.value && !district.value) {
@@ -207,8 +216,14 @@ const highlights = computed(() => {
 const site = `${window.location.host}${import.meta.env.BASE_URL}`
 const pageUrl = window.location.href
 
-function story(hideNumber: boolean) {
+async function story(hideNumber: boolean) {
+  // The video can do without the country's outlines if they cannot be had.
+  const outlines = await fetchMunicipalityMap().then(
+    (data) => data.areas,
+    () => [],
+  )
   return buildStory({
+    outlines,
     language: language.value,
     brand: t('appName'),
     profile: profile.value!,
@@ -331,7 +346,13 @@ onBeforeUnmount(() => {
           </section>
 
           <section v-if="places.length" id="daily-life" class="address-card">
-            <h2><component :is="SECTION_ICONS.daily" class="ui-icon" />{{ text.daily }}</h2>
+            <CardHeading>
+              <template #title>
+                <component :is="SECTION_ICONS.daily" class="ui-icon" />{{ text.daily }}
+              </template>
+              <p class="address-card__note">{{ text.dailyNote }}</p>
+            </CardHeading>
+            <TravelPicker />
             <ul class="address-places">
               <li v-for="place in places" :key="place.kind" class="has-watermark">
                 <component :is="PLACE_ICONS[place.kind]" class="watermark" aria-hidden="true" />
@@ -348,9 +369,9 @@ onBeforeUnmount(() => {
                 </a>
                 <strong>{{ distance(place.metres) }}</strong>
                 <small>
-                  {{ place.minutes === null ? '' : text.walk(number(place.minutes)) }}
+                  <TravelTime :metres="place.metres" />
                   <template v-if="place.withinKilometre > 1">
-                    · {{ text.within(number(place.withinKilometre)) }}
+                    {{ text.within(number(place.withinKilometre)) }}
                   </template>
                 </small>
               </li>
@@ -358,19 +379,24 @@ onBeforeUnmount(() => {
                 <component :is="PLACE_ICONS.centre" class="watermark" aria-hidden="true" />
                 <span class="address-places__kind">{{ text.centre }}</span>
                 <strong>{{ distance(centre.metres) }}</strong>
-                <small v-if="centre.minutes !== null">{{
-                  text.walk(number(centre.minutes))
-                }}</small>
+                <small><TravelTime :metres="centre.metres" /></small>
               </li>
             </ul>
-            <p class="address-card__note">{{ text.dailyNote }}</p>
           </section>
 
           <section v-if="postalIndicators.length" id="residents" class="address-card">
-            <h2>
-              <component :is="SECTION_ICONS.residents" class="ui-icon" />{{ text.residents }}
-              <small>{{ year(postal!.statisticsYear) }}</small>
-            </h2>
+            <CardHeading>
+              <template #title>
+                <component :is="SECTION_ICONS.residents" class="ui-icon" />{{ text.residents }}
+                <small>{{ year(postal!.statisticsYear) }}</small>
+              </template>
+              <p class="address-card__note">
+                {{ text.residentsNote(postalIndicators[0]!.comparison.total, cityName) }}
+                <a :href="postalCollection?.sourceUrl" target="_blank" rel="noreferrer">
+                  Statistics Finland · Paavo
+                </a>
+              </p>
+            </CardHeading>
             <dl class="address-stats">
               <div v-for="item in postalIndicators" :key="item.metric">
                 <dt>
@@ -393,19 +419,15 @@ onBeforeUnmount(() => {
                 </dd>
               </div>
             </dl>
-            <p class="address-card__note">
-              {{ text.residentsNote(postalIndicators[0]!.comparison.total, cityName) }}
-              <a :href="postalCollection?.sourceUrl" target="_blank" rel="noreferrer">
-                Statistics Finland · Paavo
-              </a>
-            </p>
           </section>
 
           <section v-if="livingIndicators.length" id="homes" class="address-card">
-            <h2>
-              <component :is="SECTION_ICONS.homes" class="ui-icon" />{{ text.homes }}
-              <small>Paavo {{ year(postal!.releaseYear!) }}</small>
-            </h2>
+            <CardHeading>
+              <template #title>
+                <component :is="SECTION_ICONS.homes" class="ui-icon" />{{ text.homes }}
+                <small>Paavo {{ year(postal!.releaseYear!) }}</small>
+              </template>
+            </CardHeading>
             <dl class="address-stats">
               <div v-for="item in livingIndicators" :key="item.metric">
                 <dt>{{ text.metrics[item.metric] }}</dt>
@@ -441,12 +463,19 @@ onBeforeUnmount(() => {
           />
 
           <section v-if="languageIndicators.length" id="languages" class="address-card">
-            <h2>
-              <component :is="SECTION_ICONS.languages" class="ui-icon" />{{
-                languageArea ? text.areaLanguages(languageArea.name) : text.languages
-              }}
-              <small>{{ year(languageYear) }}</small>
-            </h2>
+            <CardHeading>
+              <template #title>
+                <component :is="SECTION_ICONS.languages" class="ui-icon" />{{
+                  languageArea ? text.areaLanguages(languageArea.name) : text.languages
+                }}
+                <small>{{ year(languageYear) }}</small>
+              </template>
+              <p v-if="languageArea" class="address-card__note">
+                <a :href="languageArea.sourceUrl" target="_blank" rel="noreferrer">
+                  {{ text.regionSource }} (CC BY 4.0)
+                </a>
+              </p>
+            </CardHeading>
             <dl class="address-stats">
               <div v-for="item in languageIndicators" :key="item.metric">
                 <dt>
@@ -460,19 +489,25 @@ onBeforeUnmount(() => {
                 </dd>
               </div>
             </dl>
-            <p v-if="languageArea" class="address-card__note">
-              <a :href="languageArea.sourceUrl" target="_blank" rel="noreferrer">
-                {{ text.regionSource }} (CC BY 4.0)
-              </a>
-            </p>
           </section>
 
           <!-- The voting district's result, further down, is more precise where it is known. -->
           <section v-if="elections && !district" class="address-card">
-            <h2>
-              <component :is="SECTION_ICONS.elections" class="ui-icon" />{{ text.elections }}
-              <small>{{ year(elections.event.year) }}</small>
-            </h2>
+            <CardHeading>
+              <template #title>
+                <component :is="SECTION_ICONS.elections" class="ui-icon" />{{ text.elections }}
+                <small>{{ year(elections.event.year) }}</small>
+              </template>
+              <p class="address-card__note">
+                {{ electionScope }}
+                <template v-if="elections.dataset.coverage !== 'exact'">
+                  · {{ text.coverage[elections.dataset.coverage] }}
+                </template>
+                <a :href="elections.dataset.sourceUrl" target="_blank" rel="noreferrer">
+                  {{ text.details }}
+                </a>
+              </p>
+            </CardHeading>
             <ol class="address-votes">
               <li v-for="result in topParties(elections.event, 3)" :key="result.party">
                 <a :href="buildUrl({ party: result.party, city: town.code })">
@@ -481,27 +516,26 @@ onBeforeUnmount(() => {
                 <strong>{{ percent(result.percent) }}</strong>
               </li>
             </ol>
-            <p class="address-card__note">
-              {{ electionScope }}
-              <template v-if="elections.dataset.coverage !== 'exact'">
-                · {{ text.coverage[elections.dataset.coverage] }}
-              </template>
-              <a :href="elections.dataset.sourceUrl" target="_blank" rel="noreferrer">
-                {{ text.details }}
-              </a>
-            </p>
           </section>
         </template>
 
         <template v-if="municipal">
           <!-- Where neighbourhood figures exist, the city's are already shown beside them. -->
           <section v-if="municipal.language && !languageArea" class="address-card">
-            <h2>
-              <component :is="SECTION_ICONS.languages" class="ui-icon" />{{
-                text.cityLanguages(cityName)
-              }}
-              <small>{{ year(municipal.language.year) }}</small>
-            </h2>
+            <CardHeading>
+              <template #title>
+                <component :is="SECTION_ICONS.languages" class="ui-icon" />{{
+                  text.cityLanguages(cityName)
+                }}
+                <small>{{ year(municipal.language.year) }}</small>
+              </template>
+              <p class="address-card__note">
+                {{ text.wholeCity(cityName) }}
+                <a :href="municipal.language.sourceUrl" target="_blank" rel="noreferrer">
+                  Statistics Finland
+                </a>
+              </p>
+            </CardHeading>
             <dl class="address-stats">
               <div v-for="item in municipalLanguages" :key="item.metric">
                 <dt>{{ text.metrics[item.metric] }}</dt>
@@ -512,21 +546,25 @@ onBeforeUnmount(() => {
                 </dd>
               </div>
             </dl>
-            <p class="address-card__note">
-              {{ text.wholeCity(cityName) }}
-              <a :href="municipal.language.sourceUrl" target="_blank" rel="noreferrer">
-                Statistics Finland
-              </a>
-            </p>
           </section>
 
           <section v-if="district" id="votes" class="address-card">
-            <h2>
-              <component :is="SECTION_ICONS.elections" class="ui-icon" />{{
-                text.districtElections
-              }}
-              <small>{{ year(district.year) }}</small>
-            </h2>
+            <CardHeading>
+              <template #title>
+                <component :is="SECTION_ICONS.elections" class="ui-icon" />{{
+                  text.districtElections
+                }}
+                <small>{{ year(district.year) }}</small>
+              </template>
+              <p class="address-card__note">
+                {{ text.districtNote }}
+                <a :href="district.sourceUrl" target="_blank" rel="noreferrer">
+                  Statistics Finland
+                </a>
+                ·
+                <a href="https://dvv.fi/" target="_blank" rel="noreferrer">DVV (CC BY 4.0)</a>
+              </p>
+            </CardHeading>
             <p class="address-card__note">{{ text.district(district.name) }}</p>
             <ol class="address-votes">
               <li v-for="result in district.parties.slice(0, 5)" :key="result.code">
@@ -541,23 +579,23 @@ onBeforeUnmount(() => {
                 <strong>{{ percent(result.percent) }}</strong>
               </li>
             </ol>
-            <p class="address-card__note">
-              {{ text.districtNote }}
-              <a :href="district.sourceUrl" target="_blank" rel="noreferrer">
-                Statistics Finland
-              </a>
-              ·
-              <a href="https://dvv.fi/" target="_blank" rel="noreferrer">DVV (CC BY 4.0)</a>
-            </p>
           </section>
 
           <section v-else-if="municipal.election" id="votes" class="address-card">
-            <h2>
-              <component :is="SECTION_ICONS.elections" class="ui-icon" />{{
-                text.cityElections(cityName)
-              }}
-              <small>{{ year(municipal.election.year) }}</small>
-            </h2>
+            <CardHeading>
+              <template #title>
+                <component :is="SECTION_ICONS.elections" class="ui-icon" />{{
+                  text.cityElections(cityName)
+                }}
+                <small>{{ year(municipal.election.year) }}</small>
+              </template>
+              <p class="address-card__note">
+                {{ text.wholeCity(cityName) }}
+                <a :href="municipal.election.sourceUrl" target="_blank" rel="noreferrer">
+                  Statistics Finland
+                </a>
+              </p>
+            </CardHeading>
             <ol class="address-votes">
               <li v-for="result in municipal.election.parties.slice(0, 3)" :key="result.code">
                 <a :href="partyPage(result.code)">
@@ -566,17 +604,15 @@ onBeforeUnmount(() => {
                 <strong>{{ percent(result.percent) }}</strong>
               </li>
             </ol>
-            <p class="address-card__note">
-              {{ text.wholeCity(cityName) }}
-              <a :href="municipal.election.sourceUrl" target="_blank" rel="noreferrer">
-                Statistics Finland
-              </a>
-            </p>
           </section>
         </template>
 
         <section v-show="!loading" class="address-card">
-          <h2><component :is="SECTION_ICONS.map" class="ui-icon" />{{ text.map }}</h2>
+          <CardHeading>
+            <template #title>
+              <component :is="SECTION_ICONS.map" class="ui-icon" />{{ text.map }}
+            </template>
+          </CardHeading>
           <div
             ref="mapElement"
             class="map-canvas address-map"

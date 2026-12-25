@@ -253,9 +253,10 @@ test('describes a Tampere address with postal code and city-wide figures', async
   await expect(page.getByRole('heading', { name: /Who lives in this postal code/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: /Mother tongue/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Daily life' })).toBeVisible()
+  await page.locator('#residents').getByRole('button', { name: 'About this section' }).click()
   await expect(page.getByText(/Ranked among \d+ Tampere postal codes/)).toBeVisible()
   await expect(page.getByText(/in Finland$/).first()).toBeVisible()
-  await expect(page.getByRole('heading', { name: /How your voting district voted/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /How this voting district voted/ })).toBeVisible()
 })
 
 test('suggests an address for a misspelled street', async ({ page }) => {

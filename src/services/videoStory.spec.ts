@@ -31,6 +31,7 @@ const input = (hideNumber: boolean): StoryInput => ({
   address: { displayName: 'Kytömaanpolku 3 B, Vantaa', lat: 60.3, lon: 25 },
   hideNumber,
   claims: [],
+  outlines: [],
   site: 'example.test',
   format: {
     number: String,

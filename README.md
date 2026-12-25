@@ -181,6 +181,12 @@ municipality, else region). Refresh it with `npm run housing:update`.
 The address page asks the open Ryhti building register (Syke, CC BY 4.0) from the visitor's browser
 for the building at the searched house number: its type and heating. Nothing is stored.
 
+## Travel times and music
+
+Journey times are estimates from straight-line distance (`src/services/travel.ts`), not routes or
+timetables. The video's five pieces are written as notes in `src/services/videoMusic.ts` and played by
+the browser's synthesiser.
+
 ## Address video
 
 The address page can turn its figures into a vertical video of about 45 seconds. It is drawn on a

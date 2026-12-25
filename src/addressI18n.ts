@@ -92,7 +92,7 @@ const en: AddressMessages = {
   noHighlights: (city) => `No indicator puts this neighbourhood near the top or bottom of ${city}.`,
   daily: 'Daily life',
   dailyNote:
-    'Distances are straight lines. Walking times are estimates that add 30% for streets and assume 80 m per minute; they are shown up to 30 minutes. Places come from OpenStreetMap and may be incomplete.',
+    'Distances are straight lines. Times are rough estimates from them, not a route search: streets add 30%. On foot 80 m a minute (shown up to 30 minutes), bicycle 15 km/h, scooter 17 km/h, car 30 km/h plus 3 minutes for parking, public transport 18 km/h plus 8 minutes of walking and waiting; timetables are not used. Places come from OpenStreetMap and may be incomplete.',
   residents: 'Who lives in this postal code',
   residentsNote: (total, city) =>
     `Ranked among ${total} ${city} postal codes with at least 150 residents. Shares are of all residents.`,
@@ -114,9 +114,9 @@ const en: AddressMessages = {
   cityAverage: (city) => `${city} average`,
   wholeCity: (city) => `All of ${city}, not only this neighbourhood.`,
   district: (name) => `Voting district: ${name}`,
-  districtElections: 'How your voting district voted',
+  districtElections: 'How this voting district voted',
   districtNote:
-    'Your voting district is the group of addresses, yours included, whose votes are counted together. It is matched from the street address.',
+    'A voting district is the group of addresses, this one included, whose votes are counted together. It is matched from the street address.',
   median: 'Median',
   nationalRankOf: (rank, total) => `#${rank} of ${total} in Finland`,
   notPublished: 'Not published',
@@ -289,7 +289,7 @@ const fi: AddressMessages = {
   noHighlights: (city) => `Mikään mittari ei nosta aluetta kärkeen tai häntäpäähän (${city}).`,
   daily: 'Arki',
   dailyNote:
-    'Etäisyydet ovat linnuntietä. Kävelyajat ovat arvioita: 30 % lisää katuverkosta, 80 m minuutissa; ne näytetään enintään 30 minuuttiin asti. Kohteet ovat OpenStreetMapista ja voivat olla puutteellisia.',
+    'Etäisyydet ovat linnuntietä. Ajat ovat niistä laskettuja karkeita arvioita, eivät reittihakuja: katuverkko lisää 30 %. Kävellen 80 m minuutissa (näytetään enintään 30 minuuttiin), pyörällä 15 km/h, potkulaudalla 17 km/h, autolla 30 km/h ja 3 minuuttia pysäköintiin, joukkoliikenteellä 18 km/h ja 8 minuuttia kävelyyn ja odotukseen; aikatauluja ei käytetä. Kohteet ovat OpenStreetMapista ja voivat olla puutteellisia.',
   residents: 'Keitä postinumeroalueella asuu',
   residentsNote: (total, city) =>
     `Sijoitus vähintään 150 asukkaan postinumeroalueiden joukossa (${city}, ${total} aluetta). Osuudet ovat kaikista asukkaista.`,
@@ -311,9 +311,9 @@ const fi: AddressMessages = {
   cityAverage: (city) => `Keskiarvo (${city})`,
   wholeCity: (city) => `Koko kunta (${city}), ei vain tämä kaupunginosa.`,
   district: (name) => `Äänestysalue: ${name}`,
-  districtElections: 'Näin äänestysalueellasi äänestettiin',
+  districtElections: 'Näin tällä äänestysalueella äänestettiin',
   districtNote:
-    'Äänestysalueesi on osoitejoukko, omasi mukaan lukien, jonka äänet lasketaan yhdessä. Se on päätelty katuosoitteesta.',
+    'Äänestysalue on osoitejoukko, tämä osoite mukaan lukien, jonka äänet lasketaan yhdessä. Se on päätelty katuosoitteesta.',
   median: 'Mediaani',
   nationalRankOf: (rank, total) => `Koko Suomi: ${rank}. / ${total}`,
   notPublished: 'Ei julkaista',
@@ -485,7 +485,7 @@ const fa: AddressMessages = {
   noHighlights: (city) => `در هیچ شاخصی این محله جزو بالاترین یا پایین‌ترین‌های ${city} نیست.`,
   daily: 'زندگی روزمره',
   dailyNote:
-    'فاصله‌ها خط مستقیم‌اند. زمان پیاده‌روی تخمینی است: ۳۰٪ اضافه برای پیچ خیابان‌ها و ۸۰ متر در دقیقه، و فقط تا ۳۰ دقیقه نشان داده می‌شود. مکان‌ها از OpenStreetMap هستند و ممکن است کامل نباشند.',
+    'فاصله‌ها خط مستقیم‌اند. زمان‌ها تخمین تقریبی از روی همین فاصله‌اند، نه مسیریابی: ۳۰٪ برای پیچ خیابان‌ها اضافه می‌شود. پیاده ۸۰ متر در دقیقه (تا ۳۰ دقیقه نشان داده می‌شود)، دوچرخه ۱۵، اسکوتر ۱۷ و ماشین ۳۰ کیلومتر در ساعت به‌اضافهٔ ۳ دقیقه برای پارک، و حمل‌ونقل عمومی ۱۸ کیلومتر در ساعت به‌اضافهٔ ۸ دقیقه پیاده‌روی و انتظار؛ جدول حرکت در نظر گرفته نمی‌شود. مکان‌ها از OpenStreetMap هستند و ممکن است کامل نباشند.',
   residents: 'چه کسانی در این کد پستی زندگی می‌کنند',
   residentsNote: (total, city) =>
     `رتبه‌ها میان ${total.toLocaleString('fa-IR')} کد پستی ${city} با دست‌کم ۱۵۰ ساکن است. درصدها نسبت به کل ساکنان‌اند.`,
@@ -507,9 +507,9 @@ const fa: AddressMessages = {
   cityAverage: (city) => `میانگین ${city}`,
   wholeCity: (city) => `مربوط به کل شهر ${city} است، نه فقط این محله.`,
   district: (name) => `حوزهٔ رأی‌گیری: ${name}`,
-  districtElections: 'رأی حوزهٔ رأی‌گیری شما',
+  districtElections: 'رأی این حوزهٔ رأی‌گیری',
   districtNote:
-    'حوزهٔ رأی‌گیری مجموعهٔ نشانی‌هایی است (از جمله نشانی شما) که رأی‌هایشان با هم شمرده می‌شود. حوزه از روی نشانی خیابان تشخیص داده شده است.',
+    'حوزهٔ رأی‌گیری مجموعهٔ نشانی‌هایی است (از جمله همین نشانی) که رأی‌هایشان با هم شمرده می‌شود. حوزه از روی نشانی خیابان تشخیص داده شده است.',
   median: 'میانه',
   nationalRankOf: (rank, total) =>
     `در کل فنلاند: رتبه ${rank.toLocaleString('fa-IR')} از ${total.toLocaleString('fa-IR')}`,

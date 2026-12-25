@@ -18,14 +18,19 @@ export interface StoryRow {
   color?: string
 }
 
+export type Ring = Array<[number, number]>
+
 export type StoryBody =
   | {
       type: 'intro'
       place: string
       areas: string[]
-      /** Outer rings as [latitude, longitude]. */
-      rings: Array<Array<[number, number]>>
+      /** Outer rings as [latitude, longitude]: every municipality, this one, this postal code. */
+      country: Ring[]
+      city: Ring[]
+      rings: Ring[]
       point: [number, number] | null
+      names: { country: string; city: string; area: string }
     }
   | { type: 'rows'; rows: StoryRow[] }
   | { type: 'bars'; rows: StoryRow[] }
@@ -53,6 +58,8 @@ export interface StoryInput {
   address: { displayName: string; lat: number; lon: number }
   hideNumber: boolean
   claims: Array<{ title: string; detail: string }>
+  /** Outlines of all municipalities, as [longitude, latitude]. */
+  outlines: Array<{ code: string; rings: Ring[] }>
   site: string
   format: {
     number: (value: number) => string
@@ -101,16 +108,28 @@ export function buildStory(input: StoryInput): Story {
   const postal = profile.postal
 
   const short = input.address.displayName.split(', ').slice(0, 2).join(', ')
+  const flipped = (rings: Ring[]): Ring[] =>
+    rings.map((ring) => ring.map(([lon, lat]) => [lat, lon] as [number, number]))
   scenes.push({
-    duration: 5,
+    // The last zoom, to the address itself, happens only when it may be shown.
+    duration: input.hideNumber ? 7 : 9,
     title: video.kicker,
     note: '',
     body: {
       type: 'intro',
       place: input.hideNumber ? streetOnly(input.address.displayName) || town : short,
       areas: [postal ? isolate(`${postal.code} ${postal.nameFi}`) : '', town].filter(Boolean),
+      country: input.outlines.flatMap((area) => flipped(area.rings)),
+      city: input.outlines
+        .filter((area) => area.code === profile.municipality.code)
+        .flatMap((area) => flipped(area.rings)),
       rings: postal ? postalRingsForLeaflet(postal) : [],
       point: input.hideNumber ? null : [input.address.lat, input.address.lon],
+      names: {
+        country: video.finland,
+        city: town,
+        area: postal ? isolate(`${postal.code} ${postal.nameFi}`) : town,
+      },
     },
   })
 

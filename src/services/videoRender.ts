@@ -1,5 +1,5 @@
 /** Draws one moment of an address video on a canvas. */
-import type { Story, StoryBody, StoryRow, StoryScene } from './videoStory'
+import type { Ring, Story, StoryBody, StoryRow, StoryScene } from './videoStory'
 
 export const VIDEO_WIDTH = 720
 export const VIDEO_HEIGHT = 1280
@@ -108,39 +108,104 @@ function appear(pen: Pen, time: number, index: number, draw: () => void): void {
   pen.ctx.restore()
 }
 
+/** A part of the map: its middle, and how many degrees of latitude fill the box. */
+interface View {
+  lat: number
+  lon: number
+  span: number
+}
+
+const MAP = { x: MARGIN, y: 540, width: WIDTH, height: 610 }
+
+function viewOf(rings: Ring[], margin = 1.12): View | null {
+  const points = rings.flat()
+  if (!points.length) return null
+  let [south, north, west, east] = [90, -90, 180, -180]
+  for (const [lat, lon] of points) {
+    south = Math.min(south, lat)
+    north = Math.max(north, lat)
+    west = Math.min(west, lon)
+    east = Math.max(east, lon)
+  }
+  const lat = (south + north) / 2
+  const wide = ((east - west) * Math.cos((lat * Math.PI) / 180) * MAP.height) / MAP.width
+  return { lat, lon: (west + east) / 2, span: Math.max(north - south, wide) * margin || 0.01 }
+}
+
+/** Zooms so that the scale changes at an even pace and the target stays in sight. */
+function between(from: View, to: View, progress: number): View {
+  const span = from.span * (to.span / from.span) ** progress
+  const moved = from.span === to.span ? progress : (from.span - span) / (from.span - to.span)
+  return {
+    lat: from.lat + (to.lat - from.lat) * moved,
+    lon: from.lon + (to.lon - from.lon) * moved,
+    span,
+  }
+}
+
+/** Finland, then the municipality, the postal code area and, if shown, the address. */
+function journey(body: Extract<StoryBody, { type: 'intro' }>, time: number) {
+  const steps: Array<{ view: View; name: string }> = []
+  const add = (view: View | null, name: string) => view && steps.push({ view, name })
+  add(viewOf(body.country), body.names.country)
+  add(viewOf(body.city), body.names.city)
+  const area = viewOf(body.rings)
+  add(area, body.names.area)
+  if (body.point && area)
+    add({ lat: body.point[0], lon: body.point[1], span: area.span / 1.5 }, body.place)
+  if (!steps.length) return null
+  // One second of looking, then each zoom takes two seconds.
+  const travelled = Math.max(0, time - 1) / 2
+  const index = Math.min(steps.length - 1, Math.floor(travelled))
+  const next = steps[Math.min(steps.length - 1, index + 1)]!
+  const part = Math.min(1, (travelled - index) / 0.75)
+  const eased = part * part * (3 - 2 * part)
+  return {
+    view: between(steps[index]!.view, next.view, eased),
+    name: eased > 0.5 ? next.name : steps[index]!.name,
+  }
+}
+
 function map(pen: Pen, body: Extract<StoryBody, { type: 'intro' }>, time: number): void {
-  const points = body.rings.flat()
-  if (!points.length) return
+  const at = journey(body, time)
+  if (!at) return
   const { ctx } = pen
-  const lats = points.map(([lat]) => lat)
-  const lons = points.map(([, lon]) => lon)
-  const squeeze = Math.cos((((Math.min(...lats) + Math.max(...lats)) / 2) * Math.PI) / 180)
-  const width = (Math.max(...lons) - Math.min(...lons)) * squeeze
-  const height = Math.max(...lats) - Math.min(...lats)
-  const scale = Math.min(WIDTH / (width || 1), 520 / (height || 1))
-  const at = ([lat, lon]: [number, number]): [number, number] => [
-    VIDEO_WIDTH / 2 + ((lon - Math.min(...lons)) * squeeze - width / 2) * scale,
-    880 - (lat - Math.min(...lats) - height / 2) * scale,
+  const { view } = at
+  const squeeze = Math.cos((view.lat * Math.PI) / 180)
+  const scale = MAP.height / view.span
+  const place = ([lat, lon]: [number, number]): [number, number] => [
+    MAP.x + MAP.width / 2 + (lon - view.lon) * squeeze * scale,
+    MAP.y + MAP.height / 2 - (lat - view.lat) * scale,
   ]
   ctx.save()
-  ctx.globalAlpha *= ease(time, 0.6, 1.4)
+  ctx.beginPath()
+  ctx.rect(MAP.x - 16, MAP.y, MAP.width + 32, MAP.height)
+  ctx.clip()
   ctx.lineJoin = 'round'
-  for (const ring of body.rings) {
-    ctx.beginPath()
-    ring.forEach((point, index) => ctx[index ? 'lineTo' : 'moveTo'](...at(point)))
-    ctx.closePath()
-    ctx.fillStyle = 'rgba(255, 253, 248, 0.12)'
-    ctx.strokeStyle = MUTED
-    ctx.lineWidth = 3
-    ctx.fill()
-    ctx.stroke()
+  const draw = (rings: Ring[], fill: string, stroke: string, width: number) => {
+    ctx.fillStyle = fill
+    ctx.strokeStyle = stroke
+    ctx.lineWidth = width
+    for (const ring of rings) {
+      ctx.beginPath()
+      ring.forEach((point, index) => ctx[index ? 'lineTo' : 'moveTo'](...place(point)))
+      ctx.closePath()
+      ctx.fill()
+      ctx.stroke()
+    }
   }
-  if (body.point) {
-    const [x, y] = at(body.point)
+  draw(body.country, 'rgba(255, 253, 248, 0.08)', 'rgba(169, 196, 189, 0.45)', 1)
+  draw(body.city, 'rgba(222, 109, 69, 0.3)', ORANGE, 2)
+  // The postal code area appears once the map has come close enough to tell it apart.
+  const area = viewOf(body.rings)
+  if (area && view.span < area.span * 12) draw(body.rings, 'rgba(255, 253, 248, 0.25)', PAPER, 3)
+  if (body.point && area && view.span < area.span * 2) {
+    const [x, y] = place(body.point)
     const pulse = (time * 0.8) % 1
     ctx.beginPath()
     ctx.arc(x, y, 14 + pulse * 40, 0, Math.PI * 2)
     ctx.strokeStyle = `rgba(222, 109, 69, ${1 - pulse})`
+    ctx.lineWidth = 3
     ctx.stroke()
     ctx.beginPath()
     ctx.arc(x, y, 14, 0, Math.PI * 2)
@@ -148,6 +213,7 @@ function map(pen: Pen, body: Extract<StoryBody, { type: 'intro' }>, time: number
     ctx.fill()
   }
   ctx.restore()
+  line(pen, at.name, 0, MAP.y - 14, { size: 28, weight: 700, color: ORANGE })
 }
 
 function rows(pen: Pen, items: StoryRow[], time: number, top: number): void {
