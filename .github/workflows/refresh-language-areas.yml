@@ -1,0 +1,33 @@
+name: Refresh neighbourhood languages
+
+# Rebuilds public/data/language-areas and commits it to the branch it runs on.
+# Run by hand (never on main), or by pushing a change to the script.
+# A commit made here starts no checks: push another commit before merging.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/refresh-language-areas.yml
+      - scripts/update-language-areas.py
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build the snapshots
+        run: python3 scripts/update-language-areas.py
+      - name: Commit the result
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/data/language-areas
+          git diff --cached --quiet && exit 0
+          git commit -m 'data: refresh neighbourhood language snapshots'
+          git push

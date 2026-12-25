@@ -36,6 +36,8 @@ export interface AddressMessages {
   residentsNote: (total: number, city: string) => string
   languages: string
   cityLanguages: (city: string) => string
+  areaLanguages: (area: string) => string
+  regionSource: string
   cityElections: (city: string) => string
   elections: string
   map: string
@@ -60,7 +62,11 @@ export interface AddressMessages {
   places: Record<PlaceKind, string>
   metrics: Record<InsightMetric, string>
   claims: Record<InsightMetric, Record<Ranked, string>>
-  scope: { postal: (total: string, city: string) => string; minor: (total: string) => string }
+  scope: {
+    postal: (total: string, city: string) => string
+    minor: (total: string) => string
+    area: (total: string, city: string) => string
+  }
   walkHighlight: (place: string, metres: string, minutes: string) => string
   distanceHighlight: (place: string, metres: string) => string
   voteLead: (party: string, percent: string) => string
@@ -93,6 +99,8 @@ const en: AddressMessages = {
   squareMetres: (value) => `${value} m²`,
   languages: 'Mother tongue in this area',
   cityLanguages: (city) => `Mother tongue in ${city}`,
+  areaLanguages: (area) => `Mother tongue in ${area}`,
+  regionSource: 'Helsinki Region Statistics; Finnish includes Sámi',
   cityElections: (city) => `How ${city} voted`,
   elections: 'How the area around you voted',
   map: 'Address and nearest places',
@@ -249,6 +257,7 @@ const en: AddressMessages = {
   scope: {
     postal: (total, city) => `of ${total} ${city} postal codes`,
     minor: (total) => `of ${total} Vaasa minor areas with data (none in Vähäkyrö)`,
+    area: (total, city) => `of ${total} neighbourhoods in ${city}`,
   },
   walkHighlight: (place, metres, minutes) =>
     `${place}: ${metres} away, about ${minutes} min on foot`,
@@ -286,6 +295,8 @@ const fi: AddressMessages = {
   squareMetres: (value) => `${value} m²`,
   languages: 'Äidinkieli alueella',
   cityLanguages: (city) => `Äidinkieli: ${city}`,
+  areaLanguages: (area) => `Äidinkieli alueella ${area}`,
+  regionSource: 'Helsingin seudun aluesarjat; suomeen sisältyy saame',
   cityElections: (city) => `Näin äänestettiin: ${city}`,
   elections: 'Näin lähialueesi äänesti',
   map: 'Osoite ja lähimmät kohteet',
@@ -442,6 +453,7 @@ const fi: AddressMessages = {
   scope: {
     postal: (total, city) => `${total} postinumeroalueesta (${city})`,
     minor: (total) => `${total} Vaasan pienalueesta, joista on tietoa (ei Vähäkyröstä)`,
+    area: (total, city) => `${city}: ${total} aluetta`,
   },
   walkHighlight: (place, metres, minutes) => `${place}: ${metres}, noin ${minutes} min kävellen`,
   distanceHighlight: (place, metres) => `${place}: ${metres}`,
@@ -478,6 +490,8 @@ const fa: AddressMessages = {
   squareMetres: (value) => `${value} متر مربع`,
   languages: 'زبان مادری در این منطقه',
   cityLanguages: (city) => `زبان مادری در ${city}`,
+  areaLanguages: (area) => `زبان مادری در محلهٔ ${area}`,
+  regionSource: 'آمار منطقهٔ هلسینکی؛ «فنلاندی» سامی را هم شامل می‌شود',
   cityElections: (city) => `رأی مردم ${city}`,
   elections: 'رأی منطقهٔ اطراف شما',
   map: 'آدرس و نزدیک‌ترین مکان‌ها',
@@ -636,6 +650,7 @@ const fa: AddressMessages = {
   scope: {
     postal: (total, city) => `میان ${total} کد پستی ${city}`,
     minor: (total) => `میان ${total} منطقه کوچک واسا که داده دارند (وهه‌کورو داده ندارد)`,
+    area: (total, city) => `میان ${total} محلهٔ ${city}`,
   },
   walkHighlight: (place, metres, minutes) =>
     `${place}: ${metres} فاصله، حدود ${minutes} دقیقه پیاده`,

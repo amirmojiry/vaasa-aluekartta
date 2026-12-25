@@ -146,6 +146,14 @@ const sections = computed(() =>
   ].filter((section) => section.rows.length),
 )
 
+/** Vaasa's neighbourhood figures are older than the capital region's, so each year is told. */
+const languageYears = computed(() =>
+  entries.value
+    .filter((entry) => entry.profile.languageIndicators.length)
+    .map((entry) => `${entry.address.name}: ${year(entry.profile.languageArea?.year ?? 2015)}`)
+    .join(' · '),
+)
+
 const wins = computed(() =>
   entries.value.map((entry) => ({
     entry,
@@ -306,6 +314,9 @@ onBeforeUnmount(() => {
 
         <section v-for="section in sections" :key="section.key" class="address-card">
           <h2><component :is="SECTION_ICONS[section.key]" class="ui-icon" />{{ section.title }}</h2>
+          <p v-if="section.key === 'languages'" class="address-card__note" dir="auto">
+            {{ languageYears }}
+          </p>
           <p v-if="samePostal && section.key === 'residents'" class="address-card__note">
             {{ words.samePostal }}
           </p>

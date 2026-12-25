@@ -26,6 +26,7 @@ import { findPienalueForPoint, pointInRings } from './addressSearch'
 import { fetchStatisticsDatabase } from './areaStatistics'
 import { fetchAreaRecords, fetchPienalueBoundaries } from './boundaryData'
 import { districtOfLabel, fetchDistrictSnapshot, type DistrictResult } from './districtData'
+import { fetchAreaLanguages } from './languageAreas'
 import {
   fetchMunicipalityData,
   fetchNationalValues,
@@ -82,6 +83,8 @@ export interface AddressProfile {
   postalIndicators: Indicator[]
   livingIndicators: Indicator[]
   languageIndicators: Indicator[]
+  /** Where and when the neighbourhood language figures are from, outside Vaasa. */
+  languageArea: { name: string; year: number; sourceUrl: string } | null
   places: NearbyPlace[]
   placesDate: string
   /** Distance to Vaasa Market Square; null elsewhere. */
@@ -222,6 +225,13 @@ async function describeElsewhere(
   await Promise.all([
     attempt(() => nationalRanks(profile)),
     attempt(async () => {
+      const found = await fetchAreaLanguages(municipality.code, lat, lon)
+      if (!found) return
+      const { indicators, ...area } = found
+      profile.languageIndicators = indicators
+      profile.languageArea = area
+    }),
+    attempt(async () => {
       profile.district = await findDistrict(municipality.code, profile.postal, label)
     }),
     attempt(async () => {
@@ -256,6 +266,7 @@ export async function loadAddressProfile(
     postalIndicators: [],
     livingIndicators: [],
     languageIndicators: [],
+    languageArea: null,
     places: [],
     placesDate: '',
     centre: { metres, minutes: walkingMinutes(metres) },
