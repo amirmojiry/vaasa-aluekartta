@@ -4,11 +4,21 @@ import L, { type Map } from 'leaflet'
 
 import type { InsightMetric } from '@/addressI18n'
 import { TILE_LAYER, VAASA_CENTER } from '@/config/map'
-import { localizeAreaName, useI18n } from '@/i18n'
+import { HOME_KIND_NAMES } from '@/housingI18n'
+import { localeForLanguage, localizeAreaName, useI18n } from '@/i18n'
+import { COMPARE_PRICES } from '@/comparePricesI18n'
 import { SAVED_MESSAGES } from '@/savedI18n'
 import type { PlaceKind } from '@/services/addressInsights'
 import { shortAddress, useAddressFormat } from '@/services/addressFormat'
 import { loadAddressProfile, type AddressProfile } from '@/services/addressProfile'
+import {
+  fetchHousing,
+  housingFigures,
+  type HomeKind,
+  type HousingFigures,
+  type HousingSnapshot,
+} from '@/services/housing'
+import { loadChoice } from '@/services/housingEstimate'
 import PartyLogo from '@/components/ui/PartyLogo.vue'
 import { PLACE_ICONS, SECTION_ICONS } from '@/config/icons'
 import { topParties } from '@/services/electionStatistics'
@@ -25,6 +35,7 @@ const COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac']
 const { buildUrl, language, t } = useI18n()
 const { text, number, percent, year, distance, metric } = useAddressFormat()
 const words = computed(() => SAVED_MESSAGES[language.value])
+const prices = computed(() => COMPARE_PRICES[language.value])
 
 const ids = new URLSearchParams(window.location.search).get('ids')?.split(',') ?? []
 const saved = loadSavedAddresses()
@@ -37,9 +48,13 @@ interface Entry {
   color: string
   badge: number
   profile: AddressProfile
+  housing: HousingFigures | null
 }
 
 const entries = shallowRef<Entry[]>([])
+const housing = shallowRef<HousingSnapshot | null>(null)
+/** The size last given to a calculator, so that the amounts speak of the reader's home. */
+const { size } = loadChoice()
 const loading = ref(chosen.length >= MIN_COMPARED)
 const mapElement = ref<HTMLElement | null>(null)
 let map: Map | null = null
@@ -48,6 +63,8 @@ interface Bar {
   entry: Entry
   value: number | null
   shown: string
+  /** A second, quieter line under the figure. */
+  detail?: string
   width: number
   best: boolean
 }
@@ -129,6 +146,84 @@ function metricRows(group: 'postalIndicators' | 'livingIndicators' | 'languageIn
   )
 }
 
+const KINDS: Record<'sales' | 'rents', HomeKind[]> = {
+  sales: ['one', 'two', 'three', 'blocks', 'terraced', 'all'],
+  rents: ['one', 'two', 'three', 'all'],
+}
+
+/** Prices or rents per square metre; a figure of a wider area than the others' says so. */
+function priceRows(deal: 'sales' | 'rents'): Row[] {
+  return KINDS[deal].flatMap((kind) => {
+    const found = entries.value.map((entry) => {
+      const figures = entry.housing?.[deal]
+      const match = figures?.rows.find((item) => item.kind === kind)
+      return match && figures ? { perMetre: match.perMetre, scope: figures.scope } : null
+    })
+    const values = found.flatMap((item) => item?.perMetre ?? [])
+    if (!values.length) return []
+    const cheapest = Math.min(...values)
+    const max = Math.max(...values)
+    return [
+      {
+        key: `${deal}-${kind}`,
+        title: `${deal === 'sales' ? prices.value.buy : prices.value.rent} · ${HOME_KIND_NAMES[language.value][kind]}`,
+        tag: prices.value.cheapest,
+        bars: entries.value.map((entry, index) => {
+          const item = found[index]
+          return {
+            entry,
+            value: item?.perMetre ?? null,
+            shown: item
+              ? prices.value.perMetre(euros(item.perMetre, deal === 'rents' ? 2 : 0))
+              : words.value.noData,
+            detail: item ? amountText(deal, item.perMetre, item.scope) : '',
+            width: item ? (item.perMetre / max) * 100 : 0,
+            best: cheapest !== max && item?.perMetre === cheapest,
+          }
+        }),
+      },
+    ]
+  })
+}
+
+function amountText(deal: 'sales' | 'rents', perMetre: number, scope: string): string {
+  const total = perMetre * size
+  const rounded = deal === 'sales' ? Math.round(total / 1000) * 1000 : Math.round(total / 10) * 10
+  const amount = prices.value[deal === 'sales' ? 'forSale' : 'forRent'](
+    euros(rounded),
+    number(size),
+  )
+  const wider = { municipality: 'town', region: 'region', country: 'country' } as const
+  // Rents are published by municipality at best; for sales that is already the wider area.
+  const area =
+    scope === 'postal' || (deal === 'rents' && scope === 'municipality')
+      ? ''
+      : ` (${prices.value[wider[scope as keyof typeof wider]]})`
+  return amount + area
+}
+
+function euros(value: number, digits = 0): string {
+  return new Intl.NumberFormat(localeForLanguage(language.value), {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value)
+}
+
+const priceSectionRows = computed(() => [...priceRows('sales'), ...priceRows('rents')])
+
+/** Which years and quarters the figures are of. */
+const priceNote = computed(() => {
+  const data = housing.value
+  if (!data) return ''
+  const [full = '', part = ''] = data.rent.quarter.split('Q')
+  return prices.value.note(
+    year(data.price.year),
+    prices.value.quarter(Number(part), year(Number(full))),
+  )
+})
+
 const sections = computed(() =>
   [
     { key: 'daily' as const, title: text.value.daily, rows: distanceRows.value },
@@ -137,6 +232,7 @@ const sections = computed(() =>
       title: text.value.residents,
       rows: metricRows('postalIndicators'),
     },
+    { key: 'prices' as const, title: prices.value.title, rows: priceSectionRows.value },
     { key: 'homes' as const, title: text.value.homes, rows: metricRows('livingIndicators') },
     {
       key: 'languages' as const,
@@ -253,13 +349,22 @@ function drawMap(): void {
 
 onMounted(async () => {
   if (chosen.length < MIN_COMPARED) return
+  // Without the price snapshot the rest of the comparison still stands.
+  housing.value = await fetchHousing().catch(() => null)
   entries.value = await Promise.all(
-    chosen.map(async (address, index) => ({
-      address,
-      color: COLORS[index]!,
-      badge: index + 1,
-      profile: await loadAddressProfile(address.lat, address.lon, address.label),
-    })),
+    chosen.map(async (address, index) => {
+      const profile = await loadAddressProfile(address.lat, address.lon, address.label)
+      return {
+        address,
+        color: COLORS[index]!,
+        badge: index + 1,
+        profile,
+        housing:
+          housing.value && profile.postal
+            ? housingFigures(housing.value, profile.postal.code, profile.municipality.code)
+            : null,
+      }
+    }),
   )
   loading.value = false
   drawMap()
@@ -313,7 +418,16 @@ onBeforeUnmount(() => {
         </ul>
 
         <section v-for="section in sections" :key="section.key" class="address-card">
-          <h2><component :is="SECTION_ICONS[section.key]" class="ui-icon" />{{ section.title }}</h2>
+          <h2>
+            <span v-if="section.key === 'prices'" aria-hidden="true">🏷️ </span>
+            <component :is="SECTION_ICONS[section.key]" v-else class="ui-icon" />{{ section.title }}
+          </h2>
+          <p v-if="section.key === 'prices'" class="address-card__note">
+            {{ priceNote }}
+            <a :href="housing!.price.sourceUrl" target="_blank" rel="noreferrer">
+              Statistics Finland
+            </a>
+          </p>
           <p v-if="section.key === 'languages'" class="address-card__note" dir="auto">
             {{ languageYears }}
           </p>
@@ -326,7 +440,11 @@ onBeforeUnmount(() => {
                 <component :is="item.icon" v-if="item.icon" class="ui-icon" />{{ item.title }}
               </h3>
               <ul>
-                <li v-for="bar in item.bars" :key="bar.entry.address.id">
+                <li
+                  v-for="bar in item.bars"
+                  :key="bar.entry.address.id"
+                  :class="{ 'has-detail': bar.detail }"
+                >
                   <span class="compare-row__name">
                     <span class="compare-badge" :style="{ background: bar.entry.color }">
                       {{ number(bar.entry.badge) }}
@@ -338,6 +456,7 @@ onBeforeUnmount(() => {
                   </span>
                   <span class="compare-row__value">
                     <strong>{{ bar.shown }}</strong>
+                    <small v-if="bar.detail">{{ bar.detail }}</small>
                     <em v-if="bar.best">{{ item.tag }}</em>
                   </span>
                 </li>
