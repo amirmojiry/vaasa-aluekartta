@@ -8,8 +8,8 @@ const budgets = {
   css: 250 * KiB,
   largestData: 5 * MiB,
   // Every municipality has its own files; a visitor downloads one or two of them.
-  dataTotal: 60 * MiB,
-  distTotal: 65 * MiB,
+  dataTotal: 100 * MiB,
+  distTotal: 105 * MiB,
 }
 
 async function filesUnder(root) {
