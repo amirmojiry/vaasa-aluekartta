@@ -1,6 +1,23 @@
 import type { AppLanguage } from '@/i18n'
 
 interface NationMessages {
+  countryMapTitle: string
+  countryStatisticsTitle: string
+  countryElectionsTitle: string
+  mapBy: string
+  byMunicipality: string
+  byPostalCode: string
+  openCity: string
+  highest: string
+  lowest: string
+  municipalRanking: string
+  postalRanking: string
+  postalRankingNote: string
+  measure: string
+  leadingParty: string
+  shown: string
+  municipalitiesWon: (count: string) => string
+  noPostalElections: string
   city: string
   choose: string
   show: string
@@ -32,6 +49,23 @@ interface NationMessages {
 
 export const NATION_MESSAGES: Record<AppLanguage, NationMessages> = {
   en: {
+    countryMapTitle: 'Map of Finland',
+    countryStatisticsTitle: 'Finland in figures',
+    countryElectionsTitle: 'How Finland votes',
+    mapBy: 'Show areas as',
+    byMunicipality: 'Municipalities',
+    byPostalCode: 'Postal code areas',
+    openCity: 'Open the municipality',
+    highest: 'Highest',
+    lowest: 'Lowest',
+    municipalRanking: 'Municipalities compared',
+    postalRanking: 'Postal code areas compared',
+    postalRankingNote: 'Areas with at least 150 residents. Paavo · Statistics Finland',
+    measure: 'Figure',
+    leadingParty: 'Leading party',
+    shown: 'Show on the map',
+    municipalitiesWon: (count) => `largest in ${count} municipalities`,
+    noPostalElections: 'Election results are not published by postal code.',
     city: 'Municipality',
     choose: 'Type a municipality',
     show: 'Show',
@@ -76,6 +110,23 @@ export const NATION_MESSAGES: Record<AppLanguage, NationMessages> = {
     },
   },
   fi: {
+    countryMapTitle: 'Suomen kartta',
+    countryStatisticsTitle: 'Suomi lukuina',
+    countryElectionsTitle: 'Näin Suomi äänestää',
+    mapBy: 'Näytä alueet',
+    byMunicipality: 'Kunnat',
+    byPostalCode: 'Postinumeroalueet',
+    openCity: 'Avaa kunta',
+    highest: 'Suurimmat',
+    lowest: 'Pienimmät',
+    municipalRanking: 'Kunnat vertailussa',
+    postalRanking: 'Postinumeroalueet vertailussa',
+    postalRankingNote: 'Alueet, joilla on vähintään 150 asukasta. Paavo · Tilastokeskus',
+    measure: 'Tunnusluku',
+    leadingParty: 'Suurin puolue',
+    shown: 'Näytä kartalla',
+    municipalitiesWon: (count) => `suurin ${count} kunnassa`,
+    noPostalElections: 'Vaalituloksia ei julkaista postinumeroalueittain.',
     city: 'Kunta',
     choose: 'Kirjoita kunnan nimi',
     show: 'Näytä',
@@ -120,6 +171,23 @@ export const NATION_MESSAGES: Record<AppLanguage, NationMessages> = {
     },
   },
   fa: {
+    countryMapTitle: 'نقشهٔ فنلاند',
+    countryStatisticsTitle: 'آمار فنلاند',
+    countryElectionsTitle: 'رأی مردم فنلاند',
+    mapBy: 'تقسیم‌بندی نقشه',
+    byMunicipality: 'شهرها',
+    byPostalCode: 'کدهای پستی',
+    openCity: 'دیدن این شهر',
+    highest: 'بیشترین‌ها',
+    lowest: 'کمترین‌ها',
+    municipalRanking: 'مقایسهٔ شهرها',
+    postalRanking: 'مقایسهٔ کدهای پستی همهٔ شهرها',
+    postalRankingNote: 'کدهای پستی با دست‌کم ۱۵۰ ساکن. منبع: Paavo، مرکز آمار فنلاند',
+    measure: 'شاخص',
+    leadingParty: 'حزب اول',
+    shown: 'روی نقشه',
+    municipalitiesWon: (count) => `اول در ${count} شهر`,
+    noPostalElections: 'نتایج انتخابات به تفکیک کد پستی منتشر نمی‌شود.',
     city: 'شهر',
     choose: 'نام شهر را بنویسید',
     show: 'نمایش',

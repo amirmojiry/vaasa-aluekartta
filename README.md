@@ -432,6 +432,9 @@ The site footer shows the `version` from `package.json`. Bump it with `npm versi
 
 The municipality figures in `public/data/nation/` come from Statistics Finland (municipal key
 figures, StatFin 13sw and 13t2) and are committed. Refresh them with `npm run nation:update`.
+The same command writes the simplified outlines behind the whole-Finland maps: municipality
+boundaries from Statistics Finland (`tilastointialueet:kunta4500k`), and postal code areas taken
+from the municipality snapshots, so run it after `npm run finland:update`.
 
 ## Neighbourhood languages in the capital region
 

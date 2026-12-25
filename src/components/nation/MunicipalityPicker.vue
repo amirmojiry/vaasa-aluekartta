@@ -5,7 +5,7 @@ import type { Municipality } from '@/config/municipalities'
 import { useI18n } from '@/i18n'
 import { NATION_MESSAGES } from '@/nationI18n'
 import { fetchMunicipalities } from '@/services/finlandData'
-import { rememberCity } from '@/services/pageCity'
+import { COUNTRY, rememberCity } from '@/services/pageCity'
 import { searchTowns } from '@/services/townSearch'
 
 const props = defineProps<{
@@ -17,6 +17,12 @@ const props = defineProps<{
 const { language, buildUrl } = useI18n()
 const text = computed(() => NATION_MESSAGES[language.value])
 const listId = useId()
+/** The whole country can be searched for like a town. */
+const WHOLE: Municipality = {
+  code: COUNTRY,
+  bbox: [0, 0, 0, 0],
+  names: { fi: 'Koko Suomi', sv: 'Hela Finland', en: 'All of Finland', fa: 'کل فنلاند' },
+}
 const towns = ref<Municipality[]>([])
 const typed = ref('')
 const open = ref(false)
@@ -35,7 +41,7 @@ function show(): void {
 }
 watch(() => props.city, show)
 onMounted(async () => {
-  towns.value = await fetchMunicipalities().catch(() => [])
+  towns.value = [WHOLE, ...(await fetchMunicipalities().catch(() => []))]
   show()
 })
 
@@ -121,6 +127,14 @@ function submit(): void {
       </ul>
     </div>
     <button type="submit">{{ text.show }}</button>
+    <a
+      v-if="city !== COUNTRY"
+      class="city-picker__country"
+      :href="buildUrl({ ...page, city: COUNTRY })"
+      @click="rememberCity(COUNTRY)"
+    >
+      {{ text.wholeCountry }}
+    </a>
     <p v-if="message" role="alert">{{ message }}</p>
   </form>
 </template>

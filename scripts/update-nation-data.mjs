@@ -4,7 +4,7 @@
  *
  * Usage: npm run nation:update (behind a proxy set NODE_USE_ENV_PROXY=1)
  */
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 const PXWEB = 'https://pxdata.stat.fi/PXWeb/api/v1'
@@ -29,6 +29,29 @@ const FIGURE_CODES = {
   pensioner_share: 'M78',
 }
 const OUTPUT = resolve('public/data/nation')
+const BOUNDARIES =
+  'https://geo.stat.fi/geoserver/tilastointialueet/wfs?service=WFS&version=2.0.0&request=GetFeature' +
+  '&typeNames=tilastointialueet%3Akunta4500k_2026&outputFormat=application%2Fjson&srsName=EPSG%3A4326'
+// Order of the values of a postal code area in map-postal.json.
+const POSTAL_FIELDS = [
+  'population',
+  'income',
+  'students',
+  'unemployed',
+  'employed',
+  'mean_age',
+  'children_share',
+  'seniors_share',
+  'rented_share',
+  'flat_share',
+  'dwelling_size',
+]
+const PROPERTY = {
+  income: 'average_income',
+  students: 'student_share',
+  unemployed: 'unemployed_share',
+  employed: 'employed_share',
+}
 
 async function request(url, body) {
   const response = await fetch(url, body && { method: 'POST', body: JSON.stringify(body) })
@@ -91,7 +114,9 @@ async function figures() {
     municipalities: Object.fromEntries(Object.entries(table).filter(([code]) => code !== 'SSS')),
   })
   // The table also lists merged municipalities, without figures.
-  return new Set(Object.keys(table).filter((code) => table[code].population !== null))
+  return new Set(
+    Object.keys(table).filter((code) => code !== 'SSS' && table[code].population !== null),
+  )
 }
 
 /** `current` lists today's municipalities; ones merged since an election are left out. */
@@ -180,5 +205,84 @@ async function elections(current) {
   console.log(`${Object.keys(latest).length} municipalities with election history`)
 }
 
+/** Douglas-Peucker; country-wide maps need only a rough outline. */
+function simplify(points, tolerance) {
+  const keep = new Set([0, points.length - 1, Math.floor(points.length / 2)])
+  const sorted = [...keep].sort((a, b) => a - b)
+  const stack = sorted.slice(1).map((last, index) => [sorted[index], last])
+  while (stack.length) {
+    const [first, last] = stack.pop()
+    const [ax, ay] = points[first]
+    const [bx, by] = points[last]
+    const length = Math.hypot(bx - ax, by - ay)
+    let worst = 0
+    let at = -1
+    for (let i = first + 1; i < last; i++) {
+      const [px, py] = points[i]
+      const distance = length
+        ? Math.abs((by - ay) * px - (bx - ax) * py + bx * ay - by * ax) / length
+        : Math.hypot(px - ax, py - ay)
+      if (distance > worst) [worst, at] = [distance, i]
+    }
+    if (worst > tolerance) {
+      keep.add(at)
+      stack.push([first, at], [at, last])
+    }
+  }
+  const round = (value) => Math.round(value * 1000) / 1000
+  return [...keep].sort((a, b) => a - b).map((i) => points[i].map(round))
+}
+
+/** Outer rings, without the islets too small to see on a map of the whole country. */
+function outline(geometry, tolerance) {
+  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
+  const size = (ring) => {
+    const xs = ring.map((point) => point[0])
+    const ys = ring.map((point) => point[1])
+    return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys))
+  }
+  const rings = polygons.map((polygon) => polygon[0]).sort((a, b) => size(b) - size(a))
+  return rings
+    .filter((ring, index) => index === 0 || size(ring) > tolerance * tolerance * 20)
+    .map((ring) => simplify(ring, tolerance))
+}
+
+async function maps(current) {
+  const { features } = await request(BOUNDARIES)
+  const municipalities = features
+    .map((feature) => ({
+      code: feature.properties.kunta,
+      rings: outline(feature.geometry, 0.008),
+    }))
+    .filter((area) => current.has(area.code))
+  if (municipalities.length !== current.size) {
+    throw new Error(`Boundaries for ${municipalities.length} of ${current.size} municipalities`)
+  }
+  await save('map-municipalities.json', { sourceUrl: BOUNDARIES, areas: municipalities })
+
+  // Postal code areas come from the committed municipality snapshots (`finland:update`).
+  const directory = resolve('public/data/municipalities')
+  const areas = []
+  for (const name of (await readdir(directory)).filter((n) => /^\d{3}\.json$/.test(n)).sort()) {
+    const { postal } = JSON.parse(await readFile(resolve(directory, name), 'utf8'))
+    for (const { properties, geometry } of postal.features) {
+      areas.push({
+        code: properties.code,
+        name: properties.name_fi,
+        municipality: properties.municipality,
+        values: POSTAL_FIELDS.map((field) => {
+          const value = properties[PROPERTY[field] ?? field]
+          return typeof value === 'number' ? Math.round(value * 10) / 10 : null
+        }),
+        rings: outline(geometry, 0.004),
+      })
+    }
+  }
+  await save('map-postal.json', { fields: POSTAL_FIELDS, areas })
+  console.log(`${municipalities.length} municipality and ${areas.length} postal code outlines`)
+}
+
 await mkdir(resolve(OUTPUT, 'elections'), { recursive: true })
-await elections(await figures())
+const current = await figures()
+await elections(current)
+await maps(current)

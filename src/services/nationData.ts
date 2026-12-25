@@ -71,3 +71,26 @@ export const fetchMunicipalElections = (code: string) =>
       parties: shares(district.parties),
     })),
   }))
+
+export interface MapOutline {
+  code: string
+  /** Outer rings as [longitude, latitude]. */
+  rings: Array<Array<[number, number]>>
+}
+
+export interface PostalOutline extends MapOutline {
+  name: string
+  municipality: string
+  /** In the order of `PostalMap.fields`. */
+  values: Array<number | null>
+}
+
+export interface PostalMap {
+  fields: string[]
+  areas: PostalOutline[]
+}
+
+export const fetchMunicipalityMap = () =>
+  load<{ areas: MapOutline[] }>('map-municipalities.json', (data) => data)
+
+export const fetchPostalMap = () => load<PostalMap>('map-postal.json', (data) => data)

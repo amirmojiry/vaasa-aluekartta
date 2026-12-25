@@ -233,3 +233,41 @@
 .city-picker__list small {
   color: #65736f;
 }
+
+.country-map {
+  width: 100%;
+  height: min(75vh, 40rem);
+}
+
+.rank-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.25rem;
+  margin-block-start: 0.75rem;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-legend__swatch {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-inline-end: 0.35rem;
+  border-radius: 0.2rem;
+  vertical-align: -0.1rem;
+}
+
+.city-picker__country {
+  align-self: center;
+}
+
+.share-bars__label small {
+  margin-inline-end: 0.3rem;
+}
