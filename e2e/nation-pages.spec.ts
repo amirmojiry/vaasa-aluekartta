@@ -32,3 +32,20 @@ test('a party page shows the municipality it was opened from', async ({ page }) 
     page.getByRole('heading', { name: 'Where support is strongest, 2023' }),
   ).toBeVisible()
 })
+
+test('a mistyped city name is suggested and every place kind is named', async ({ page }) => {
+  await page.goto('/vaasa-aluekartta/?view=map&lang=en')
+  const picker = page.getByRole('combobox', { name: 'Municipality' })
+  await picker.click()
+  await picker.pressSequentially('tuku')
+  await page.getByRole('option', { name: 'Turku' }).click()
+  await expect(page).toHaveURL(/city=853/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Map of Turku')
+
+  const places = page.getByRole('combobox', { name: 'Show places' })
+  const names = await places.locator('option').allTextContents()
+  expect(names.length).toBeGreaterThan(15)
+  expect(names.filter((name) => !name.trim())).toEqual([])
+  await places.selectOption({ label: 'Libraries' })
+  await expect(page.locator('.leaflet-container path').nth(1)).toBeVisible()
+})

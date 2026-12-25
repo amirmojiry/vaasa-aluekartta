@@ -5,6 +5,7 @@ interface NationMessages {
   choose: string
   show: string
   unknownCity: string
+  didYouMean: string
   wholeCountry: string
   loading: string
   failed: string
@@ -35,6 +36,7 @@ export const NATION_MESSAGES: Record<AppLanguage, NationMessages> = {
     choose: 'Type a municipality',
     show: 'Show',
     unknownCity: 'No municipality has that name.',
+    didYouMean: 'Did you mean one of these? Choose it from the list.',
     wholeCountry: 'All of Finland',
     loading: 'Loading…',
     failed: 'These figures could not be loaded.',
@@ -78,6 +80,7 @@ export const NATION_MESSAGES: Record<AppLanguage, NationMessages> = {
     choose: 'Kirjoita kunnan nimi',
     show: 'Näytä',
     unknownCity: 'Tämännimistä kuntaa ei ole.',
+    didYouMean: 'Tarkoititko jotakin näistä? Valitse luettelosta.',
     wholeCountry: 'Koko Suomi',
     loading: 'Ladataan…',
     failed: 'Tietoja ei voitu ladata.',
@@ -121,6 +124,7 @@ export const NATION_MESSAGES: Record<AppLanguage, NationMessages> = {
     choose: 'نام شهر را بنویسید',
     show: 'نمایش',
     unknownCity: 'شهری با این نام نیست.',
+    didYouMean: 'منظورتان یکی از این‌هاست؟ از فهرست انتخاب کنید.',
     wholeCountry: 'کل فنلاند',
     loading: 'در حال بارگذاری…',
     failed: 'این داده‌ها بارگذاری نشد.',

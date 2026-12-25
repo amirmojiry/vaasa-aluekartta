@@ -9,7 +9,6 @@ import { POI_CATEGORIES, type PoiCategory, type PoiFeature } from '@/domain/pois
 import type { PostalCodeArea } from '@/domain/postal'
 import { useI18n } from '@/i18n'
 import { NATION_MESSAGES } from '@/nationI18n'
-import { poiText, type PoiMessageKey } from '@/poiI18n'
 import { poiCategoryDefinition } from '@/config/pois'
 import { useAddressFormat } from '@/services/addressFormat'
 import { fetchMunicipalityData } from '@/services/finlandData'
@@ -175,7 +174,7 @@ onBeforeUnmount(() => {
         <select v-model="category">
           <option value="">{{ text.none }}</option>
           <option v-for="item in POI_CATEGORIES" :key="item" :value="item">
-            {{ poiText(language, item as PoiMessageKey) }}
+            {{ poiCategoryDefinition(item).labels[language] }}
           </option>
         </select>
       </label>

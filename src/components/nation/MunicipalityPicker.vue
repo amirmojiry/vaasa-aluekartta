@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, useId, watch } from 'vue'
 
 import type { Municipality } from '@/config/municipalities'
 import { useI18n } from '@/i18n'
 import { NATION_MESSAGES } from '@/nationI18n'
 import { fetchMunicipalities } from '@/services/finlandData'
 import { rememberCity } from '@/services/pageCity'
+import { searchTowns } from '@/services/townSearch'
 
 const props = defineProps<{
   /** Current municipality; empty for the whole country. */
@@ -14,9 +15,20 @@ const props = defineProps<{
   page: Record<string, string>
 }>()
 const { language, buildUrl } = useI18n()
+const text = computed(() => NATION_MESSAGES[language.value])
+const listId = useId()
 const towns = ref<Municipality[]>([])
 const typed = ref('')
-const unknown = ref(false)
+const open = ref(false)
+const active = ref(-1)
+const submitted = ref(false)
+const matches = computed(() => searchTowns(towns.value, typed.value))
+const listed = computed(() => open.value && matches.value.length > 0)
+// After a submit that matched nothing exactly, say what was meant or that nothing was found.
+const message = computed(() => {
+  if (!submitted.value || !typed.value.trim()) return ''
+  return matches.value.length ? text.value.didYouMean : text.value.unknownCity
+})
 
 function show(): void {
   typed.value = towns.value.find((town) => town.code === props.city)?.names[language.value] ?? ''
@@ -27,39 +39,88 @@ onMounted(async () => {
   show()
 })
 
+function type(): void {
+  open.value = true
+  active.value = -1
+  submitted.value = false
+}
+
+function focus(): void {
+  typed.value = ''
+  type()
+}
+
+function leave(): void {
+  open.value = false
+  if (!typed.value) show()
+}
+
+function move(step: number): void {
+  if (!matches.value.length) return
+  open.value = true
+  const count = matches.value.length
+  active.value = active.value < 0 && step < 0 ? count - 1 : (active.value + step + count) % count
+}
+
+function choose(town: Municipality): void {
+  typed.value = town.names[language.value]
+  open.value = false
+  rememberCity(town.code)
+  window.location.assign(buildUrl({ ...props.page, city: town.code }))
+}
+
 function submit(): void {
-  const wanted = typed.value.trim().toLocaleLowerCase('fi')
-  if (!wanted) return
-  const names = (town: Municipality) =>
-    Object.values(town.names).map((name) => name.toLocaleLowerCase('fi'))
-  const found =
-    towns.value.find((town) => names(town).includes(wanted)) ??
-    towns.value.find((town) => names(town).some((name) => name.startsWith(wanted)))
-  unknown.value = !found
-  if (!found) return
-  rememberCity(found.code)
-  window.location.assign(buildUrl({ ...props.page, city: found.code }))
+  const picked = matches.value[active.value]
+  if (picked) return choose(picked.town)
+  const [best] = matches.value
+  if (best?.exact) return choose(best.town)
+  // A merely similar name is offered, not assumed.
+  submitted.value = true
+  open.value = true
 }
 </script>
 
 <template>
   <form class="city-picker" @submit.prevent="submit">
-    <label>
-      {{ NATION_MESSAGES[language].city }}
-      <!-- prettier-ignore -->
-      <input
-        v-model="typed"
-        type="search"
-        list="municipality-names"
-        :placeholder="NATION_MESSAGES[language].choose"
-        @focus="typed = ''"
-        @blur="typed || show()"
-      >
-    </label>
-    <datalist id="municipality-names">
-      <option v-for="town in towns" :key="town.code" :value="town.names[language]" />
-    </datalist>
-    <button type="submit">{{ NATION_MESSAGES[language].show }}</button>
-    <p v-if="unknown" role="alert">{{ NATION_MESSAGES[language].unknownCity }}</p>
+    <div class="city-picker__field">
+      <label>
+        {{ text.city }}
+        <!-- prettier-ignore -->
+        <input
+          v-model="typed"
+          type="search"
+          role="combobox"
+          autocomplete="off"
+          aria-autocomplete="list"
+          :aria-expanded="listed"
+          :aria-controls="listId"
+          :aria-activedescendant="listed && active >= 0 ? `${listId}-${active}` : undefined"
+          :placeholder="text.choose"
+          @input="type"
+          @focus="focus"
+          @blur="leave"
+          @keydown.down.prevent="move(1)"
+          @keydown.up.prevent="move(-1)"
+          @keydown.esc="open = false"
+        >
+      </label>
+      <ul v-show="listed" :id="listId" class="city-picker__list" role="listbox">
+        <li
+          v-for="(match, index) in matches"
+          :id="`${listId}-${index}`"
+          :key="match.town.code"
+          role="option"
+          :aria-selected="index === active"
+          @mousedown.prevent="choose(match.town)"
+        >
+          <span>{{ match.town.names[language] }}</span>
+          <small v-if="match.town.names[language] !== match.town.names.fi" dir="ltr">
+            {{ match.town.names.fi }}
+          </small>
+        </li>
+      </ul>
+    </div>
+    <button type="submit">{{ text.show }}</button>
+    <p v-if="message" role="alert">{{ message }}</p>
   </form>
 </template>
