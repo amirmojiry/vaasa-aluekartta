@@ -785,3 +785,76 @@
     transition: none;
   }
 }
+
+.housing-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  margin-bottom: 0.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1.5px solid var(--green);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--green);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.housing-calculator {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.housing-calculator label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 700;
+}
+
+.housing-calculator select,
+.housing-calculator input {
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #fff;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.housing-calculator p {
+  margin: 0;
+}
+
+.housing-calculator__result {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--cream);
+}
+
+.housing-calculator__result strong {
+  display: block;
+  color: var(--green);
+  font-size: 1.6rem;
+}
+
+.housing-calculator__result dl {
+  margin: 0.75rem 0 0;
+}
+
+.housing-calculator__result dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.35rem;
+  border-top: 1px solid var(--line);
+}
+
+.housing-calculator__result dd {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
