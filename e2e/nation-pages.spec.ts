@@ -66,3 +66,13 @@ test('the whole country can be mapped, counted and compared', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('How Finland votes')
   await expect(page.locator('.map-legend li').first()).toContainText('municipalities')
 })
+
+test('a video of an address can be started and cancelled', async ({ page }) => {
+  await page.goto(
+    '/vaasa-aluekartta/?view=address&addressLat=63.0957&addressLon=21.6158&addressLabel=Kauppapuistikko%2010&lang=en',
+  )
+  await page.getByRole('button', { name: 'Make the video' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Making the video' })).toBeVisible()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByRole('button', { name: 'Make the video' })).toBeVisible()
+})

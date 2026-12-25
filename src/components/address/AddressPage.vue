@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import L, { type Map } from 'leaflet'
 
+import AddressVideo from '@/components/address/AddressVideo.vue'
 import SaveAddress from '@/components/address/SaveAddress.vue'
 import AddressSearch from '@/components/map/AddressSearch.vue'
 import PartyLogo from '@/components/ui/PartyLogo.vue'
@@ -16,11 +17,12 @@ import { shortAddress, useAddressFormat } from '@/services/addressFormat'
 import { addAddressMarker, readAddressSearchParams } from '@/services/addressMap'
 import { loadAddressProfile, type AddressProfile, type Indicator } from '@/services/addressProfile'
 import { topParties } from '@/services/electionStatistics'
+import { buildStory } from '@/services/videoStory'
 import { localizedPoiName } from '@/services/poiData'
 import { addPoiFeatureGroup } from '@/services/poiMap'
 import type { NearbyPlace } from '@/services/addressInsights'
 
-const { buildUrl, language } = useI18n()
+const { buildUrl, language, t } = useI18n()
 const { text, number, percent, year, distance, metric: format } = useAddressFormat()
 const address = readAddressSearchParams()
 const heading = address ? shortAddress(address.displayName) : null
@@ -201,6 +203,22 @@ const highlights = computed(() => {
   return items
 })
 
+const site = `${window.location.host}${import.meta.env.BASE_URL}`
+const pageUrl = window.location.href
+
+function story(hideNumber: boolean) {
+  return buildStory({
+    language: language.value,
+    brand: t('appName'),
+    profile: profile.value!,
+    address: address!,
+    hideNumber,
+    claims: highlights.value,
+    site,
+    format: { number, percent, year, distance, metric: format },
+  })
+}
+
 /** Only parties with a page of their own are linked. */
 function partyPage(code: string): string | undefined {
   return municipal.value?.parties[code]
@@ -302,6 +320,8 @@ onBeforeUnmount(() => {
               </li>
             </ul>
           </section>
+
+          <AddressVideo :story="story" :site="site" :page="pageUrl" />
 
           <section v-if="places.length" id="daily-life" class="address-card">
             <h2><component :is="SECTION_ICONS.daily" class="ui-icon" />{{ text.daily }}</h2>

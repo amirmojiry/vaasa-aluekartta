@@ -351,3 +351,46 @@
 .address-votes small {
   display: block;
 }
+
+.address-video__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.address-video__option small {
+  display: block;
+  color: #65736f;
+}
+
+.address-video__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.address-video__actions button,
+.address-video__actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--green);
+  border-radius: 0.55rem;
+  background: var(--green);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.address-video__screen {
+  display: block;
+  width: min(100%, 20rem);
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+  border-radius: 0.75rem;
+  background: var(--deep-green);
+}

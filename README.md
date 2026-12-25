@@ -170,6 +170,12 @@ The UI supports:
 
 Language is preserved in shareable URLs. Persian mode also uses RTL-aware presentation and localized number formatting where appropriate.
 
+## Address video
+
+The address page can turn its figures into a vertical video of about 45 seconds. It is drawn on a
+canvas and recorded in the visitor's browser (`MediaRecorder`), so nothing is uploaded. By default the
+house number is left out and the exact spot is not marked.
+
 ## URL-based navigation
 
 The application uses query parameters rather than a server-side router, which keeps GitHub Pages deployment simple and makes views directly shareable.
