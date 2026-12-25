@@ -23,4 +23,12 @@ for (const code of ['091', '905']) {
   assert(districts.length > 10, `${code} voting districts`)
 }
 
+const municipalityMap = await read('map-municipalities.json')
+assert(
+  municipalityMap.areas.length === Object.keys(figures.municipalities).length,
+  'a municipality is missing from the map',
+)
+const postalMap = await read('map-postal.json')
+assert(postalMap.areas.length > 2900, 'too few postal code areas on the map')
+
 console.log('Nation snapshots validated')

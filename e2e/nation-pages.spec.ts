@@ -49,3 +49,20 @@ test('a mistyped city name is suggested and every place kind is named', async ({
   await places.selectOption({ label: 'Libraries' })
   await expect(page.locator('.leaflet-container path').nth(1)).toBeVisible()
 })
+
+test('the whole country can be mapped, counted and compared', async ({ page }) => {
+  await page.goto('/vaasa-aluekartta/?view=map&city=853&lang=en')
+  await page.getByRole('link', { name: 'All of Finland' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Map of Finland')
+  await expect(page.locator('.share-bars li')).toHaveCount(20)
+  await page.getByRole('combobox', { name: 'Show areas as' }).selectOption('postal')
+  await expect(page.locator('.share-bars li').first()).toContainText(/\d{5}/)
+
+  await page.getByRole('link', { name: 'Statistics' }).first().click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Finland in figures')
+  await expect(page.getByRole('heading', { name: 'Postal code areas compared' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Elections' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('How Finland votes')
+  await expect(page.locator('.map-legend li').first()).toContainText('municipalities')
+})

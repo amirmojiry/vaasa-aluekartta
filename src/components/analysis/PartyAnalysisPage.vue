@@ -9,20 +9,20 @@ import { AREAS } from '@/config/areas'
 import type { AreaLevel, LocalizedAreaNames, LocalizedText } from '@/domain/areas'
 import type { ElectionStatisticsDatabase, ElectionType } from '@/domain/elections'
 import { localeForLanguage, localizeAreaName, localizeText, useI18n } from '@/i18n'
-import { NATION_MESSAGES } from '@/nationI18n'
 import { fetchPienalueBoundaries } from '@/services/boundaryData'
 import {
   fetchElectionStatisticsDatabase,
   partyColor,
   partyWikipediaLinks,
 } from '@/services/electionStatistics'
-import { cityFromUrl } from '@/services/pageCity'
+import { cityFromUrl, COUNTRY } from '@/services/pageCity'
 import { fetchPartyProfile, type PartyProfile } from '@/services/partyProfiles'
 
 const props = defineProps<{ partyCode: string }>()
 const { buildUrl, language, t } = useI18n()
 /** The municipality the reader came from; without one the whole country is shown. */
-const city = cityFromUrl()
+const requested = cityFromUrl()
+const city = requested === COUNTRY ? null : requested
 const inVaasa = city === '905'
 const requestedLevel = new URLSearchParams(window.location.search).get('level')
 const level = ref<AreaLevel>(requestedLevel === 'pienalue' ? 'pienalue' : 'suuralue')
@@ -357,10 +357,7 @@ void loadProfile()
         <p v-else class="party-profile-box__status">{{ t('partyProfileUnavailable') }}</p>
       </section>
 
-      <MunicipalityPicker :city="city" :page="{ party: partyCode }" />
-      <a v-if="city" :href="buildUrl({ party: partyCode })">
-        {{ NATION_MESSAGES[language].wholeCountry }}
-      </a>
+      <MunicipalityPicker :city="city ?? COUNTRY" :page="{ party: partyCode }" />
       <PartyFigures :party="partyCode" :city="city" />
 
       <div v-if="inVaasa" class="party-controls">

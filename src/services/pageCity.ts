@@ -1,8 +1,10 @@
 /** Which municipality a map, statistics, elections or party page is about. */
 import { VAASA } from '@/config/municipalities'
 
+/** Stands for the whole of Finland where a municipality code is expected. */
+export const COUNTRY = 'fi'
 const TOWN_KEY = 'vaasa-aluekartta:city'
-const valid = (code: string | null) => (code && /^\d{3}$/.test(code) ? code : null)
+const valid = (code: string | null) => (code && /^(\d{3}|fi)$/.test(code) ? code : null)
 
 export function cityFromUrl(): string | null {
   return valid(new URLSearchParams(window.location.search).get('city'))

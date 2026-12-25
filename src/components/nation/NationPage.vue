@@ -9,11 +9,14 @@ import VaasaMap from '@/components/map/VaasaMap.vue'
 import CityElections from '@/components/nation/CityElections.vue'
 import CityFigures from '@/components/nation/CityFigures.vue'
 import CityMap from '@/components/nation/CityMap.vue'
+import CountryElections from '@/components/nation/CountryElections.vue'
+import CountryFigures from '@/components/nation/CountryFigures.vue'
+import CountryMap from '@/components/nation/CountryMap.vue'
 import MunicipalityPicker from '@/components/nation/MunicipalityPicker.vue'
 import { VAASA, type Municipality } from '@/config/municipalities'
 import { useI18n } from '@/i18n'
 import { fetchMunicipalities } from '@/services/finlandData'
-import { cityFromUrl, rememberCity, rememberedCity } from '@/services/pageCity'
+import { cityFromUrl, COUNTRY, rememberCity, rememberedCity } from '@/services/pageCity'
 
 const props = defineProps<{ view: 'map' | 'statistics' | 'elections' }>()
 const { language, t } = useI18n()
@@ -43,7 +46,13 @@ onMounted(async () => {
       <MunicipalityPicker :city="city" :page="{ view: props.view }" />
     </div>
 
-    <template v-if="inVaasa">
+    <div v-if="city === COUNTRY" class="nation-page">
+      <CountryMap v-if="view === 'map'" />
+      <CountryFigures v-else-if="view === 'statistics'" />
+      <CountryElections v-else />
+    </div>
+
+    <template v-else-if="inVaasa">
       <VaasaMap v-if="view === 'map'" />
       <template v-else-if="view === 'statistics'">
         <h1 class="visually-hidden">{{ t('navStatistics') }}</h1>
