@@ -76,3 +76,11 @@ test('a video of an address can be started and cancelled', async ({ page }) => {
   await page.getByRole('button', { name: 'Cancel' }).click()
   await expect(page.getByRole('button', { name: 'Make the video' })).toBeVisible()
 })
+
+test('a party page maps the country and the voting districts of a town', async ({ page }) => {
+  await page.goto('/vaasa-aluekartta/?party=KOK&lang=en')
+  await expect(page.getByRole('heading', { name: 'Support by municipality, 2023' })).toBeVisible()
+  await page.goto('/vaasa-aluekartta/?party=KOK&city=091&lang=en')
+  await expect(page.getByRole('heading', { name: 'Support on the map, 2023' })).toBeVisible()
+  await expect(page.getByText('Each dot is a voting district')).toBeVisible()
+})

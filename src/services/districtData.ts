@@ -11,6 +11,8 @@ export interface DistrictSnapshot {
   year: number
   sourceUrl: string
   districts: Record<string, { name: string; parties: DistrictResult['parties'] }>
+  /** Median position of each district's buildings, as [latitude, longitude]. */
+  points?: Record<string, [number, number]>
   /** street → postal code → district, or → house number → district on split streets. */
   streets: Record<string, Record<string, string | Record<string, string>>>
 }
