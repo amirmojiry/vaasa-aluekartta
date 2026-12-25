@@ -120,6 +120,13 @@ def to_wgs84(easting, northing):
     return [math.degrees(lat), 27 + math.degrees(lon)]
 
 
+def columns_of(path):
+    """The field names of a dBASE file."""
+    with open(path, 'rb') as file:
+        header = struct.unpack('<IHH', file.read(32)[4:12])[1]
+        return [file.read(32)[:11].split(b'\0')[0].decode() for _ in range((header - 33) // 32)]
+
+
 def position(row):
     """The building's [latitude, longitude], or None where the extract gives none."""
     columns = {name.casefold(): value for name, value in row.items()}
@@ -221,6 +228,7 @@ def main():
             with open(download(f'{base}.cpg', folder)) as file:
                 encoding = 'utf-8' if 'UTF' in file.read().upper() else 'latin-1'
             path = download(f'{base}.dbf', folder)
+            print(year, columns_of(path), flush=True)
             records = rows(path, encoding)
             found, located = addresses(records, official)
             for municipality, entry in found.items():
