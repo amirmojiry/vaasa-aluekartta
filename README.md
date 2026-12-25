@@ -170,6 +170,12 @@ The UI supports:
 
 Language is preserved in shareable URLs. Persian mode also uses RTL-aware presentation and localized number formatting where appropriate.
 
+## Housing prices and rents
+
+`public/data/housing.json` holds Statistics Finland's sale prices of old flats and terraced houses
+(by postal code, else municipality) and average rents of new non-subsidised contracts (by
+municipality, else region). Refresh it with `npm run housing:update`.
+
 ## Address video
 
 The address page can turn its figures into a vertical video of about 45 seconds. It is drawn on a

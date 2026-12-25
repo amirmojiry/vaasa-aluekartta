@@ -98,3 +98,12 @@ test('the address page saves from a dialog and has no search box', async ({ page
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible()
 })
+
+test('the address page says what buying and renting cost', async ({ page }) => {
+  await page.goto(
+    '/vaasa-aluekartta/?view=address&addressLat=63.0957&addressLon=21.6158&addressLabel=Kauppapuistikko%2010&lang=en',
+  )
+  await expect(page.getByRole('heading', { name: 'Buying and renting' })).toBeVisible()
+  await expect(page.getByText(/Old homes sold in postal code 65100/)).toBeVisible()
+  await expect(page.getByText(/New non-subsidised leases in Vaasa/)).toBeVisible()
+})
