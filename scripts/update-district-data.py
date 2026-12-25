@@ -120,26 +120,19 @@ def to_wgs84(easting, northing):
     return [math.degrees(lat), 27 + math.degrees(lon)]
 
 
-def columns_of(path):
-    """The field names of a dBASE file."""
+def positions_of(path):
+    """[latitude, longitude] of each record of a point shapefile, or None, in file order."""
     with open(path, 'rb') as file:
-        header = struct.unpack('<IHH', file.read(32)[4:12])[1]
-        return [file.read(32)[:11].split(b'\0')[0].decode() for _ in range((header - 33) // 32)]
-
-
-def position(row):
-    """The building's [latitude, longitude], or None where the extract gives none."""
-    columns = {name.casefold(): value for name, value in row.items()}
-    try:
-        first = float(columns['coordx'].replace(',', '.'))
-        second = float(columns['coordy'].replace(',', '.'))
-    except (KeyError, ValueError):
-        return None
-    # Northings are millions of metres and eastings are not, whichever column is which.
-    easting, northing = sorted((first, second))
-    if not (20_000 < easting < 800_000 and 6_600_000 < northing < 7_800_000):
-        return None
-    return to_wgs84(easting, northing)
+        file.seek(100)
+        while header := file.read(8):
+            content = file.read(struct.unpack('>II', header)[1] * 2)
+            # Point, PointZ and PointM all start with x and y.
+            if struct.unpack_from('<i', content)[0] not in (1, 11, 21):
+                yield None
+                continue
+            easting, northing = struct.unpack_from('<dd', content, 4)
+            inside = 20_000 < easting < 800_000 and 6_600_000 < northing < 7_800_000
+            yield to_wgs84(easting, northing) if inside else None
 
 
 def rows(path, encoding):
@@ -169,7 +162,7 @@ def addresses(records, official):
     """Addresses and district building positions of the trusted municipalities."""
     found, verified, total = {}, collections.Counter(), collections.Counter()
     positions = collections.defaultdict(lambda: collections.defaultdict(list))
-    for row in records:
+    for row, located in records:
         municipality, district = row['sijaintiku'], district_code(row['aanestysal'])
         number = re.match(r'\d*', row['katunumero'])[0]
         if not (municipality and district and number and row['postinumer']):
@@ -178,9 +171,8 @@ def addresses(records, official):
         good = bool(match) and name_key(match['name']) == name_key(row['aan_al_fi'])
         total[municipality] += 1
         verified[municipality] += good
-        point = good and position(row)
-        if point:
-            positions[municipality][district].append(point)
+        if good and located:
+            positions[municipality][district].append(located)
         for street in {row['katunimi_f'].casefold(), row['katunimi_s'].casefold()} - {''}:
             key = (street, row['postinumer'], number)
             entry = found.setdefault(municipality, {})
@@ -228,14 +220,16 @@ def main():
             with open(download(f'{base}.cpg', folder)) as file:
                 encoding = 'utf-8' if 'UTF' in file.read().upper() else 'latin-1'
             path = download(f'{base}.dbf', folder)
-            print(year, columns_of(path), flush=True)
-            records = rows(path, encoding)
+            shapes = download(f'{base}.shp', folder)
+            # The shapefile and its table list the buildings in the same order.
+            records = zip(rows(path, encoding), positions_of(shapes), strict=True)
             found, located = addresses(records, official)
             for municipality, entry in found.items():
                 merged[municipality].update(entry)
                 # Extracts are read newest first; an older one only fills gaps.
                 points[municipality] = located[municipality] | points[municipality]
             os.remove(path)
+            os.remove(shapes)
 
     assert sum(map(len, points.values())) > 1000, 'building positions are missing'
     assert len(merged) >= 270, f'only {len(merged)} municipalities'
