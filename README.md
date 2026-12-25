@@ -176,6 +176,11 @@ Language is preserved in shareable URLs. Persian mode also uses RTL-aware presen
 (by postal code, else municipality) and average rents of new non-subsidised contracts (by
 municipality, else region). Refresh it with `npm run housing:update`.
 
+## Building and heating
+
+The address page asks the open Ryhti building register (Syke, CC BY 4.0) from the visitor's browser
+for the building at the searched house number: its type and heating. Nothing is stored.
+
 ## Address video
 
 The address page can turn its figures into a vertical video of about 45 seconds. It is drawn on a

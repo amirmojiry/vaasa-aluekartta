@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 
 import L, { type Map } from 'leaflet'
 
 import AddressActions from '@/components/address/AddressActions.vue'
+import BuildingCard from '@/components/address/BuildingCard.vue'
 import HousingCard from '@/components/address/HousingCard.vue'
 import PartyLogo from '@/components/ui/PartyLogo.vue'
 import Pictogram from '@/components/ui/Pictogram.vue'
@@ -425,6 +426,12 @@ onBeforeUnmount(() => {
               </div>
             </dl>
           </section>
+
+          <BuildingCard
+            v-if="address && postal"
+            :label="address.displayName"
+            :municipality="town.code"
+          />
 
           <HousingCard
             v-if="postal"
