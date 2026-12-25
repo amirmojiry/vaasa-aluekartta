@@ -336,7 +336,6 @@ watch([() => props.metric, level], () => {
 
 <style scoped>
 .analysis-page {
-  min-height: 100vh;
   background: #f3f0e8;
   color: var(--ink);
 }
