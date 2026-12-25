@@ -313,6 +313,8 @@ test('saves addresses under custom names and compares them', async ({ page }) =>
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
   ).toBe(true)
+  await expect(page.getByRole('heading', { name: 'Buying and renting' })).toBeVisible()
+  await expect(page.getByText(/about €.* a month for 50 m²/).first()).toBeVisible()
 })
 
 test('restores a shared major-area URL', async ({ page }) => {

@@ -858,3 +858,18 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* A price with its amount gets a line of its own, leaving the name and bar their room. */
+.compare-row li.has-detail:not(.address-votes li) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  padding-block: 0.4rem;
+}
+
+.compare-row li.has-detail .compare-row__value {
+  grid-column: 1 / -1;
+}
+
+.compare-row__value small {
+  color: #65736f;
+  font-weight: 400;
+}

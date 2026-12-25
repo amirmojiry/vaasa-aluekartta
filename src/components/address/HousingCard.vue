@@ -7,12 +7,12 @@ import HousingCalculator from '@/components/address/HousingCalculator.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 
 import CardHeading from '@/components/ui/CardHeading.vue'
+import { HOME_KIND_NAMES } from '@/housingI18n'
 import { localeForLanguage, useI18n, type AppLanguage } from '@/i18n'
 import {
   EXAMPLE_SIZE,
   fetchHousing,
   housingFigures,
-  type HomeKind,
   type HousingSnapshot,
 } from '@/services/housing'
 
@@ -27,7 +27,6 @@ interface Messages {
   about: (amount: string, size: string) => string
   aboutMonthly: (amount: string, size: string) => string
   sales: (count: string) => string
-  kinds: Record<HomeKind, string>
   inPostal: (code: string, year: string) => string
   inTown: (city: string, year: string) => string
   rentTown: (city: string, quarter: string) => string
@@ -51,14 +50,6 @@ const MESSAGES: Record<AppLanguage, Messages> = {
     about: (amount, size) => `about ${amount} for ${size} m²`,
     aboutMonthly: (amount, size) => `about ${amount} a month for ${size} m²`,
     sales: (count) => `${count} sales`,
-    kinds: {
-      one: 'One-room flat',
-      two: 'Two-room flat',
-      three: 'Three rooms or more',
-      terraced: 'Terraced house',
-      blocks: 'Flat in a block',
-      all: 'All homes',
-    },
     inPostal: (code, year) => `Old homes sold in postal code ${code}, ${year}.`,
     inTown: (city, year) =>
       `Not published for this postal code, so these are for all of ${city}, ${year}.`,
@@ -83,14 +74,6 @@ const MESSAGES: Record<AppLanguage, Messages> = {
     about: (amount, size) => `noin ${amount}, ${size} m²`,
     aboutMonthly: (amount, size) => `noin ${amount}/kk, ${size} m²`,
     sales: (count) => `${count} kauppaa`,
-    kinds: {
-      one: 'Yksiö',
-      two: 'Kaksio',
-      three: 'Kolmio tai suurempi',
-      terraced: 'Rivitalo',
-      blocks: 'Kerrostaloasunto',
-      all: 'Kaikki asunnot',
-    },
     inPostal: (code, year) => `Vanhojen asuntojen kaupat postinumeroalueella ${code}, ${year}.`,
     inTown: (city, year) =>
       `Postinumeroalueelta ei julkaista, joten luvut koskevat koko kuntaa (${city}), ${year}.`,
@@ -115,14 +98,6 @@ const MESSAGES: Record<AppLanguage, Messages> = {
     about: (amount, size) => `حدود ${amount} برای ${size} متر`,
     aboutMonthly: (amount, size) => `حدود ${amount} در ماه برای ${size} متر`,
     sales: (count) => `${count} معامله`,
-    kinds: {
-      one: 'آپارتمان یک‌اتاقه',
-      two: 'آپارتمان دواتاقه',
-      three: 'سه اتاق و بیشتر',
-      terraced: 'خانهٔ ردیفی',
-      blocks: 'آپارتمان',
-      all: 'همهٔ خانه‌ها',
-    },
     inPostal: (code, year) => `خانه‌های دست‌دوم فروخته‌شده در کد پستی ${code}، سال ${year}.`,
     inTown: (city, year) =>
       `برای این کد پستی منتشر نشده، پس این عددها برای کل ${city} است، سال ${year}.`,
@@ -205,7 +180,7 @@ onMounted(async () => {
     <template v-if="figures.sales">
       <dl class="address-stats">
         <div v-for="row in figures.sales.rows" :key="row.kind">
-          <dt>{{ text.kinds[row.kind] }}</dt>
+          <dt>{{ HOME_KIND_NAMES[language][row.kind] }}</dt>
           <dd>
             <strong>{{ text.perMetre(euros(row.perMetre)) }}</strong>
             <span>
@@ -234,7 +209,7 @@ onMounted(async () => {
       </button>
       <dl class="address-stats">
         <div v-for="row in figures.rents.rows" :key="row.kind">
-          <dt>{{ text.kinds[row.kind] }}</dt>
+          <dt>{{ HOME_KIND_NAMES[language][row.kind] }}</dt>
           <dd>
             <strong>{{ text.perMetre(euros(row.perMetre, 2)) }}</strong>
             <span>
