@@ -7,6 +7,7 @@ import PartyAnalysisPage from '@/components/analysis/PartyAnalysisPage.vue'
 import AreaDetail from '@/components/areas/AreaDetail.vue'
 import PienalueDetail from '@/components/areas/PienalueDetail.vue'
 import AddressSearch from '@/components/map/AddressSearch.vue'
+import RotatingExamples from '@/components/RotatingExamples.vue'
 import SiteHeader, { type SiteSection } from '@/components/SiteHeader.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import NationPage from '@/components/nation/NationPage.vue'
@@ -67,6 +68,7 @@ const { t } = useI18n()
     <h1>{{ t('homeTitle') }}</h1>
     <p>{{ t('homeLead') }}</p>
     <AddressSearch />
+    <RotatingExamples />
   </main>
 
   <SiteFooter />

@@ -1,24 +1,27 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import AddressSearch from '@/components/map/AddressSearch.vue'
 import { localeForLanguage, useI18n } from '@/i18n'
 import { SAVED_MESSAGES } from '@/savedI18n'
 import { shortAddress } from '@/services/addressFormat'
 import {
+  comparedIds,
   loadSavedAddresses,
   MAX_COMPARED,
   MAX_NAME_LENGTH,
   MIN_COMPARED,
   removeAddress,
   saveAddress,
+  setCompared,
   type SavedAddress,
 } from '@/services/savedAddresses'
 
 const { buildUrl, language } = useI18n()
 const text = computed(() => SAVED_MESSAGES[language.value])
 const addresses = ref(loadSavedAddresses())
-const selected = ref<string[]>([])
+const selected = ref<string[]>([...comparedIds.value])
+watch(selected, (ids) => setCompared(ids))
 const editing = ref('')
 const draft = ref('')
 const failed = ref(false)

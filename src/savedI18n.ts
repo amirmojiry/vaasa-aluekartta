@@ -32,6 +32,11 @@ export interface SavedMessages {
   savedShort: string
   videoShort: string
   close: string
+  compareShort: string
+  compareAdded: (count: string) => string
+  compareRemoved: string
+  compareFull: string
+  compareOpen: string
 }
 
 const en: SavedMessages = {
@@ -67,6 +72,11 @@ const en: SavedMessages = {
   savedShort: 'Saved',
   videoShort: 'Video',
   close: 'Close',
+  compareShort: 'Add to comparison',
+  compareAdded: (count) => `Added to the comparison (${count}).`,
+  compareRemoved: 'Taken off the comparison.',
+  compareFull: 'The comparison holds five addresses already.',
+  compareOpen: 'Open',
 }
 
 const fi: SavedMessages = {
@@ -102,6 +112,11 @@ const fi: SavedMessages = {
   savedShort: 'Tallennettu',
   videoShort: 'Video',
   close: 'Sulje',
+  compareShort: 'Lisää vertailuun',
+  compareAdded: (count) => `Lisätty vertailuun (${count}).`,
+  compareRemoved: 'Poistettu vertailusta.',
+  compareFull: 'Vertailussa on jo viisi osoitetta.',
+  compareOpen: 'Avaa',
 }
 
 const fa: SavedMessages = {
@@ -137,6 +152,11 @@ const fa: SavedMessages = {
   savedShort: 'ذخیره‌شده',
   videoShort: 'ویدیو',
   close: 'بستن',
+  compareShort: 'افزودن به مقایسه',
+  compareAdded: (count) => `به فهرست مقایسه اضافه شد (${count}).`,
+  compareRemoved: 'از فهرست مقایسه برداشته شد.',
+  compareFull: 'فهرست مقایسه پنج نشانی دارد و پر است.',
+  compareOpen: 'دیدن فهرست',
 }
 
 export const SAVED_MESSAGES: Record<AppLanguage, SavedMessages> = { en, fi, fa }

@@ -104,6 +104,7 @@ test('the address page says what buying and renting cost', async ({ page }) => {
     '/vaasa-aluekartta/?view=address&addressLat=63.0957&addressLon=21.6158&addressLabel=Kauppapuistikko%2010&lang=en',
   )
   await expect(page.getByRole('heading', { name: 'Buying and renting' })).toBeVisible()
+  await page.locator('#prices').getByRole('button', { name: 'About this section' }).click()
   await expect(page.getByText(/Old homes sold in postal code 65100/)).toBeVisible()
   await expect(page.getByText(/New non-subsidised leases in Vaasa/)).toBeVisible()
 })
@@ -122,4 +123,22 @@ test('the address page shows how the building is heated', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Building and heating' })).toBeVisible()
   await expect(page.getByText('District heating')).toBeVisible()
   await expect(page.getByText('Block of flats', { exact: true })).toBeVisible()
+})
+
+test('the chosen way of moving is kept for the next address', async ({ page }) => {
+  const address = (lat: string) =>
+    `/vaasa-aluekartta/?view=address&addressLat=${lat}&addressLon=21.6158&addressLabel=Kauppapuistikko%2010&lang=en`
+  await page.goto(address('63.0957'))
+  await page.getByRole('radio', { name: 'By bicycle' }).check()
+  await page.goto(address('63.0970'))
+  await expect(page.getByRole('radio', { name: 'By bicycle' })).toBeChecked()
+})
+
+test('an address can be put on the comparison list from its page', async ({ page }) => {
+  await page.goto(
+    '/vaasa-aluekartta/?view=address&addressLat=63.0957&addressLon=21.6158&addressLabel=Kauppapuistikko%2010&lang=en',
+  )
+  await page.getByRole('button', { name: 'Add to comparison' }).click()
+  await page.getByRole('status').getByRole('link', { name: 'Open' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Kauppapuistikko 10' })).toBeChecked()
 })
