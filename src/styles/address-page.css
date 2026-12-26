@@ -1002,3 +1002,49 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+.company-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.company-fields li {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--cream);
+  font-size: 0.85rem;
+}
+
+.company-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.company-list li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  overflow-wrap: anywhere;
+}
+
+.company-list li > a {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.company-list small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  color: #65736f;
+}

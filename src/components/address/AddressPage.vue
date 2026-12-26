@@ -4,6 +4,7 @@ import L, { type Map } from 'leaflet'
 
 import AddressActions from '@/components/address/AddressActions.vue'
 import BuildingCard from '@/components/address/BuildingCard.vue'
+import CompaniesCard from '@/components/address/CompaniesCard.vue'
 import CopyButton from '@/components/ui/CopyButton.vue'
 import { BUILDING_TEXT } from '@/buildingI18n'
 import { folded, setFolded } from '@/services/collapsedSections'
@@ -673,6 +674,12 @@ onBeforeUnmount(() => {
             </ol>
           </section>
         </template>
+
+        <CompaniesCard
+          v-if="!loading && postal"
+          :postal-code="postal.code"
+          :address="houseNumber"
+        />
 
         <section v-show="!loading" class="address-card">
           <CardHeading fold-id="map">

@@ -187,6 +187,12 @@ Journey times are estimates from straight-line distance (`src/services/travel.ts
 timetables. The video's five pieces are written as notes in `src/services/videoMusic.ts` and played by
 the browser's synthesiser.
 
+## New businesses
+
+The address page asks PRH's open company register (CC BY 4.0) from the visitor's browser for what
+was registered in the postal code in the last 12 months. Nothing is stored, and flat numbers and
+«care of» names are not shown.
+
 ## Searching by coordinates
 
 The search box also takes coordinates and full Google Maps links. The addresses within 100 m are

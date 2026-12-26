@@ -209,3 +209,26 @@ test('a folded box stays folded on the next address and extra buildings can be s
   )
   await expect(page.getByRole('button', { name: 'Buying: calculator' })).toBeHidden()
 })
+
+test('new businesses of the postal code are listed, the house number first', async ({ page }) => {
+  await page.route('https://avoindata.prh.fi/**', (route) => {
+    const company = (name: string, buildingNumber: string) => ({
+      businessId: { value: name },
+      registrationDate: '2026-05-01',
+      names: [{ name, type: '1' }],
+      mainBusinessLine: { type: '56110' },
+      addresses: [{ type: 1, street: 'Kauppapuistikko', buildingNumber, postCode: '65100' }],
+    })
+    return route.fulfill({
+      json: {
+        totalResults: 2,
+        companies: [company('Elsewhere Oy', '2'), company('Here Oy', '10')],
+      },
+    })
+  })
+  await page.goto(
+    '/vaasa-aluekartta/?view=address&addressLat=63.0957&addressLon=21.6158&addressLabel=Kauppapuistikko%2010&lang=en',
+  )
+  await expect(page.getByRole('heading', { name: 'Registered at this house number' })).toBeVisible()
+  await expect(page.locator('#companies .company-list li').first()).toContainText('Here Oy')
+})

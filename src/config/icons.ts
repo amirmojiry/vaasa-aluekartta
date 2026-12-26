@@ -93,6 +93,7 @@ export const FIGURE_ICONS: Record<string, typeof Bus> = {
 }
 
 export const SECTION_ICONS = {
+  companies: Briefcase,
   building: Building2,
   prices: Tag,
   highlights: Sparkles,
