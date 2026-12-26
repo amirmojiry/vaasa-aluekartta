@@ -231,4 +231,7 @@ test('new businesses of the postal code are listed, the house number first', asy
   )
   await expect(page.getByRole('heading', { name: 'Registered at this house number' })).toBeVisible()
   await expect(page.locator('#companies .company-list li').first()).toContainText('Here Oy')
+  await page.getByRole('button', { name: /Accommodation and food/ }).click()
+  await expect(page.getByRole('heading', { name: 'Accommodation and food' })).toBeVisible()
+  await expect(page.locator('#companies .company-list li')).toHaveCount(2)
 })

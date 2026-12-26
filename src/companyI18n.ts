@@ -12,6 +12,7 @@ interface Messages {
   here: string
   latest: string
   website: string
+  more: (count: string) => string
   note: (code: string) => string
   groups: Record<Group, string>
 }
@@ -28,6 +29,7 @@ export const COMPANY_TEXT: Record<AppLanguage, Messages> = {
     here: 'Registered at this house number',
     latest: 'Latest',
     website: 'Website',
+    more: (count) => `Show more (${count} left)`,
     note: (code) =>
       `Companies and other organisations entered in the Trade Register with an address in ${code}; housing companies are left out. A registered address is not always where the work is done. The postal code is sent to PRH.`,
     groups: {
@@ -64,6 +66,7 @@ export const COMPANY_TEXT: Record<AppLanguage, Messages> = {
     here: 'Rekisteröity tähän numeroon',
     latest: 'Uusimmat',
     website: 'Verkkosivu',
+    more: (count) => `Näytä lisää (${count} jäljellä)`,
     note: (code) =>
       `Kaupparekisteriin merkityt yritykset ja yhteisöt, joiden osoite on alueella ${code}; asunto-osakeyhtiöt on jätetty pois. Rekisteriosoite ei aina ole toimipaikka. Postinumero lähetetään PRH:lle.`,
     groups: {
@@ -100,6 +103,7 @@ export const COMPANY_TEXT: Record<AppLanguage, Messages> = {
     here: 'ثبت‌شده در همین پلاک',
     latest: 'تازه‌ترین‌ها',
     website: 'وب‌سایت',
+    more: (count) => `نمایش بیشتر (${count} مورد دیگر)`,
     note: (code) =>
       `شرکت‌ها و سازمان‌هایی که با نشانی کد پستی ${code} در دفتر ثبت آمده‌اند؛ شرکت‌های مسکن حذف شده‌اند. نشانی ثبتی همیشه محل کار نیست. کد پستی به PRH فرستاده می‌شود.`,
     groups: {
