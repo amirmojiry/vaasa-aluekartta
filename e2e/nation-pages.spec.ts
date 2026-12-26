@@ -234,4 +234,29 @@ test('new businesses of the postal code are listed, the house number first', asy
   await page.getByRole('button', { name: /Accommodation and food/ }).click()
   await expect(page.getByRole('heading', { name: 'Accommodation and food' })).toBeVisible()
   await expect(page.locator('#companies .company-list li')).toHaveCount(2)
+  await expect(page.getByRole('link', { name: 'Kauppapuistikko 2', exact: true })).toHaveAttribute(
+    'href',
+    /q=Kauppapuistikko\+2%2C\+Vaasa&town=905&go=1/,
+  )
+})
+
+test('a company address opens its own page from the building register', async ({ page }) => {
+  await page.route('https://paikkatiedot.ymparisto.fi/**', (route) =>
+    route.fulfill({
+      json: {
+        features: [
+          {
+            geometry: { coordinates: [21.6158, 63.0957] },
+            properties: {
+              address_fin: 'Kauppapuistikko 2',
+              postal_code: '65100',
+              postal_office_fin: 'VAASA',
+            },
+          },
+        ],
+      },
+    }),
+  )
+  await page.goto('/vaasa-aluekartta/?q=Kauppapuistikko+2%2C+Vaasa&town=905&go=1&lang=en')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Kauppapuistikko 2')
 })

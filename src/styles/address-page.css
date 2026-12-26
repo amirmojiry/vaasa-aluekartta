@@ -1057,3 +1057,11 @@
   gap: 0.25rem 0.75rem;
   color: #65736f;
 }
+
+/* The street of a company is a link of its own; give a finger something to press. */
+.company-list small a {
+  display: inline-block;
+  padding-block: 0.35rem;
+  color: var(--green);
+  text-decoration: underline;
+}

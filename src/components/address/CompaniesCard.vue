@@ -21,9 +21,18 @@ const FIELD_STEP = 20
 
 const props = defineProps<{
   postalCode: string
+  /** The town's Finnish name, which the address search knows it by, and its code. */
+  town: string
+  townCode: string
   address: { street: string; number: number } | null
 }>()
-const { language } = useI18n()
+const { language, buildUrl } = useI18n()
+const searchHref = (item: Company) =>
+  buildUrl({
+    q: `${`${item.street} ${item.number}`.trim()}, ${props.town}`,
+    town: props.townCode,
+    go: '1',
+  })
 const text = computed(() => COMPANY_TEXT[language.value])
 const result = shallowRef<{ companies: Company[]; partial: boolean } | null>(null)
 const failed = shallowRef(false)
@@ -131,7 +140,9 @@ watch(
             </a>
             <span>{{ field(item) }}</span>
             <small>
-              <bdi v-if="item.street">{{ item.street }} {{ item.number }}</bdi>
+              <a v-if="item.street" :href="searchHref(item)">
+                <bdi>{{ item.street }} {{ item.number }}</bdi>
+              </a>
               <span>{{ day(item.registered) }}</span>
               <a v-if="item.website" :href="item.website" target="_blank" rel="noreferrer nofollow">
                 {{ text.website }}

@@ -20,19 +20,23 @@ export interface AddressFeature {
 const titled = (name: string) =>
   name.toLocaleLowerCase('fi').replace(/(^|[\s-])\p{L}/gu, (first) => first.toLocaleUpperCase('fi'))
 
+function labelOf(properties: AddressFeature['properties']): string | null {
+  const street = properties.address_fin || properties.address_swe
+  const town = properties.postal_office_fin || properties.postal_office_swe
+  return street
+    ? [street, properties.postal_code, town && titled(String(town))].filter(Boolean).join(', ')
+    : null
+}
+
 /** One entry per address, nearest first, within the radius. */
 export function nearest(features: AddressFeature[], point: Point): NearbyAddress[] {
   const found = new Map<string, NearbyAddress>()
   const east = METRES_PER_DEGREE * Math.cos((point.lat * Math.PI) / 180)
   for (const { geometry, properties } of features) {
-    const street = properties.address_fin || properties.address_swe
+    const label = labelOf(properties)
     const [lon, lat] = geometry?.coordinates ?? []
-    if (!street || lat === undefined || lon === undefined) continue
+    if (!label || lat === undefined || lon === undefined) continue
     const metres = Math.hypot((lat - point.lat) * METRES_PER_DEGREE, (lon - point.lon) * east)
-    const town = properties.postal_office_fin || properties.postal_office_swe
-    const label = [street, properties.postal_code, town && titled(String(town))]
-      .filter(Boolean)
-      .join(', ')
     const known = found.get(label)
     if (metres <= SEARCH_RADIUS && (!known || metres < known.metres))
       found.set(label, { label, lat, lon, metres })
@@ -51,4 +55,29 @@ export async function fetchNearbyAddresses(point: Point): Promise<NearbyAddress[
   const response = await fetch(`${ADDRESSES}?${query}`)
   if (!response.ok) throw new Error(`Ryhti returned HTTP ${response.status}`)
   return nearest(((await response.json()) as { features: AddressFeature[] }).features, point)
+}
+
+/**
+ * A numbered street of a municipality, by either of its names. The register knows house
+ * numbers that the map search lacks. Null when it has no such address.
+ */
+export async function findRegisteredAddress(
+  street: string,
+  number: number,
+  municipality: string,
+): Promise<{ label: string; lat: number; lon: number } | null> {
+  const quoted = (value: string) => `'${value.replaceAll("'", "''")}'`
+  const name = quoted(street)
+  const query = new URLSearchParams({
+    f: 'application/json',
+    limit: '1',
+    filter: `(address_name_fin=${name} OR address_name_swe=${name}) AND number_part_of_address_number=${number} AND municipality_number=${quoted(municipality)}`,
+    'filter-lang': 'cql-text',
+  })
+  const response = await fetch(`${ADDRESSES}?${query}`)
+  if (!response.ok) throw new Error(`Ryhti returned HTTP ${response.status}`)
+  const [found] = ((await response.json()) as { features: AddressFeature[] }).features
+  const label = found && labelOf(found.properties)
+  const [lon, lat] = found?.geometry?.coordinates ?? []
+  return label && lat !== undefined && lon !== undefined ? { label, lat, lon } : null
 }
