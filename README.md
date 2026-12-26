@@ -187,6 +187,12 @@ Journey times are estimates from straight-line distance (`src/services/travel.ts
 timetables. The video's five pieces are written as notes in `src/services/videoMusic.ts` and played by
 the browser's synthesiser.
 
+## Searching by coordinates
+
+The search box also takes coordinates and full Google Maps links. The addresses within 100 m are
+asked from the Ryhti register (Syke, CC BY 4.0) in the visitor's browser; short map links cannot be
+followed without a server, and the page says so.
+
 ## Address video
 
 The address page can turn its figures into a vertical video of about 45 seconds. It is drawn on a

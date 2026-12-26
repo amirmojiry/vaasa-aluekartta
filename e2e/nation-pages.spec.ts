@@ -169,3 +169,20 @@ test('an address without a number leads back to the filled search, and can be co
   await page.getByRole('link', { name: 'Edit the address in the search' }).click()
   await expect(page.getByRole('searchbox')).toHaveValue('Kauppapuistikko, Vaasa')
 })
+
+test('coordinates list the addresses around them', async ({ page }) => {
+  await page.route('https://paikkatiedot.ymparisto.fi/**', (route) => {
+    const at = (address_fin: string, lat: number) => ({
+      geometry: { coordinates: [23.829131, lat] },
+      properties: { address_fin, postal_code: '33530', postal_office_fin: 'TAMPERE' },
+    })
+    return route.fulfill({
+      json: { features: [at('Uudenkylänkuja 1', 61.4951), at('Keltinkatu 4', 61.4955)] },
+    })
+  })
+  await page.goto('/vaasa-aluekartta/?lang=en')
+  await page.getByRole('searchbox').fill('61.495047, 23.829131')
+  await page.getByRole('button', { name: 'Search' }).click()
+  await page.getByRole('link', { name: 'Uudenkylänkuja 1, 33530, Tampere' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Uudenkylänkuja 1')
+})

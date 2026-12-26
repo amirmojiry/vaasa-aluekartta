@@ -2,11 +2,14 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import PlaceLoader from '@/components/ui/PlaceLoader.vue'
+import { COORDINATE_TEXT } from '@/coordinateI18n'
 import type { GeocodedAddress } from '@/domain/addressSearch'
 import { localeForLanguage, useI18n } from '@/i18n'
 import { SAVED_MESSAGES } from '@/savedI18n'
 import { shortAddress } from '@/services/addressFormat'
 import { lookupAddress } from '@/services/addressSuggestions'
+import { parsePosition, type Point, type Position } from '@/services/coordinates'
+import { fetchNearbyAddresses, SEARCH_RADIUS, type NearbyAddress } from '@/services/nearbyAddresses'
 import { savedCount } from '@/services/savedAddresses'
 
 const { buildUrl, language } = useI18n()
@@ -49,6 +52,44 @@ function addressHref(address: GeocodedAddress): string {
     addressLon: address.lon,
     addressLabel: address.displayName,
   })
+}
+
+const near = ref<NearbyAddress[]>([])
+/** The point itself, offered when no address could be listed for it. */
+const bare = ref<Point | null>(null)
+const coordinate = computed(() => COORDINATE_TEXT[language.value])
+const whole = (value: number) =>
+  new Intl.NumberFormat(localeForLanguage(language.value)).format(Math.round(value))
+
+const pointLabel = (point: Point) => `${point.lat.toFixed(6)}, ${point.lon.toFixed(6)}`
+const nearHref = (item: { lat: number; lon: number; label: string }) =>
+  buildUrl({
+    view: 'address',
+    addressLat: item.lat,
+    addressLon: item.lon,
+    addressLabel: item.label,
+  })
+
+/** Returns true when the next page is on its way. */
+async function searchPosition(position: Position): Promise<boolean> {
+  if (position.kind !== 'point') {
+    status.value = coordinate.value[position.kind]
+    return false
+  }
+  const { point } = position
+  const found = await fetchNearbyAddresses(point).catch(() => null)
+  if (found?.length === 1) {
+    window.location.assign(nearHref(found[0]!))
+    return true
+  }
+  if (found?.length) {
+    near.value = found
+    status.value = coordinate.value.choose(whole(SEARCH_RADIUS))
+  } else {
+    bare.value = point
+    status.value = found ? coordinate.value.none(whole(SEARCH_RADIUS)) : coordinate.value.failed
+  }
+  return false
 }
 
 const searching = ref(false)
@@ -116,6 +157,14 @@ async function submitSearch(): Promise<void> {
   searching.value = true
   status.value = ''
   places.value = []
+  near.value = []
+  bare.value = null
+
+  const position = parsePosition(normalized)
+  if (position) {
+    if (!(await searchPosition(position))) searching.value = false
+    return
+  }
 
   try {
     const result = await lookupAddress(normalized, language.value, lastTown())
@@ -147,6 +196,7 @@ async function submitSearch(): Promise<void> {
           id="vaasa-address-search"
           ref="input"
           v-model="query"
+          :dir="query ? 'auto' : undefined"
           type="search"
           autocomplete="street-address"
           :placeholder="messages.placeholder"
@@ -165,7 +215,18 @@ async function submitSearch(): Promise<void> {
           <a :href="addressHref(place)" dir="auto">{{ label(place) }}</a>
         </li>
       </ul>
+      <ul v-if="near.length" class="address-search__suggestions">
+        <li v-for="item in near" :key="item.label">
+          <a :href="nearHref(item)" dir="auto">{{ item.label }}</a>
+          <small>{{ coordinate.metres(whole(item.metres)) }}</small>
+        </li>
+      </ul>
+      <a v-if="bare" :href="nearHref({ ...bare, label: pointLabel(bare) })">
+        {{ coordinate.showPoint }}
+      </a>
     </div>
+
+    <p class="address-search__hint">{{ coordinate.hint }}</p>
 
     <a class="address-search__source" :href="buildUrl({ view: 'saved' })">
       {{ savedLabel }}

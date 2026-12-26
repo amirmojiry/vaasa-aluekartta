@@ -942,3 +942,14 @@
 .building-summary ul {
   line-height: 1.9;
 }
+
+.address-search__hint {
+  margin: 0.6rem 0 0;
+  color: #65736f;
+  font-size: 0.8rem;
+}
+
+.address-search__suggestions li small {
+  margin-inline-start: 0.5rem;
+  color: #65736f;
+}
