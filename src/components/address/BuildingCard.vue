@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** A few sentences about what stands at the house number, or how to ask for them. */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 import { BUILDING_TEXT } from '@/buildingI18n'
 import CardHeading from '@/components/ui/CardHeading.vue'
@@ -16,6 +16,7 @@ const props = defineProps<{
   searchHref: string
 }>()
 const { language } = useI18n()
+const all = ref(false)
 const text = computed(() => BUILDING_TEXT(language.value))
 const number = (value: number) =>
   new Intl.NumberFormat(localeForLanguage(language.value), { useGrouping: false }).format(value)
@@ -68,16 +69,25 @@ function entry(building: Building): string {
     <template v-else-if="props.buildings?.length">
       <p>{{ text.several(number(props.buildings.length)) }}</p>
       <ul>
-        <li v-for="(building, index) in props.buildings.slice(0, SHOWN)" :key="index">
+        <li
+          v-for="(building, index) in props.buildings.slice(0, all ? undefined : SHOWN)"
+          :key="index"
+        >
           {{ entry(building) }}
         </li>
       </ul>
-      <p v-if="props.buildings.length > SHOWN">
-        {{ text.more(number(props.buildings.length - SHOWN)) }}
-      </p>
+      <button
+        v-if="props.buildings.length > SHOWN"
+        type="button"
+        class="building-summary__more"
+        :aria-expanded="all"
+        @click="all = !all"
+      >
+        {{ all ? text.fewer : text.more(number(props.buildings.length - SHOWN)) }}
+      </button>
     </template>
     <p v-else>
-      <template v-if="asked">{{ text.noRecord }} </template>{{ text.addNumber }}
+      {{ asked ? `${text.noRecord} ${text.addNumber}` : text.addNumber }}
       <a :href="searchHref">{{ text.search }}</a>
     </p>
   </section>

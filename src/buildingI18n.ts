@@ -110,6 +110,7 @@ interface Messages {
   unnamed: string
   several: (count: string) => string
   more: (count: string) => string
+  fewer: string
   age: (age: string, year: string) => string
   newThisYear: (year: string) => string
   heating: (source: string) => string
@@ -130,6 +131,7 @@ const MESSAGES: Record<AppLanguage, Messages> = {
     stands: (purpose) => `The building at this number: ${purpose}.`,
     unnamed: 'A building stands at this number.',
     several: (count) => `${count} buildings are registered at this number:`,
+    fewer: 'Show fewer',
     more: (count) => `And ${count} more.`,
     age: (age, year) => `It is ${age} years old (built ${year}).`,
     newThisYear: (year) => `It was built this year (${year}).`,
@@ -149,6 +151,7 @@ const MESSAGES: Record<AppLanguage, Messages> = {
     stands: (purpose) => `Tällä numerolla on rakennus: ${purpose}.`,
     unnamed: 'Tällä numerolla on rakennus.',
     several: (count) => `Tällä numerolla on ${count} rakennusta:`,
+    fewer: 'Näytä vähemmän',
     more: (count) => `Ja ${count} muuta.`,
     age: (age, year) => `Ikää ${age} vuotta (valmistunut ${year}).`,
     newThisYear: (year) => `Valmistunut tänä vuonna (${year}).`,
@@ -168,6 +171,7 @@ const MESSAGES: Record<AppLanguage, Messages> = {
     stands: (purpose) => `در این پلاک یک ${purpose} قرار دارد.`,
     unnamed: 'در این پلاک یک ساختمان قرار دارد.',
     several: (count) => `در این پلاک ${count} ساختمان ثبت شده است:`,
+    fewer: 'نمایش کمتر',
     more: (count) => `و ${count} ساختمان دیگر.`,
     age: (age, year) => `${age} سال قدمت دارد (سال ساخت: ${year}).`,
     newThisYear: (year) => `امسال ساخته شده است (${year}).`,

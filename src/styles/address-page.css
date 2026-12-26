@@ -611,7 +611,7 @@
   min-width: 0;
 }
 
-.card-heading button {
+.card-heading > button {
   flex: none;
   display: grid;
   place-items: center;
@@ -627,7 +627,7 @@
   cursor: pointer;
 }
 
-.card-heading button.is-open {
+.card-heading > button.is-open {
   background: var(--green);
   color: #fff;
 }
@@ -952,4 +952,53 @@
 .address-search__suggestions li small {
   margin-inline-start: 0.5rem;
   color: #65736f;
+}
+
+.card-heading__fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.card-heading__fold .ui-icon:last-child {
+  flex: none;
+  transition: transform 0.2s ease;
+}
+
+.card-heading__fold[aria-expanded='false'] .ui-icon:last-child {
+  transform: rotate(-90deg);
+}
+
+[dir='rtl'] .card-heading__fold[aria-expanded='false'] .ui-icon:last-child {
+  transform: rotate(90deg);
+}
+
+.address-card:has(> .card-heading.is-folded) > :not(.card-heading) {
+  display: none !important;
+}
+
+.address-card > .card-heading.is-folded h2 {
+  margin-bottom: 0;
+}
+
+.building-summary__more {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }

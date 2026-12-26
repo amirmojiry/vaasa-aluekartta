@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import L, { type Map } from 'leaflet'
 
 import AddressActions from '@/components/address/AddressActions.vue'
 import BuildingCard from '@/components/address/BuildingCard.vue'
 import CopyButton from '@/components/ui/CopyButton.vue'
 import { BUILDING_TEXT } from '@/buildingI18n'
+import { folded, setFolded } from '@/services/collapsedSections'
 import { fetchBuildings, streetAndNumber, type Building } from '@/services/buildingInfo'
 import HousingCard from '@/components/address/HousingCard.vue'
 import TravelPicker from '@/components/address/TravelPicker.vue'
@@ -311,6 +312,17 @@ onMounted(async () => {
   ).catch(() => [])
 })
 
+// A map drawn in a folded box has no size to measure until the box opens.
+watch(
+  () => folded.value.includes('map'),
+  async (hidden) => {
+    if (hidden || !map || !address) return
+    await nextTick()
+    map.invalidateSize()
+    map.setView([address.lat, address.lon], map.getZoom())
+  },
+)
+
 onBeforeUnmount(() => {
   map?.remove()
   map = null
@@ -385,14 +397,27 @@ onBeforeUnmount(() => {
             :search-href="searchHref"
           />
 
+          <HousingCard
+            v-if="postal"
+            :postal-code="postal.code"
+            :municipality="town.code"
+            :city="cityName"
+          />
+
           <section class="address-card" aria-labelledby="highlights-title">
-            <h2 id="highlights-title">
-              <component :is="SECTION_ICONS.highlights" class="ui-icon" />{{ text.highlights }}
-            </h2>
+            <CardHeading title-id="highlights-title" fold-id="highlights">
+              <template #title>
+                <component :is="SECTION_ICONS.highlights" class="ui-icon" />{{ text.highlights }}
+              </template>
+            </CardHeading>
             <p v-if="!highlights.length">{{ text.noHighlights(cityName) }}</p>
             <ul v-else class="address-highlights">
               <li v-for="item in highlights" :key="item.key">
-                <a class="has-watermark" :href="item.href">
+                <a
+                  class="has-watermark"
+                  :href="item.href"
+                  @click="setFolded(item.href.slice(1), false)"
+                >
                   <component :is="item.icon" class="watermark" aria-hidden="true" />
                   <strong>{{ item.title }}</strong>
                   <span>{{ item.detail }}</span>
@@ -402,7 +427,7 @@ onBeforeUnmount(() => {
           </section>
 
           <section v-if="places.length" id="daily-life" class="address-card">
-            <CardHeading>
+            <CardHeading fold-id="daily-life">
               <template #title>
                 <component :is="SECTION_ICONS.daily" class="ui-icon" />{{ text.daily }}
               </template>
@@ -441,7 +466,7 @@ onBeforeUnmount(() => {
           </section>
 
           <section v-if="postalIndicators.length" id="residents" class="address-card">
-            <CardHeading>
+            <CardHeading fold-id="residents">
               <template #title>
                 <component :is="SECTION_ICONS.residents" class="ui-icon" />{{ text.residents }}
                 <small>{{ year(postal!.statisticsYear) }}</small>
@@ -478,7 +503,7 @@ onBeforeUnmount(() => {
           </section>
 
           <section v-if="livingIndicators.length" id="homes" class="address-card">
-            <CardHeading>
+            <CardHeading fold-id="homes">
               <template #title>
                 <component :is="SECTION_ICONS.homes" class="ui-icon" />{{ text.homes }}
                 <small>Paavo {{ year(postal!.releaseYear!) }}</small>
@@ -505,15 +530,8 @@ onBeforeUnmount(() => {
             </dl>
           </section>
 
-          <HousingCard
-            v-if="postal"
-            :postal-code="postal.code"
-            :municipality="town.code"
-            :city="cityName"
-          />
-
           <section v-if="languageIndicators.length" id="languages" class="address-card">
-            <CardHeading>
+            <CardHeading fold-id="languages">
               <template #title>
                 <component :is="SECTION_ICONS.languages" class="ui-icon" />{{
                   languageArea ? text.areaLanguages(languageArea.name) : text.languages
@@ -543,7 +561,7 @@ onBeforeUnmount(() => {
 
           <!-- The voting district's result, further down, is more precise where it is known. -->
           <section v-if="elections && !district" class="address-card">
-            <CardHeading>
+            <CardHeading fold-id="votes">
               <template #title>
                 <component :is="SECTION_ICONS.elections" class="ui-icon" />{{ text.elections }}
                 <small>{{ year(elections.event.year) }}</small>
@@ -572,7 +590,7 @@ onBeforeUnmount(() => {
         <template v-if="municipal">
           <!-- Where neighbourhood figures exist, the city's are already shown beside them. -->
           <section v-if="municipal.language && !languageArea" class="address-card">
-            <CardHeading>
+            <CardHeading fold-id="languages">
               <template #title>
                 <component :is="SECTION_ICONS.languages" class="ui-icon" />{{
                   text.cityLanguages(cityName)
@@ -599,7 +617,7 @@ onBeforeUnmount(() => {
           </section>
 
           <section v-if="district" id="votes" class="address-card">
-            <CardHeading>
+            <CardHeading fold-id="votes">
               <template #title>
                 <component :is="SECTION_ICONS.elections" class="ui-icon" />{{
                   text.districtElections
@@ -632,7 +650,7 @@ onBeforeUnmount(() => {
           </section>
 
           <section v-else-if="municipal.election" id="votes" class="address-card">
-            <CardHeading>
+            <CardHeading fold-id="votes">
               <template #title>
                 <component :is="SECTION_ICONS.elections" class="ui-icon" />{{
                   text.cityElections(cityName)
@@ -658,7 +676,7 @@ onBeforeUnmount(() => {
         </template>
 
         <section v-show="!loading" class="address-card">
-          <CardHeading>
+          <CardHeading fold-id="map">
             <template #title>
               <component :is="SECTION_ICONS.map" class="ui-icon" />{{ text.map }}
             </template>
