@@ -120,9 +120,9 @@ test('the address page shows how the building is heated', async ({ page }) => {
   await page.goto(
     '/vaasa-aluekartta/?view=address&addressLat=63.0957&addressLon=21.6158&addressLabel=Kauppapuistikko%2010&lang=en',
   )
-  await expect(page.getByRole('heading', { name: 'Building and heating' })).toBeVisible()
-  await expect(page.getByText('District heating')).toBeVisible()
-  await expect(page.getByText('Block of flats', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'About this address' })).toBeVisible()
+  await expect(page.getByText(/Heating energy: District heating/)).toBeVisible()
+  await expect(page.getByText('Block of flats.', { exact: false })).toBeVisible()
 })
 
 test('the chosen way of moving is kept for the next address', async ({ page }) => {
@@ -153,4 +153,19 @@ test('the home calculator estimates and remembers the size', async ({ page }) =>
   await page.reload()
   await page.getByRole('button', { name: 'Renting: calculator' }).click()
   await expect(page.getByLabel('Size, m²')).toHaveValue('65')
+})
+
+test('an address without a number leads back to the filled search, and can be copied', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto(
+    '/vaasa-aluekartta/?view=address&addressLat=63.0957&addressLon=21.6158&addressLabel=Kauppapuistikko&lang=en',
+  )
+  await page.getByRole('button', { name: 'Copy the address' }).click()
+  await expect(page.getByText('Copied')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Kauppapuistikko')
+  await page.getByRole('link', { name: 'Edit the address in the search' }).click()
+  await expect(page.getByRole('searchbox')).toHaveValue('Kauppapuistikko, Vaasa')
 })

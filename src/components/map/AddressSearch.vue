@@ -10,7 +10,10 @@ import { lookupAddress } from '@/services/addressSuggestions'
 import { savedCount } from '@/services/savedAddresses'
 
 const { buildUrl, language } = useI18n()
-const query = ref('')
+/** A link from an address page brings the street along, to have its number added. */
+const given = new URLSearchParams(window.location.search).get('q') ?? ''
+const query = ref(given)
+const input = ref<HTMLInputElement | null>(null)
 const TOWN_KEY = 'vaasa-aluekartta:city'
 // Storage can be blocked; searches then simply start from Vaasa.
 function lastTown(): string | undefined {
@@ -97,6 +100,13 @@ function reset(event: PageTransitionEvent): void {
   }
 }
 onMounted(() => window.addEventListener('pageshow', reset))
+onMounted(() => {
+  if (!given) return
+  input.value?.focus()
+  // The cursor waits where the house number goes: after the street, before the town.
+  const comma = given.indexOf(',')
+  if (comma > 0) input.value?.setSelectionRange(comma, comma)
+})
 onBeforeUnmount(() => window.removeEventListener('pageshow', reset))
 
 async function submitSearch(): Promise<void> {
@@ -135,6 +145,7 @@ async function submitSearch(): Promise<void> {
         <!-- prettier-ignore -->
         <input
           id="vaasa-address-search"
+          ref="input"
           v-model="query"
           type="search"
           autocomplete="street-address"

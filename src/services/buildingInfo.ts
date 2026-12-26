@@ -3,7 +3,6 @@
 const COLLECTIONS =
   'https://paikkatiedot.ymparisto.fi/geoserver/ryhti_building/ogc/features/v1/collections'
 export const BUILDING_SOURCE = 'https://ryhti.syke.fi/'
-const MOST_BUILDINGS = 3
 
 export interface Building {
   /** Codes of the register's own lists; null where nothing is recorded. */
@@ -71,7 +70,7 @@ export function mainBuildings(records: Properties[]): Building[] {
   const chosen = homes.length
     ? homes
     : standing.filter((building) => building.purpose !== '03' && building.purpose !== '04')
-  return chosen.sort((a, b) => (b.dwellings ?? 0) - (a.dwellings ?? 0)).slice(0, MOST_BUILDINGS)
+  return chosen.sort((a, b) => (b.dwellings ?? 0) - (a.dwellings ?? 0))
 }
 
 export async function fetchBuildings(
