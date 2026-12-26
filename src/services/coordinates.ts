@@ -25,7 +25,8 @@ const IN_LINK = [
   /\/(?:search|place)\/(-?\d+\.\d+),\+?(-?\d+\.\d+)/,
 ]
 
-function placed(lat: number, lon: number): Position {
+/** A point as the search takes it; only Finland's can be searched. */
+export function positionAt(lat: number, lon: number): Position {
   const inside =
     lat >= FINLAND.south && lat <= FINLAND.north && lon >= FINLAND.west && lon <= FINLAND.east
   return inside ? { kind: 'point', point: { lat, lon } } : { kind: 'outside' }
@@ -57,18 +58,18 @@ export function parsePosition(text: string): Position | null {
     }
     for (const pattern of IN_LINK) {
       const found = pattern.exec(decoded)
-      if (found) return placed(Number(found[1]), Number(found[2]))
+      if (found) return positionAt(Number(found[1]), Number(found[2]))
     }
     return { kind: 'link-without-position' }
   }
 
   const dms = DMS.exec(value)
   if (dms)
-    return placed(
+    return positionAt(
       degrees(dms[1]!, dms[2]!, dms[3]!, dms[4]!),
       degrees(dms[5]!, dms[6]!, dms[7]!, dms[8]!),
     )
 
   const pair = PAIR.exec(value)
-  return pair ? placed(Number(pair[1]), Number(pair[2])) : null
+  return pair ? positionAt(Number(pair[1]), Number(pair[2])) : null
 }

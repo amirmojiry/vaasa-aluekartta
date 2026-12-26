@@ -260,3 +260,28 @@ test('a company address opens its own page from the building register', async ({
   await page.goto('/vaasa-aluekartta/?q=Kauppapuistikko+2%2C+Vaasa&town=905&go=1&lang=en')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Kauppapuistikko 2')
 })
+
+test('the device location and a spot on the map are searched', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 61.495047, longitude: 23.829131 })
+  await page.route('https://paikkatiedot.ymparisto.fi/**', (route) => {
+    const at = (address_fin: string) => ({
+      geometry: { coordinates: [23.829131, 61.495047] },
+      properties: { address_fin, postal_code: '33530', postal_office_fin: 'TAMPERE' },
+    })
+    return route.fulfill({ json: { features: [at('Keltinkatu 4'), at('Uudenkylänkuja 1')] } })
+  })
+  await page.goto('/vaasa-aluekartta/?lang=en')
+  await page.getByRole('button', { name: 'My location' }).click()
+  await expect(page.getByRole('link', { name: /Keltinkatu 4/ })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Pick on the map' }).click()
+  const here = page.getByRole('button', { name: 'Search this spot' })
+  await expect(here).toBeDisabled()
+  for (let step = 0; step < 9; step += 1) {
+    await page.getByRole('button', { name: 'Zoom in' }).click()
+    await page.waitForTimeout(350)
+  }
+  await here.click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+})

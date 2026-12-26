@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import { LocateFixed, Map as MapIcon } from '@lucide/vue'
+
+import MapPicker from '@/components/map/MapPicker.vue'
+import AppModal from '@/components/ui/AppModal.vue'
 import PlaceLoader from '@/components/ui/PlaceLoader.vue'
 import { COORDINATE_TEXT } from '@/coordinateI18n'
 import type { GeocodedAddress } from '@/domain/addressSearch'
@@ -8,7 +12,7 @@ import { localeForLanguage, useI18n } from '@/i18n'
 import { SAVED_MESSAGES } from '@/savedI18n'
 import { shortAddress } from '@/services/addressFormat'
 import { lookupAddress } from '@/services/addressSuggestions'
-import { parsePosition, type Point, type Position } from '@/services/coordinates'
+import { parsePosition, positionAt, type Point, type Position } from '@/services/coordinates'
 import { streetAndNumber } from '@/services/buildingInfo'
 import {
   fetchNearbyAddresses,
@@ -102,6 +106,49 @@ async function searchPosition(position: Position): Promise<boolean> {
   return false
 }
 
+const picking = ref(false)
+
+function clearResults(): void {
+  status.value = ''
+  places.value = []
+  near.value = []
+  bare.value = null
+}
+
+/** A point from the device or from the map is searched like typed coordinates. */
+async function searchPoint(position: Position): Promise<void> {
+  clearResults()
+  searching.value = true
+  if (!(await searchPosition(position))) searching.value = false
+}
+
+function searchHere(point: Point): void {
+  picking.value = false
+  void searchPoint(positionAt(point.lat, point.lon))
+}
+
+/** The browser asks the reader before it says where they are. */
+function searchNearMe(): void {
+  if (searching.value) return
+  clearResults()
+  if (!navigator.geolocation) {
+    status.value = coordinate.value.noLocation
+    return
+  }
+  searching.value = true
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => void searchPoint(positionAt(coords.latitude, coords.longitude)),
+    (error) => {
+      searching.value = false
+      status.value =
+        error.code === error.PERMISSION_DENIED
+          ? coordinate.value.locationDenied
+          : coordinate.value.noLocation
+    },
+    { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 },
+  )
+}
+
 /** A numbered address of a known town is asked of the register before the map search. */
 async function searchGiven(): Promise<void> {
   const parsed = streetAndNumber(given)
@@ -183,10 +230,7 @@ async function submitSearch(): Promise<void> {
   if (!normalized || searching.value) return
 
   searching.value = true
-  status.value = ''
-  places.value = []
-  near.value = []
-  bare.value = null
+  clearResults()
 
   const position = parsePosition(normalized)
   if (position) {
@@ -234,6 +278,29 @@ async function submitSearch(): Promise<void> {
         </button>
       </div>
     </form>
+
+    <div class="address-search__ways">
+      <button type="button" :disabled="searching" @click="searchNearMe">
+        <LocateFixed class="ui-icon" aria-hidden="true" />{{ coordinate.myLocation }}
+      </button>
+      <button type="button" :disabled="searching" @click="picking = true">
+        <MapIcon class="ui-icon" aria-hidden="true" />{{ coordinate.onMap }}
+      </button>
+    </div>
+
+    <AppModal
+      v-if="picking"
+      :title="coordinate.onMap"
+      :close-label="coordinate.close"
+      @close="picking = false"
+    >
+      <MapPicker
+        :search-label="coordinate.searchHere"
+        :zoom-hint="coordinate.zoomIn"
+        :map-label="coordinate.onMap"
+        @pick="searchHere"
+      />
+    </AppModal>
 
     <PlaceLoader v-if="searching" kind="search" />
     <div v-if="status" class="address-search__result" role="status">

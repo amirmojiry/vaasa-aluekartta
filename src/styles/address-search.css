@@ -102,3 +102,77 @@
   text-align: start;
   text-decoration: none;
 }
+
+.address-search__ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.address-search__ways button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid rgba(23, 100, 93, 0.45);
+  border-radius: 0.55rem;
+  background: transparent;
+  color: #17645d;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.address-search__ways button:disabled {
+  opacity: 0.5;
+}
+
+.map-picker {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.map-picker__frame {
+  position: relative;
+  direction: ltr;
+}
+
+.map-picker__map {
+  height: min(60vh, 28rem);
+  border-radius: 0.6rem;
+}
+
+/* The tip of the pin, not its middle, marks the centre of the map. */
+.map-picker__pin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 500;
+  width: 2.4rem;
+  height: 2.4rem;
+  transform: translate(-50%, -92%);
+  color: #de6d45;
+  fill: #fff;
+  pointer-events: none;
+}
+
+.map-picker p {
+  margin: 0;
+}
+
+.map-picker > button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 0.55rem;
+  background: var(--green);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.map-picker > button:disabled {
+  opacity: 0.45;
+}
