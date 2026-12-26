@@ -678,6 +678,8 @@ onBeforeUnmount(() => {
         <CompaniesCard
           v-if="!loading && postal"
           :postal-code="postal.code"
+          :town="town.names.fi"
+          :town-code="town.code"
           :address="houseNumber"
         />
 

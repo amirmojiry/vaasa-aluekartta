@@ -9,13 +9,23 @@ import { SAVED_MESSAGES } from '@/savedI18n'
 import { shortAddress } from '@/services/addressFormat'
 import { lookupAddress } from '@/services/addressSuggestions'
 import { parsePosition, type Point, type Position } from '@/services/coordinates'
-import { fetchNearbyAddresses, SEARCH_RADIUS, type NearbyAddress } from '@/services/nearbyAddresses'
+import { streetAndNumber } from '@/services/buildingInfo'
+import {
+  fetchNearbyAddresses,
+  findRegisteredAddress,
+  SEARCH_RADIUS,
+  type NearbyAddress,
+} from '@/services/nearbyAddresses'
 import { savedCount } from '@/services/savedAddresses'
 
 const { buildUrl, language } = useI18n()
 /** A link from an address page brings the street along, to have its number added. */
 const given = new URLSearchParams(window.location.search).get('q') ?? ''
 const query = ref(given)
+/** A link may ask for the search to be run at once, as from a company's address. */
+const runGiven = Boolean(given) && new URLSearchParams(window.location.search).has('go')
+/** Such a search leaves no step in the history, so Back returns to where the link was. */
+let leave = (url: string) => window.location.assign(url)
 const input = ref<HTMLInputElement | null>(null)
 const TOWN_KEY = 'vaasa-aluekartta:city'
 // Storage can be blocked; searches then simply start from Vaasa.
@@ -79,7 +89,7 @@ async function searchPosition(position: Position): Promise<boolean> {
   const { point } = position
   const found = await fetchNearbyAddresses(point).catch(() => null)
   if (found?.length === 1) {
-    window.location.assign(nearHref(found[0]!))
+    leave(nearHref(found[0]!))
     return true
   }
   if (found?.length) {
@@ -90,6 +100,19 @@ async function searchPosition(position: Position): Promise<boolean> {
     status.value = found ? coordinate.value.none(whole(SEARCH_RADIUS)) : coordinate.value.failed
   }
   return false
+}
+
+/** A numbered address of a known town is asked of the register before the map search. */
+async function searchGiven(): Promise<void> {
+  const parsed = streetAndNumber(given)
+  const town = new URLSearchParams(window.location.search).get('town')
+  if (parsed && town) {
+    searching.value = true
+    const found = await findRegisteredAddress(parsed.street, parsed.number, town).catch(() => null)
+    if (found) return leave(nearHref(found))
+    searching.value = false
+  }
+  await submitSearch()
 }
 
 const searching = ref(false)
@@ -143,6 +166,11 @@ function reset(event: PageTransitionEvent): void {
 onMounted(() => window.addEventListener('pageshow', reset))
 onMounted(() => {
   if (!given) return
+  if (runGiven) {
+    leave = (url) => window.location.replace(url)
+    void searchGiven()
+    return
+  }
   input.value?.focus()
   // The cursor waits where the house number goes: after the street, before the town.
   const comma = given.indexOf(',')
@@ -171,7 +199,7 @@ async function submitSearch(): Promise<void> {
     if (result.kind === 'found') {
       rememberTown(result.address.municipality)
       // The loader stays until the next page has arrived.
-      window.location.assign(addressHref(result.address))
+      leave(addressHref(result.address))
       return
     } else if (result.kind === 'suggestions') {
       places.value = result.places
