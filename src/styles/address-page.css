@@ -6,7 +6,7 @@
 }
 
 .address-page__areas a,
-.address-page__areas span {
+.address-page__area > span:not(.copy-button) {
   display: grid;
   padding: 0.55rem 0.85rem;
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -872,4 +872,57 @@
 .compare-row__value small {
   color: #65736f;
   font-weight: 400;
+}
+
+.address-page__title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.address-page__title h1 {
+  min-width: 0;
+}
+
+.address-page__area {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.copy-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.copy-button button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 0.55rem;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.copy-button__message:not(:empty) {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.4rem;
+  background: var(--paper);
+  color: var(--deep-green);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.building-summary p,
+.building-summary ul {
+  line-height: 1.9;
 }

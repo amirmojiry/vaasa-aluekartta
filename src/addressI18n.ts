@@ -49,6 +49,8 @@ export interface AddressMessages {
   cityAverage: (city: string) => string
   wholeCity: (city: string) => string
   district: (name: string) => string
+  copyAddress: string
+  copyPostal: string
   districtElections: string
   districtNote: string
   median: string
@@ -114,6 +116,8 @@ const en: AddressMessages = {
   cityAverage: (city) => `${city} average`,
   wholeCity: (city) => `All of ${city}, not only this neighbourhood.`,
   district: (name) => `Voting district: ${name}`,
+  copyAddress: 'Copy the address',
+  copyPostal: 'Copy the postal code',
   districtElections: 'How this voting district voted',
   districtNote:
     'A voting district is the group of addresses, this one included, whose votes are counted together. It is matched from the street address.',
@@ -311,6 +315,8 @@ const fi: AddressMessages = {
   cityAverage: (city) => `Keskiarvo (${city})`,
   wholeCity: (city) => `Koko kunta (${city}), ei vain tämä kaupunginosa.`,
   district: (name) => `Äänestysalue: ${name}`,
+  copyAddress: 'Kopioi osoite',
+  copyPostal: 'Kopioi postinumero',
   districtElections: 'Näin tällä äänestysalueella äänestettiin',
   districtNote:
     'Äänestysalue on osoitejoukko, tämä osoite mukaan lukien, jonka äänet lasketaan yhdessä. Se on päätelty katuosoitteesta.',
@@ -507,6 +513,8 @@ const fa: AddressMessages = {
   cityAverage: (city) => `میانگین ${city}`,
   wholeCity: (city) => `مربوط به کل شهر ${city} است، نه فقط این محله.`,
   district: (name) => `حوزهٔ رأی‌گیری: ${name}`,
+  copyAddress: 'کپی نشانی',
+  copyPostal: 'کپی کد پستی',
   districtElections: 'رأی این حوزهٔ رأی‌گیری',
   districtNote:
     'حوزهٔ رأی‌گیری مجموعهٔ نشانی‌هایی است (از جمله همین نشانی) که رأی‌هایشان با هم شمرده می‌شود. حوزه از روی نشانی خیابان تشخیص داده شده است.',

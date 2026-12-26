@@ -4,6 +4,9 @@ import L, { type Map } from 'leaflet'
 
 import AddressActions from '@/components/address/AddressActions.vue'
 import BuildingCard from '@/components/address/BuildingCard.vue'
+import CopyButton from '@/components/ui/CopyButton.vue'
+import { BUILDING_TEXT } from '@/buildingI18n'
+import { fetchBuildings, streetAndNumber, type Building } from '@/services/buildingInfo'
 import HousingCard from '@/components/address/HousingCard.vue'
 import TravelPicker from '@/components/address/TravelPicker.vue'
 import TravelTime from '@/components/address/TravelTime.vue'
@@ -83,8 +86,21 @@ const postalName = computed(() => {
   return `${postal.value.code} · ${name}`
 })
 
+const houseNumber = address ? streetAndNumber(address.displayName) : null
+/** Null while the register is being asked. */
+const buildings = shallowRef<Building[] | null>(null)
+const buildingText = computed(() => BUILDING_TEXT(language.value))
+const builtYears = computed(() => [
+  ...new Set((buildings.value ?? []).flatMap((building) => building.completed ?? [])),
+])
+/** The search, filled in with what is known, so that only the number is left to type. */
+const searchHref = computed(() => {
+  const street = houseNumber ? `${houseNumber.street} ${houseNumber.number}` : heading
+  return buildUrl({ q: [street, town.value.names.fi].filter(Boolean).join(', ') })
+})
+
 const areaLinks = computed(() => {
-  const links: Array<{ label: string; name: string; href: string | undefined }> = []
+  const links: Array<{ label: string; name: string; href: string | undefined; copy?: string }> = []
   const marker = address
     ? { addressLat: address.lat, addressLon: address.lon, addressLabel: address.displayName }
     : {}
@@ -106,6 +122,13 @@ const areaLinks = computed(() => {
       label: text.value.postal,
       name: postalName.value,
       href: inVaasa.value ? buildUrl({ postal: postal.value.code, ...marker }) : undefined,
+      copy: postal.value.code,
+    })
+  if (builtYears.value.length)
+    links.push({
+      label: buildingText.value.built,
+      name: builtYears.value.slice(0, 3).map(year).join(' · '),
+      href: undefined,
     })
   return links
 })
@@ -277,7 +300,15 @@ onMounted(async () => {
   loading.value = false
   // The map needs its box on screen to measure it.
   await nextTick()
-  if (!outside.value) drawMap()
+  if (outside.value) return
+  drawMap()
+  if (!houseNumber) return
+  // A register that cannot be reached says no more than one with nothing to tell.
+  buildings.value = await fetchBuildings(
+    houseNumber.street,
+    houseNumber.number,
+    town.value.code,
+  ).catch(() => [])
 })
 
 onBeforeUnmount(() => {
@@ -291,18 +322,19 @@ onBeforeUnmount(() => {
     <header class="area-detail-hero">
       <div class="area-detail-hero__inner">
         <p class="eyebrow">{{ text.eyebrow }}</p>
-        <h1 dir="auto">{{ heading ?? text.invalid }}</h1>
+        <div class="address-page__title">
+          <h1 dir="auto">{{ heading ?? text.invalid }}</h1>
+          <CopyButton v-if="heading" :value="heading" :label="text.copyAddress" />
+        </div>
         <div class="address-page__bar">
           <nav v-if="areaLinks.length" class="address-page__areas" :aria-label="text.belongsTo">
-            <component
-              :is="link.href ? 'a' : 'span'"
-              v-for="link in areaLinks"
-              :key="link.label"
-              :href="link.href"
-            >
-              <small>{{ link.label }}</small>
-              <strong>{{ link.name }}</strong>
-            </component>
+            <span v-for="link in areaLinks" :key="link.label" class="address-page__area">
+              <component :is="link.href ? 'a' : 'span'" :href="link.href">
+                <small>{{ link.label }}</small>
+                <strong>{{ link.name }}</strong>
+              </component>
+              <CopyButton v-if="link.copy" :value="link.copy" :label="text.copyPostal" />
+            </span>
           </nav>
           <AddressActions
             v-if="address && !loading && !outside"
@@ -329,6 +361,12 @@ onBeforeUnmount(() => {
 
       <template v-if="address && !outside">
         <template v-if="!loading">
+          <BuildingCard
+            :buildings="houseNumber ? buildings : []"
+            :asked="Boolean(houseNumber)"
+            :search-href="searchHref"
+          />
+
           <section class="address-card" aria-labelledby="highlights-title">
             <h2 id="highlights-title">
               <component :is="SECTION_ICONS.highlights" class="ui-icon" />{{ text.highlights }}
@@ -448,12 +486,6 @@ onBeforeUnmount(() => {
               </div>
             </dl>
           </section>
-
-          <BuildingCard
-            v-if="address && postal"
-            :label="address.displayName"
-            :municipality="town.code"
-          />
 
           <HousingCard
             v-if="postal"
