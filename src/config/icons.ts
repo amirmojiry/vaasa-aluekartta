@@ -35,6 +35,7 @@ import {
   UserSearch,
   Users,
   Vote,
+  Tag,
 } from '@lucide/vue'
 
 import type { InsightMetric } from '@/addressI18n'
@@ -92,6 +93,8 @@ export const FIGURE_ICONS: Record<string, typeof Bus> = {
 }
 
 export const SECTION_ICONS = {
+  building: Building2,
+  prices: Tag,
   highlights: Sparkles,
   daily: Store,
   residents: Users,

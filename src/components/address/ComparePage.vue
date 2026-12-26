@@ -418,10 +418,7 @@ onBeforeUnmount(() => {
         </ul>
 
         <section v-for="section in sections" :key="section.key" class="address-card">
-          <h2>
-            <span v-if="section.key === 'prices'" aria-hidden="true">🏷️ </span>
-            <component :is="SECTION_ICONS[section.key]" v-else class="ui-icon" />{{ section.title }}
-          </h2>
+          <h2><component :is="SECTION_ICONS[section.key]" class="ui-icon" />{{ section.title }}</h2>
           <p v-if="section.key === 'prices'" class="address-card__note">
             {{ priceNote }}
             <a :href="housing!.price.sourceUrl" target="_blank" rel="noreferrer">

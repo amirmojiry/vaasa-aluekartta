@@ -333,7 +333,6 @@ onBeforeUnmount(() => {
   <main class="area-detail-page address-page">
     <header class="area-detail-hero">
       <div class="area-detail-hero__inner">
-        <p class="eyebrow">{{ text.eyebrow }}</p>
         <div class="address-page__title">
           <h1 dir="auto">{{ heading ?? text.invalid }}</h1>
           <CopyButton v-if="heading" :value="heading" :label="text.copyAddress" />

@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 
 import { BUILDING_TEXT } from '@/buildingI18n'
 import CardHeading from '@/components/ui/CardHeading.vue'
+import { SECTION_ICONS } from '@/config/icons'
 import { localeForLanguage, useI18n } from '@/i18n'
 import { BUILDING_SOURCE, type Building } from '@/services/buildingInfo'
 
@@ -58,7 +59,9 @@ function entry(building: Building): string {
 <template>
   <section id="building" class="address-card building-summary">
     <CardHeading>
-      <template #title><span aria-hidden="true">🏠 </span>{{ text.title }}</template>
+      <template #title>
+        <component :is="SECTION_ICONS.building" class="ui-icon" />{{ text.title }}
+      </template>
       <p v-if="asked" class="address-card__note">
         {{ text.note }}
         <a :href="BUILDING_SOURCE" target="_blank" rel="noreferrer">Syke · Ryhti (CC BY 4.0)</a>

@@ -16,7 +16,6 @@ export type InsightMetric =
 type Ranked = Exclude<Standing, 'middle'>
 
 export interface AddressMessages {
-  eyebrow: string
   loading: string
   invalid: string
   searchAnother: string
@@ -80,7 +79,6 @@ export interface AddressMessages {
 }
 
 const en: AddressMessages = {
-  eyebrow: 'About this address',
   loading: 'Gathering information about this address…',
   invalid: 'This link does not contain a valid address.',
   searchAnother: 'Search another address',
@@ -279,7 +277,6 @@ const en: AddressMessages = {
 }
 
 const fi: AddressMessages = {
-  eyebrow: 'Tietoa osoitteesta',
   loading: 'Haetaan osoitteen tietoja…',
   invalid: 'Linkissä ei ole kelvollista osoitetta.',
   searchAnother: 'Hae toinen osoite',
@@ -477,7 +474,6 @@ const fi: AddressMessages = {
 }
 
 const fa: AddressMessages = {
-  eyebrow: 'دربارهٔ این نشانی',
   loading: 'در حال جمع‌آوری اطلاعات این نشانی…',
   invalid: 'این پیوند نشانی معتبری ندارد.',
   searchAnother: 'جستجوی نشانی دیگر',
