@@ -7,6 +7,7 @@ import HousingCalculator from '@/components/address/HousingCalculator.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 
 import CardHeading from '@/components/ui/CardHeading.vue'
+import { SECTION_ICONS } from '@/config/icons'
 import { HOME_KIND_NAMES } from '@/housingI18n'
 import { localeForLanguage, useI18n, type AppLanguage } from '@/i18n'
 import {
@@ -153,7 +154,9 @@ onMounted(async () => {
 <template>
   <section v-if="data && figures" id="prices" class="address-card">
     <CardHeading fold-id="prices">
-      <template #title><span aria-hidden="true">🏷️ </span>{{ text.title }}</template>
+      <template #title>
+        <component :is="SECTION_ICONS.prices" class="ui-icon" />{{ text.title }}
+      </template>
       <p v-if="figures.sales" class="address-card__note">
         {{
           figures.sales.scope === 'postal'

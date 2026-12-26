@@ -970,16 +970,16 @@
   cursor: pointer;
 }
 
-.card-heading__fold .ui-icon:last-child {
+.card-heading__fold > .ui-icon {
   flex: none;
   transition: transform 0.2s ease;
 }
 
-.card-heading__fold[aria-expanded='false'] .ui-icon:last-child {
+.card-heading__fold[aria-expanded='false'] > .ui-icon {
   transform: rotate(-90deg);
 }
 
-[dir='rtl'] .card-heading__fold[aria-expanded='false'] .ui-icon:last-child {
+[dir='rtl'] .card-heading__fold[aria-expanded='false'] > .ui-icon {
   transform: rotate(90deg);
 }
 
