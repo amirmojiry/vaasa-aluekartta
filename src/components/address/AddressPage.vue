@@ -328,13 +328,31 @@ onBeforeUnmount(() => {
         </div>
         <div class="address-page__bar">
           <nav v-if="areaLinks.length" class="address-page__areas" :aria-label="text.belongsTo">
-            <span v-for="link in areaLinks" :key="link.label" class="address-page__area">
-              <component :is="link.href ? 'a' : 'span'" :href="link.href">
+            <template v-for="link in areaLinks" :key="link.label">
+              <!-- The copy button sits by the title, so it cannot be inside the box's link. -->
+              <div v-if="link.copy" class="address-chip">
+                <span class="address-chip__title">
+                  <small>{{ link.label }}</small>
+                  <CopyButton :value="link.copy" :label="text.copyPostal" />
+                </span>
+                <component
+                  :is="link.href ? 'a' : 'span'"
+                  :href="link.href"
+                  :aria-label="link.href ? `${link.label} ${link.name}` : undefined"
+                >
+                  <strong>{{ link.name }}</strong>
+                </component>
+              </div>
+              <component
+                :is="link.href ? 'a' : 'span'"
+                v-else
+                class="address-chip"
+                :href="link.href"
+              >
                 <small>{{ link.label }}</small>
                 <strong>{{ link.name }}</strong>
               </component>
-              <CopyButton v-if="link.copy" :value="link.copy" :label="text.copyPostal" />
-            </span>
+            </template>
           </nav>
           <AddressActions
             v-if="address && !loading && !outside"
