@@ -186,3 +186,26 @@ test('coordinates list the addresses around them', async ({ page }) => {
   await page.getByRole('link', { name: 'Uudenkylänkuja 1, 33530, Tampere' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Uudenkylänkuja 1')
 })
+
+test('a folded box stays folded on the next address and extra buildings can be shown', async ({
+  page,
+}) => {
+  await page.route('https://paikkatiedot.ymparisto.fi/**', (route) => {
+    const properties = route.request().url().includes('open_address')
+      ? [{ building_key: 'a' }]
+      : [1, 2, 3, 4, 5].map((count) => ({ apartment_count: count }))
+    return route.fulfill({ json: { features: properties.map((item) => ({ properties: item })) } })
+  })
+  const address = (number: number) =>
+    `/vaasa-aluekartta/?view=address&addressLat=63.0957&addressLon=21.6158&addressLabel=Kauppapuistikko%20${number}&lang=en`
+  await page.goto(address(10))
+  await page.getByRole('button', { name: 'And 2 more.' }).click()
+  await expect(page.locator('#building li')).toHaveCount(5)
+  await page.getByRole('button', { name: 'Buying and renting' }).click()
+  await page.goto(address(12))
+  await expect(page.getByRole('button', { name: 'Buying and renting' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  )
+  await expect(page.getByRole('button', { name: 'Buying: calculator' })).toBeHidden()
+})

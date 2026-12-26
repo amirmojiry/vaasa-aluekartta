@@ -152,7 +152,7 @@ onMounted(async () => {
 
 <template>
   <section v-if="data && figures" id="prices" class="address-card">
-    <CardHeading>
+    <CardHeading fold-id="prices">
       <template #title><span aria-hidden="true">🏷️ </span>{{ text.title }}</template>
       <p v-if="figures.sales" class="address-card__note">
         {{
