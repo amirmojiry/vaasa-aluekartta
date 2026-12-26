@@ -22,7 +22,7 @@ function appendPopupText(container: HTMLElement, value: string | undefined): voi
   container.append(row)
 }
 
-function poiPopup(feature: PoiFeature, language: AppLanguage): HTMLElement {
+export function poiPopup(feature: PoiFeature, language: AppLanguage): HTMLElement {
   const container = document.createElement('div')
   container.className = 'poi-popup'
 

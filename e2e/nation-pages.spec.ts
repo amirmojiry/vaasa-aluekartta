@@ -42,12 +42,31 @@ test('a mistyped city name is suggested and every place kind is named', async ({
   await expect(page).toHaveURL(/city=853/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Map of Turku')
 
-  const places = page.getByRole('combobox', { name: 'Show places' })
-  const names = await places.locator('option').allTextContents()
+  await page.locator('.poi-control summary').click()
+  const names = await page.locator('.poi-control__category').allTextContents()
   expect(names.length).toBeGreaterThan(15)
-  expect(names.filter((name) => !name.trim())).toEqual([])
-  await places.selectOption({ label: 'Libraries' })
-  await expect(page.locator('.leaflet-container path').nth(1)).toBeVisible()
+  expect(names.filter((name) => !name.replace(/[\d\s,]/g, ''))).toEqual([])
+  const libraries = page.getByRole('button', { name: /^Libraries/ })
+  await libraries.click()
+  await expect(libraries).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.poi-list')).toContainText('Accessible place list')
+})
+
+test('every town has the same pages, Vaasa with its districts too', async ({ page }) => {
+  await page.goto('/vaasa-aluekartta/?view=statistics&city=905&lang=en')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vaasa in figures')
+  await expect(page.getByRole('heading', { name: 'Population development' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Compare the areas of Vaasa' })).toBeVisible()
+
+  await page.goto('/vaasa-aluekartta/?view=elections&city=091&lang=en')
+  await page.locator('.nation-controls select').first().selectOption('municipal')
+  await expect(page.locator('.nation-controls select').nth(1)).toHaveValue('2025')
+  await expect(page.getByRole('heading', { name: 'Over the years' })).toBeVisible()
+  await page.getByText('All years as a table').click()
+  await expect(page.locator('.election-table-wrap thead')).toContainText('2025')
+
+  await page.goto('/vaasa-aluekartta/?view=map&city=091&lang=en')
+  await expect(page.getByRole('group', { name: 'Divide the city by' })).toHaveCount(0)
 })
 
 test('the whole country can be mapped, counted and compared', async ({ page }) => {

@@ -1,22 +1,32 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
+import PopulationTrendChart from '@/components/areas/PopulationTrendChart.vue'
+import { VAASA } from '@/config/municipalities'
+
 import { ADDRESS_MESSAGES } from '@/addressI18n'
 import Pictogram from '@/components/ui/Pictogram.vue'
 import RankChart from '@/components/ui/RankChart.vue'
 import { FIGURE_ICONS } from '@/config/icons'
 import { localeForLanguage, useI18n } from '@/i18n'
 import { NATION_MESSAGES } from '@/nationI18n'
+import { useAddressFormat } from '@/services/addressFormat'
 import { rankIn } from '@/services/addressInsights'
 import { fetchMunicipalityData, type MunicipalLanguage } from '@/services/finlandData'
-import { fetchFigures, type Figures } from '@/services/nationData'
+import { fetchFigures, fetchPopulationHistory, type Figures } from '@/services/nationData'
+import { postalMetricValue } from '@/services/postalData'
 
 const props = defineProps<{ city: string; name: string }>()
-const { language } = useI18n()
+const { language, buildUrl } = useI18n()
+const { metric } = useAddressFormat()
 const text = computed(() => NATION_MESSAGES[language.value])
 const figures = ref<Figures | null>(null)
 const tongue = ref<MunicipalLanguage | null>(null)
 const failed = ref(false)
+const history = ref<Array<{ year: number; population: number }>>([])
+const derived = ref<Array<{ key: 'income' | 'students'; value: number }>>([])
+/** Vaasa has pages that set its districts side by side. */
+const comparisons = ['population', 'income', 'students', 'employed', 'unemployed'] as const
 
 const number = (value: number, digits = 1) =>
   new Intl.NumberFormat(localeForLanguage(language.value), {
@@ -70,6 +80,23 @@ onMounted(async () => {
     const [all, own] = await Promise.all([fetchFigures(), fetchMunicipalityData(props.city)])
     figures.value = all
     tongue.value = own.language
+    derived.value = (['income', 'students'] as const).flatMap((key) => {
+      let total = 0
+      let residents = 0
+      for (const area of own.postal.areas) {
+        const value = postalMetricValue(area, key)
+        if (value === null || !area.population) continue
+        total += value * area.population
+        residents += area.population
+      }
+      return residents ? [{ key, value: total / residents }] : []
+    })
+    // The chart is an extra; the figures stand without it.
+    const past = await fetchPopulationHistory().catch(() => null)
+    history.value = (past?.municipalities[props.city] ?? []).map(([year, population]) => ({
+      year,
+      population,
+    }))
   } catch {
     failed.value = true
   }
@@ -96,6 +123,30 @@ onMounted(async () => {
           </dd>
         </div>
       </dl>
+      <template v-if="derived.length">
+        <dl class="address-stats">
+          <div v-for="item in derived" :key="item.key">
+            <dt>{{ ADDRESS_MESSAGES[language].metrics[item.key] }}</dt>
+            <dd>
+              <strong>{{ metric(item.key, item.value) }}</strong>
+            </dd>
+          </div>
+        </dl>
+        <p class="address-card__note">{{ text.derived }}</p>
+      </template>
+      <section v-if="history.length" class="address-card">
+        <PopulationTrendChart :observations="history" />
+      </section>
+      <nav v-if="city === VAASA.code" class="address-card">
+        <h2>{{ text.compareDistricts }}</h2>
+        <ul class="district-links">
+          <li v-for="item in comparisons" :key="item">
+            <a :href="buildUrl({ metric: item })">
+              {{ ADDRESS_MESSAGES[language].metrics[item] }}
+            </a>
+          </li>
+        </ul>
+      </nav>
       <section v-if="tongue" class="address-card">
         <h2>{{ text.languages }}</h2>
         <ul class="share-bars">

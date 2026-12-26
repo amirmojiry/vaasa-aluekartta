@@ -4,6 +4,7 @@ import { partyCode } from '@/config/parties'
 export interface PartyShare {
   code: string
   percent: number
+  votes?: number
 }
 
 export interface Figures {
@@ -16,6 +17,8 @@ export interface ElectionOverview {
   year: number
   sourceUrl: string
   districtSourceUrl: string
+  municipalSourceUrl: string
+  municipalCountry: Record<string, PartyShare[]>
   country: Record<string, PartyShare[]>
   /** municipality → party → share in the latest election. */
   latest: Record<string, Record<string, number>>
@@ -23,6 +26,7 @@ export interface ElectionOverview {
 
 export interface MunicipalElections {
   history: Record<string, PartyShare[]>
+  municipal: Record<string, PartyShare[]>
   districts: Array<{ code: string; name: string; parties: PartyShare[] }>
 }
 
@@ -49,10 +53,20 @@ const byYear = (history: Record<string, PartyShare[]>) =>
 
 export const fetchFigures = () => load<Figures>('figures.json', (data) => data)
 
+export interface PopulationHistory {
+  sourceUrl: string
+  /** municipality → [year, residents] */
+  municipalities: Record<string, Array<[number, number]>>
+}
+
+export const fetchPopulationHistory = () =>
+  load<PopulationHistory>('population.json', (data) => data)
+
 export const fetchElectionOverview = () =>
   load<ElectionOverview>('elections.json', (data) => ({
     ...data,
     country: byYear(data.country),
+    municipalCountry: byYear(data.municipalCountry),
     latest: Object.fromEntries(
       Object.entries(data.latest).map(([code, parties]) => [
         code,
@@ -66,6 +80,7 @@ export const fetchElectionOverview = () =>
 export const fetchMunicipalElections = (code: string) =>
   load<MunicipalElections>(`elections/${code}.json`, (data) => ({
     history: byYear(data.history),
+    municipal: byYear(data.municipal),
     districts: data.districts.map((district) => ({
       ...district,
       parties: shares(district.parties),

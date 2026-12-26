@@ -148,7 +148,7 @@ test('loads from the GitHub Pages base path and preserves boundary level in brow
 }) => {
   await page.goto('/vaasa-aluekartta/?lang=en')
   await page.getByRole('navigation').getByRole('link', { name: 'Map', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Statistical areas' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Map of Vaasa' })).toBeVisible()
 
   const minorButton = page.getByRole('button', { name: /Minor areas/ })
   await minorButton.click()
@@ -156,7 +156,7 @@ test('loads from the GitHub Pages base path and preserves boundary level in brow
   await expect(page).toHaveURL(/level=pienalue/)
 
   await page.goBack()
-  await expect(page.getByRole('button', { name: /Major areas/ })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: /Postal code areas/ })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
@@ -164,12 +164,8 @@ test('loads from the GitHub Pages base path and preserves boundary level in brow
   const postalButton = page.getByRole('button', { name: /Postal code areas/ })
   await postalButton.click()
   await expect(postalButton).toHaveAttribute('aria-pressed', 'true')
-  await expect(page).toHaveURL(/level=postal/)
 
-  const postalSelector = page.getByLabel('Select postal code area')
-  await expect(postalSelector).toBeVisible()
-  await postalSelector.selectOption('65100')
-  await page.locator('.postal-map-selector').getByRole('button', { name: 'Open' }).click()
+  await page.getByRole('link', { name: 'About this area' }).first().click()
   await expect(page).toHaveURL(/postal=65100/)
 })
 

@@ -12,7 +12,7 @@ The application is a client-side Vue application deployed as a static GitHub Pag
 
 ### All of Finland
 
-Addresses can be looked up anywhere in Finland. The town is read from the end of the address ("Hämeenkatu 5, Tampere"); without one, matches in several towns are offered to choose from. Everywhere a page shows Paavo postal code figures, ranked within the municipality and nationwide, nearby places, municipality-wide mother tongues (Statistics Finland table 11rm), and 2023 parliamentary results for the address's own voting district (table 13t2) beside the municipality's (table 13sw). Districts come from DVV's address list, which is no longer distributed; the "Refresh district data" workflow rebuilds `public/data/districts/` from the CSC Funet archive. Vaasa additionally keeps its finer statistical areas, district election results, map, statistics and election pages.
+Addresses can be looked up anywhere in Finland. The town is read from the end of the address ("Hämeenkatu 5, Tampere"); without one, matches in several towns are offered to choose from. Everywhere a page shows Paavo postal code figures, ranked within the municipality and nationwide, nearby places, municipality-wide mother tongues (Statistics Finland table 11rm), and 2023 parliamentary results for the address's own voting district (table 13t2) beside the municipality's (table 13sw). Districts come from DVV's address list, which is no longer distributed; the "Refresh district data" workflow rebuilds `public/data/districts/` from the CSC Funet archive. Every municipality has the same map, statistics and election pages; Vaasa's map can also be divided into its major and minor areas, which have pages of their own.
 
 The snapshots in `public/data/municipalities/` are committed. The "Refresh Finland data" workflow rebuilds them on the branch it runs on; locally use `npm run finland:update -- finland-latest.osm.pbf` (needs `pip install osmium` and the [Geofabrik extract](https://download.geofabrik.de/europe/finland.html); without the file only the statistics are refreshed; behind a proxy set `NODE_USE_ENV_PROXY=1`).
 
@@ -20,37 +20,15 @@ The snapshots in `public/data/municipalities/` are committed. The "Refresh Finla
 
 The home page holds only a heading and the address search. A menu on every page links to the map (`?view=map`), city statistics (`?view=statistics`), city election history (`?view=elections`) and saved addresses (`?view=saved`).
 
-### Interactive Vaasa map
+### Map, statistics and elections
 
-The map page contains a Leaflet/OpenStreetMap map with selectable Vaasa statistical boundaries.
+One layout for every municipality and for the whole country.
 
-- Switch between **12 suuralueet** and the currently mapped **pienalueet**.
-- Click a polygon to open its dedicated area page.
-- Keep the selected boundary level in the URL for shareable navigation.
-- Display localized area names where source-backed translations are available.
-- Show visible OpenStreetMap attribution on map views.
-
-The current generated OSM hierarchy provides all 12 major-area polygons and 55 of the expected 60 minor-area polygons. Five Vähäkyrö minor-area geometries remain unresolved in the configured hierarchy and are intentionally not inferred.
-
-### Map-based statistical visualization
-
-The main map can be colored by source-backed statistics rather than only displaying the normal boundary view. Current thematic options include:
-
-- population;
-- employed population share;
-- student share;
-- average taxable income;
-- Finnish mother-tongue share;
-- Swedish mother-tongue share;
-- other mother-tongue share.
-
-The displayed reference year is tied to the underlying dataset. Major-area population uses the latest observation in the population-history dataset, while several minor-area and historical socioeconomic indicators use older source years.
-
-### City statistics and election history
-
-The statistics and election pages provide Vaasa-wide summaries, including links into the dedicated thematic and party-analysis pages.
-
-The city summary includes source-backed indicators such as population, employment, unemployment, students, language distribution, and the Vaasa-wide average taxable income where available. Election components expose party results and historical comparisons rather than presenting political figures without their election context.
+- The city map colours postal code areas by one Paavo figure, shows any number of OpenStreetMap place kinds with a list of the places, and ranks the areas.
+- In Vaasa the map can also be divided into the **12 suuralueet** or the mapped **pienalueet** (`?level=`), with Vaasa's own older district statistics, including mother tongue; a popup or the list opens the area's page. Five Vähäkyrö minor-area geometries remain unresolved and are not inferred.
+- City statistics show the Statistics Finland key figures with ranks, income and student share calculated from postal code areas, and population since 1990 (table 11ra).
+- City elections show parliamentary (13sw) and municipal (14z7) results by year, their trend in shares and votes, and the parliamentary voting districts.
+- `npm run nation:update` rebuilds these snapshots.
 
 ### Major-area and minor-area pages
 

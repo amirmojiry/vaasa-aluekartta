@@ -1,11 +1,7 @@
 <script setup lang="ts">
-/** Map, statistics or elections for any municipality; Vaasa keeps its finer area data. */
+/** Map, statistics or elections of a municipality or of the whole country. */
 import { computed, onMounted, ref } from 'vue'
 
-import CityStatistics from '@/components/areas/CityStatistics.vue'
-import CityStatisticsSummary from '@/components/areas/CityStatisticsSummary.vue'
-import ElectionHistory from '@/components/areas/ElectionHistory.vue'
-import VaasaMap from '@/components/map/VaasaMap.vue'
 import CityElections from '@/components/nation/CityElections.vue'
 import CityFigures from '@/components/nation/CityFigures.vue'
 import CityMap from '@/components/nation/CityMap.vue'
@@ -23,7 +19,6 @@ const { language, t } = useI18n()
 // Links shared before the site covered the whole country name only a Vaasa boundary level.
 const legacy = new URLSearchParams(window.location.search).has('level')
 const city = cityFromUrl() ?? (legacy ? VAASA.code : rememberedCity())
-const inVaasa = city === VAASA.code
 const towns = ref<Municipality[]>([])
 const name = computed(
   () => towns.value.find((town) => town.code === city)?.names[language.value] ?? '',
@@ -31,7 +26,7 @@ const name = computed(
 
 onMounted(async () => {
   if (cityFromUrl()) rememberCity(city)
-  if (!inVaasa) towns.value = await fetchMunicipalities().catch(() => [])
+  if (city !== COUNTRY) towns.value = await fetchMunicipalities().catch(() => [])
 })
 </script>
 
@@ -51,19 +46,6 @@ onMounted(async () => {
       <CountryFigures v-else-if="view === 'statistics'" />
       <CountryElections v-else />
     </div>
-
-    <template v-else-if="inVaasa">
-      <VaasaMap v-if="view === 'map'" />
-      <template v-else-if="view === 'statistics'">
-        <h1 class="visually-hidden">{{ t('navStatistics') }}</h1>
-        <CityStatisticsSummary />
-        <CityStatistics />
-      </template>
-      <template v-else>
-        <h1 class="visually-hidden">{{ t('navElections') }}</h1>
-        <ElectionHistory city />
-      </template>
-    </template>
 
     <div v-else class="nation-page">
       <CityMap v-if="view === 'map'" :city="city" :name="name" />
