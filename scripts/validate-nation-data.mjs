@@ -17,11 +17,18 @@ assert(
   'election results for a municipality that no longer exists',
 )
 for (const code of ['091', '905']) {
-  const { history, districts } = await read(`elections/${code}.json`)
+  const { history, municipal, districts } = await read(`elections/${code}.json`)
   const total = history['2023'].reduce((sum, party) => sum + party.percent, 0)
   assert(total > 98 && total < 102, `${code} shares add up to ${total}`)
   assert(districts.length > 10, `${code} voting districts`)
+  assert(municipal['2025']?.length > 3, `${code} municipal elections`)
 }
+
+const population = await read('population.json')
+assert(
+  Object.keys(figures.municipalities).every((code) => population.municipalities[code]?.length),
+  'a municipality has no population history',
+)
 
 const municipalityMap = await read('map-municipalities.json')
 assert(

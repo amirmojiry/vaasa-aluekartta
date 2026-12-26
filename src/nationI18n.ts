@@ -29,7 +29,19 @@ interface NationMessages {
   source: string
   mapTitle: (city: string) => string
   mapMetric: string
-  mapPlaces: string
+  division: string
+  divisions: Record<'postal' | 'suuralue' | 'pienalue', string>
+  districtNote: string
+  areaDetails: string
+  derived: string
+  compareDistricts: string
+  electionType: string
+  year: string
+  parliamentary: string
+  municipal: string
+  trend: string
+  table: string
+  party: string
   none: string
   mapNote: string
   statisticsTitle: (city: string) => string
@@ -81,8 +93,20 @@ export const NATION_MESSAGES: Record<AppLanguage, NationMessages> = {
     failed: 'These figures could not be loaded.',
     source: 'Source',
     mapTitle: (city) => `Map of ${city}`,
-    mapMetric: 'Colour the postal code areas by',
-    mapPlaces: 'Show places',
+    mapMetric: 'Colour the areas by',
+    division: 'Divide the city by',
+    divisions: { postal: 'Postal code areas', suuralue: 'Major areas', pienalue: 'Minor areas' },
+    districtNote: 'City of Vaasa district statistics and Statistics Finland.',
+    areaDetails: 'About this area',
+    derived: 'Calculated from postal code areas, weighted by residents. Paavo · Statistics Finland',
+    compareDistricts: 'Compare the areas of Vaasa',
+    electionType: 'Elections',
+    year: 'Year',
+    parliamentary: 'Parliamentary',
+    municipal: 'Municipal',
+    trend: 'Over the years',
+    table: 'All years as a table',
+    party: 'Party',
     none: 'None',
     mapNote: 'Darker means a larger value. Choose an area on the map or in the list.',
     statisticsTitle: (city) => `${city} in figures`,
@@ -148,8 +172,20 @@ export const NATION_MESSAGES: Record<AppLanguage, NationMessages> = {
     failed: 'Tietoja ei voitu ladata.',
     source: 'Lähde',
     mapTitle: (city) => `Kartta: ${city}`,
-    mapMetric: 'Väritä postinumeroalueet',
-    mapPlaces: 'Näytä kohteet',
+    mapMetric: 'Väritä alueet',
+    division: 'Jaa kaupunki',
+    divisions: { postal: 'Postinumeroalueet', suuralue: 'Suuralueet', pienalue: 'Pienalueet' },
+    districtNote: 'Vaasan aluetilastot ja Tilastokeskus.',
+    areaDetails: 'Alueen tiedot',
+    derived: 'Laskettu postinumeroalueista asukasmäärällä painottaen. Paavo · Tilastokeskus',
+    compareDistricts: 'Vertaa Vaasan alueita',
+    electionType: 'Vaalit',
+    year: 'Vuosi',
+    parliamentary: 'Eduskuntavaalit',
+    municipal: 'Kuntavaalit',
+    trend: 'Vuosien varrella',
+    table: 'Kaikki vuodet taulukkona',
+    party: 'Puolue',
     none: 'Ei mitään',
     mapNote: 'Tummempi tarkoittaa suurempaa arvoa. Valitse alue kartalta tai luettelosta.',
     statisticsTitle: (city) => `Lukuina: ${city}`,
@@ -215,8 +251,20 @@ export const NATION_MESSAGES: Record<AppLanguage, NationMessages> = {
     failed: 'این داده‌ها بارگذاری نشد.',
     source: 'منبع',
     mapTitle: (city) => `نقشهٔ ${city}`,
-    mapMetric: 'رنگ‌بندی محدوده‌های کد پستی بر اساس',
-    mapPlaces: 'نمایش مکان‌ها',
+    mapMetric: 'رنگ‌بندی محدوده‌ها بر اساس',
+    division: 'تقسیم‌بندی شهر',
+    divisions: { postal: 'کدهای پستی', suuralue: 'مناطق بزرگ', pienalue: 'مناطق کوچک' },
+    districtNote: 'آمار مناطق شهر واسا و مرکز آمار فنلاند.',
+    areaDetails: 'جزئیات این منطقه',
+    derived: 'از آمار کدهای پستی و با وزن جمعیت محاسبه شده. Paavo · مرکز آمار فنلاند',
+    compareDistricts: 'مقایسهٔ مناطق واسا',
+    electionType: 'نوع انتخابات',
+    year: 'سال',
+    parliamentary: 'پارلمانی',
+    municipal: 'شورای شهر',
+    trend: 'در گذر سال‌ها',
+    table: 'همهٔ سال‌ها در جدول',
+    party: 'حزب',
     none: 'هیچ‌کدام',
     mapNote: 'رنگ پررنگ‌تر یعنی مقدار بیشتر. محدوده را از نقشه یا فهرست انتخاب کنید.',
     statisticsTitle: (city) => `آمار ${city}`,

@@ -12,6 +12,11 @@ const FIGURES = 'Kuntien_avainluvut/2026/142h_al2026_ka_vi.px'
 const HISTORY = 'StatFin/evaa/13sw.px'
 const DISTRICTS = 'StatFin/evaa/13t2.px'
 const YEARS = ['2003', '2007', '2011', '2015', '2019', '2023']
+const MUNICIPAL = 'StatFin/kvaa/14z7.px'
+const MUNICIPAL_YEARS = ['2004', '2008', '2012', '2017', '2021', '2025']
+const POPULATION = 'StatFin/vaerak/11ra.px'
+// Every fifth year keeps the chart readable; the last one is the newest published.
+const POPULATION_YEARS = ['1990', '1995', '2000', '2005', '2010', '2015', '2020', '2025']
 const FIGURE_CODES = {
   population: 'M411',
   population_change: 'M476',
@@ -119,6 +124,70 @@ async function figures() {
   )
 }
 
+/** Rows of votes and shares as municipality → year → parties. */
+function byMunicipality(rows, area, party, partyNames, codes) {
+  const history = new Map()
+  for (const row of rows) {
+    const value = (content) => row.values[row.contents.findIndex((name) => name.endsWith(content))]
+    const percent = value('osuus_aanista')
+    if (!percent) continue
+    const code = codes.get(row[area])
+    const years = history.get(code) ?? history.set(code, {}).get(code)
+    const votes = value('aanet') ?? value('aanet_yht')
+    ;(years[row.timeperiod_y] ??= []).push({ code: partyNames.get(row[party]), percent, votes })
+  }
+  return history
+}
+
+async function municipalElections() {
+  const meta = await variables(MUNICIPAL)
+  const area = codeOf(meta, 'kunta')
+  const party = codeOf(meta, 'puolue')
+  const partyNames = meta.get(party)
+  // "091 Helsinki" is a municipality; "SSS" is the mainland.
+  const areas = [...meta.get(area)].flatMap(([value, text]) => {
+    const match = text.match(/^(\d{3}) (?!.*-\d\d$)/)
+    return match ? [[value, match[1]]] : value === 'SSS' ? [[value, 'SSS']] : []
+  })
+  const rows = await yearByYear(MUNICIPAL, MUNICIPAL_YEARS, {
+    [party]: [...partyNames.keys()].filter((code) => code !== 'SSS'),
+    [area]: areas.map(([value]) => value),
+    contentscode: ['kvaa-aanet_yht', 'kvaa-osuus_aanista'],
+  })
+  return byMunicipality(rows, area, party, partyNames, new Map(areas))
+}
+
+async function population(current) {
+  const meta = await variables(POPULATION)
+  const area = codeOf(meta, 'alue')
+  const areas = [...meta.get(area).keys()].filter((code) => /^KU\d{3}$/.test(code))
+  const rows = await query(POPULATION, {
+    [area]: areas,
+    timeperiod_y: POPULATION_YEARS,
+    contentscode: ['vaerak-vaesto'],
+  })
+  const municipalities = {}
+  for (const row of rows) {
+    const code = row[area].replace('KU', '')
+    if (!current.has(code)) continue
+    ;(municipalities[code] ??= []).push([Number(row.timeperiod_y), row.values[0]])
+  }
+  await save('population.json', {
+    generatedAt: new Date().toISOString(),
+    sourceUrl: `${PXWEB}/en/${POPULATION}`,
+    municipalities,
+  })
+}
+
+/** One year at a time: the service refuses answers that are too large. */
+async function yearByYear(table, years, selection) {
+  const rows = []
+  for (const year of years) {
+    rows.push(...(await query(table, { timeperiod_y: [year], ...selection })))
+  }
+  return rows
+}
+
 /** `current` lists today's municipalities; ones merged since an election are left out. */
 async function elections(current) {
   const meta = await variables(HISTORY)
@@ -130,22 +199,14 @@ async function elections(current) {
     const match = text.match(/^KU(\d{3}) (?!.*-\d\d$)/)
     return match ? [[value, match[1]]] : value === 'SSS' ? [[value, 'SSS']] : []
   })
-  const rows = await query(HISTORY, {
-    timeperiod_y: YEARS,
+  const rows = await yearByYear(HISTORY, YEARS, {
     [codeOf(meta, 'sukupuoli')]: ['SSS'],
     [party]: [...partyNames.keys()].filter((code) => code !== 'SSS'),
     [area]: areas.map(([value]) => value),
-    contentscode: ['evaa_osuus_aanista'],
+    contentscode: ['evaa_aanet', 'evaa_osuus_aanista'],
   })
-  const codes = new Map(areas)
-  const history = new Map()
-  for (const row of rows) {
-    const [percent] = row.values
-    if (!percent) continue
-    const code = codes.get(row[area])
-    const years = history.get(code) ?? history.set(code, {}).get(code)
-    ;(years[row.timeperiod_y] ??= []).push({ code: partyNames.get(row[party]), percent })
-  }
+  const history = byMunicipality(rows, area, party, partyNames, new Map(areas))
+  const municipal = await municipalElections()
 
   const fi = await variables(DISTRICTS, 'fi')
   const en = await variables(DISTRICTS)
@@ -186,10 +247,12 @@ async function elections(current) {
   for (const [code, years] of history) {
     if (code !== 'SSS' && !current.has(code)) continue
     for (const parties of Object.values(years)) parties.sort(byShare)
+    const local = municipal.get(code) ?? {}
+    for (const parties of Object.values(local)) parties.sort(byShare)
     const own = [...(districts.get(code)?.values() ?? [])]
     for (const district of own) district.parties.sort(byShare)
     own.sort((left, right) => left.code.localeCompare(right.code))
-    await save(`elections/${code}.json`, { history: years, districts: own })
+    await save(`elections/${code}.json`, { history: years, municipal: local, districts: own })
     if (code !== 'SSS' && years[YEARS.at(-1)]) {
       latest[code] = Object.fromEntries(years[YEARS.at(-1)].map((p) => [p.code, p.percent]))
     }
@@ -198,8 +261,10 @@ async function elections(current) {
     generatedAt: new Date().toISOString(),
     year: Number(YEARS.at(-1)),
     sourceUrl: `${PXWEB}/en/${HISTORY}`,
+    municipalSourceUrl: `${PXWEB}/en/${MUNICIPAL}`,
     districtSourceUrl: `${PXWEB}/en/${DISTRICTS}`,
     country: history.get('SSS'),
+    municipalCountry: municipal.get('SSS'),
     latest,
   })
   console.log(`${Object.keys(latest).length} municipalities with election history`)
@@ -285,4 +350,5 @@ async function maps(current) {
 await mkdir(resolve(OUTPUT, 'elections'), { recursive: true })
 const current = await figures()
 await elections(current)
+await population(current)
 await maps(current)

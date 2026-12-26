@@ -1,27 +1,9 @@
 import { mount } from '@vue/test-utils'
 
-vi.mock('@/components/map/VaasaMap.vue', () => ({
+vi.mock('@/components/nation/NationPage.vue', () => ({
   default: {
-    template: '<section aria-label="Map preview">Map preview</section>',
-  },
-}))
-
-vi.mock('@/components/areas/CityStatisticsSummary.vue', () => ({
-  default: {
-    template: '<section aria-label="City statistics summary">City statistics summary</section>',
-  },
-}))
-
-vi.mock('@/components/areas/CityStatistics.vue', () => ({
-  default: {
-    template:
-      '<section aria-label="City historical statistics">City historical statistics</section>',
-  },
-}))
-
-vi.mock('@/components/areas/ElectionHistory.vue', () => ({
-  default: {
-    template: '<section aria-label="Election history">Election history</section>',
+    props: ['view'],
+    template: '<section :aria-label="`Page ${view}`">{{ view }}</section>',
   },
 }))
 
@@ -46,18 +28,17 @@ describe('App', () => {
     expect(wrapper.get('h1').text()).toContain('your address')
     expect(wrapper.get('a[href*="lang=fi"]').text()).toContain('FI')
     expect(has(wrapper, 'Address search')).toBe(true)
-    expect(has(wrapper, 'Map preview')).toBe(false)
-    expect(has(wrapper, 'City statistics summary')).toBe(false)
-    expect(has(wrapper, 'Election history')).toBe(false)
+    for (const view of ['map', 'statistics', 'elections'])
+      expect(has(wrapper, `Page ${view}`)).toBe(false)
     for (const view of ['map', 'statistics', 'elections', 'saved'])
       expect(wrapper.find(`.site-menu a[href*="view=${view}"]`).exists()).toBe(true)
   })
 
   it.each([
-    ['?view=map', 'Map preview'],
-    ['?level=pienalue', 'Map preview'],
-    ['?view=statistics', 'City historical statistics'],
-    ['?view=elections', 'Election history'],
+    ['?view=map', 'Page map'],
+    ['?level=pienalue', 'Page map'],
+    ['?view=statistics', 'Page statistics'],
+    ['?view=elections', 'Page elections'],
   ])('shows its own page for %s', async (query, label) => {
     const wrapper = await mountAt(query)
 
