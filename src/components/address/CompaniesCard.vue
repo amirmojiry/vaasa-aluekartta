@@ -16,6 +16,8 @@ import {
 } from '@/services/newCompanies'
 
 const SHOWN = 10
+/** A chosen field is listed in longer steps than the newest. */
+const FIELD_STEP = 20
 
 const props = defineProps<{
   postalCode: string
@@ -25,6 +27,13 @@ const { language } = useI18n()
 const text = computed(() => COMPANY_TEXT[language.value])
 const result = shallowRef<{ companies: Company[]; partial: boolean } | null>(null)
 const failed = shallowRef(false)
+const chosen = shallowRef<Company['group'] | null>(null)
+const limit = shallowRef(FIELD_STEP)
+
+function choose(group: Company['group']): void {
+  chosen.value = chosen.value === group ? null : group
+  limit.value = FIELD_STEP
+}
 
 const number = (value: number) =>
   new Intl.NumberFormat(localeForLanguage(language.value)).format(value)
@@ -49,11 +58,17 @@ const here = computed(() => {
 const latest = computed(
   () => result.value?.companies.filter((item) => !here.value.includes(item)).slice(0, SHOWN) ?? [],
 )
+const inField = computed(
+  () => result.value?.companies.filter((item) => item.group === chosen.value) ?? [],
+)
 const lists = computed(() =>
-  [
-    { title: text.value.here, items: here.value },
-    { title: text.value.latest, items: latest.value },
-  ].filter((list) => list.items.length),
+  (chosen.value
+    ? [{ title: text.value.groups[chosen.value], items: inField.value.slice(0, limit.value) }]
+    : [
+        { title: text.value.here, items: here.value },
+        { title: text.value.latest, items: latest.value },
+      ]
+  ).filter((list) => list.items.length),
 )
 const common = computed(() => {
   const counts = new Map<Company['group'], number>()
@@ -102,7 +117,9 @@ watch(
       <h3 v-if="common.length">{{ text.common }}</h3>
       <ul class="company-fields">
         <li v-for="[group, count] in common" :key="group">
-          {{ text.groups[group] }} <strong>{{ number(count) }}</strong>
+          <button type="button" :aria-pressed="chosen === group" @click="choose(group)">
+            {{ text.groups[group] }} <strong>{{ number(count) }}</strong>
+          </button>
         </li>
       </ul>
       <template v-for="list in lists" :key="list.title">
@@ -123,6 +140,14 @@ watch(
           </li>
         </ul>
       </template>
+      <button
+        v-if="chosen && inField.length > limit"
+        type="button"
+        class="building-summary__more"
+        @click="limit += FIELD_STEP"
+      >
+        {{ text.more(number(inField.length - limit)) }}
+      </button>
     </template>
   </section>
 </template>
